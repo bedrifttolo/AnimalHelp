@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"es5","module":"none","strict":true,"outFile":"server/runtime/main.js","noEmitOnError":true},"include":["server/*.ts"]}

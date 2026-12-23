@@ -1,0 +1,18 @@
+const assert = require('node:assert/strict'), fs=require('node:fs'),vm=require('node:vm');
+const {createHash}=require('node:crypto');
+const box=vm.createContext({});
+vm.runInContext(fs.readFileSync('server/runtime/main.js','utf8')+'\nthis.settleProceeds=settleProceeds;this.shareRow=shareRow;',box);
+const rows=new Map();
+const nk={sha256Hash:s=>createHash('sha256').update(s).digest('hex'),storageRead:ks=>ks.map(k=>rows.get(k.key)).filter(Boolean),storageWrite(rs){for(const r of rs){assert(!rows.has(r.key));rows.set(r.key,r);}}};
+const line={id:'statement-line-1',platform:'apple',period:'2026-12',currency:'NOK',net_minor:10640};
+assert.equal(box.settleProceeds(nk,{line}),'OK');
+assert.equal([...rows.values()][0].value.contribution_minor,1064);
+assert.equal(box.settleProceeds(nk,{line}),'USED');
+assert.equal(box.settleProceeds(nk,{line:{...line,net_minor:1}}),'CONFLICT');
+assert.equal(box.settleProceeds(nk,{line:{...line,id:'refund-1',net_minor:-10640}}),'OK');
+assert.equal([...rows.values()].reduce((n,r)=>n+r.value.contribution_minor,0),0);
+for(const net_minor of [null,1.5,Infinity,'100',1e15])assert.equal(box.settleProceeds(nk,{line:{...line,id:'bad',net_minor}}),'INVALID');
+assert.equal(box.shareRow('sandbox',{sku:'x',nok:19},1,true,'apple').value.test,true);
+assert.equal(box.shareRow('pending',{sku:'x',nok:19},1,false,'apple').value.status,'awaiting_statement');
+assert([...rows.values()].every(r=>r.permissionRead===0&&r.permissionWrite===0));
+console.log('PASS settlements: actual net proceeds, duplicate/import conflict, refund adjustment, private records, sandbox excluded');

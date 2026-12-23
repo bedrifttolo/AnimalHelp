@@ -1,0 +1,32 @@
+extends RefCounted
+# Eye colour, skin, age and room for a hat for each person. Made by tools/people.py from content/people.json.
+const ALL = {
+	"ada": {"eyes": "4a7a56", "skin": "f2c7a0", "child": false, "lash": 1.0, "hat": true},
+	"p00": {"eyes": "4d7fa6", "skin": "f3c8a2", "child": false, "lash": 1.0, "hat": true},
+	"p01": {"eyes": "5b6b78", "skin": "e8b48c", "child": false, "lash": 0.0, "hat": false},
+	"p02": {"eyes": "5b3a22", "skin": "f1c39b", "child": false, "lash": 1.0, "hat": true},
+	"p03": {"eyes": "4a2f1c", "skin": "d99e74", "child": false, "lash": 0.0, "hat": false},
+	"p04": {"eyes": "3a2116", "skin": "8d5a3c", "child": false, "lash": 1.0, "hat": false},
+	"p05": {"eyes": "4a7a56", "skin": "f5d0ae", "child": true, "lash": 0.0, "hat": false},
+	"p06": {"eyes": "3a2116", "skin": "b97a52", "child": false, "lash": 1.0, "hat": false},
+	"p07": {"eyes": "2b1810", "skin": "6e452e", "child": false, "lash": 0.0, "hat": true},
+	"p08": {"eyes": "5b7f9a", "skin": "f0c6a0", "child": false, "lash": 1.0, "hat": false},
+	"p09": {"eyes": "4a2f1c", "skin": "e6b088", "child": false, "lash": 0.0, "hat": false},
+	"p10": {"eyes": "4a7a56", "skin": "f6d3b4", "child": false, "lash": 1.0, "hat": false},
+	"p11": {"eyes": "3a2116", "skin": "c98b62", "child": false, "lash": 0.0, "hat": true},
+	"p12": {"eyes": "3a2116", "skin": "a8683f", "child": false, "lash": 1.0, "hat": false},
+	"p13": {"eyes": "2b1810", "skin": "5c3826", "child": false, "lash": 1.0, "hat": false},
+	"p14": {"eyes": "5b7f9a", "skin": "f4cba6", "child": false, "lash": 0.0, "hat": true},
+	"p15": {"eyes": "33211a", "skin": "efc19a", "child": false, "lash": 1.0, "hat": true},
+	"p16": {"eyes": "33211a", "skin": "d6a077", "child": false, "lash": 0.0, "hat": false},
+	"p17": {"eyes": "4d7fa6", "skin": "f7d9c0", "child": false, "lash": 1.0, "hat": true},
+	"p18": {"eyes": "3a2116", "skin": "7d4c31", "child": false, "lash": 1.0, "hat": true},
+	"p19": {"eyes": "4a7a56", "skin": "e9b893", "child": false, "lash": 0.0, "hat": true},
+	"k00": {"eyes": "4d7fa6", "skin": "f3c8a2", "child": true, "lash": 1.0, "hat": true},
+	"k01": {"eyes": "2b1810", "skin": "8d5a3c", "child": true, "lash": 1.0, "hat": false},
+	"k02": {"eyes": "5b3a22", "skin": "f1c39b", "child": true, "lash": 1.0, "hat": true},
+	"k03": {"eyes": "33211a", "skin": "d6a077", "child": true, "lash": 0.0, "hat": true},
+	"k04": {"eyes": "2b1810", "skin": "5c3826", "child": true, "lash": 1.0, "hat": true},
+	"w00": {"eyes": "5b3a22", "skin": "e2ad82", "child": false, "lash": 0.0, "hat": false},
+	"w01": {"eyes": "3a2116", "skin": "9a623f", "child": false, "lash": 1.0, "hat": false}
+}

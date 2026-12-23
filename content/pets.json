@@ -1,0 +1,2863 @@
+[
+ {
+  "id": "mixed",
+  "nb": "Blanding",
+  "en": "Mixed breed",
+  "size": 0.92,
+  "coat": [
+   "cf7a3c",
+   "7a3d22",
+   "fff0d8"
+  ],
+  "marks": [
+   "white",
+   "ears"
+  ],
+  "cat": false
+ },
+ {
+  "id": "labrador",
+  "nb": "Labrador",
+  "en": "Labrador",
+  "size": 1.06,
+  "coat": [
+   "e6b26a",
+   "c98a45",
+   "f8dfae"
+  ],
+  "marks": [
+   "ears"
+  ],
+  "cat": false,
+  "thick": 1.12,
+  "tail": "up"
+ },
+ {
+  "id": "dachshund",
+  "nb": "Dachshund",
+  "en": "Dachshund",
+  "size": 0.8,
+  "coat": [
+   "5a2f22",
+   "3f2019",
+   "c8783c"
+  ],
+  "marks": [
+   "tan"
+  ],
+  "cat": false,
+  "leg": 0.15,
+  "long": 0.72,
+  "chest": [
+   0.135,
+   0.165
+  ],
+  "waist": 0.115,
+  "head": 0.19,
+  "muzzle": 0.21,
+  "snout": 0.074,
+  "ear": "long",
+  "ears": 0.86,
+  "tail": "whip"
+ },
+ {
+  "id": "golden",
+  "nb": "Golden retriever",
+  "en": "Golden Retriever",
+  "size": 1.08,
+  "coat": [
+   "e8ad55",
+   "c98336",
+   "fbe3b0"
+  ],
+  "marks": [],
+  "cat": false,
+  "fluff": 0.8,
+  "ruff": 0.8,
+  "tail": "plume",
+  "tails": 1.1,
+  "thick": 1.08
+ },
+ {
+  "id": "beagle",
+  "nb": "Beagle",
+  "en": "Beagle",
+  "size": 0.86,
+  "coat": [
+   "c4783a",
+   "3b2a26",
+   "fffaf0"
+  ],
+  "marks": [
+   "white",
+   "saddle",
+   "socks",
+   "tip"
+  ],
+  "cat": false,
+  "ear": "flop",
+  "ears": 1.12
+ },
+ {
+  "id": "shepherd",
+  "nb": "Schäferhund",
+  "en": "German Shepherd",
+  "size": 1.12,
+  "coat": [
+   "c98f4e",
+   "33292a",
+   "dcae74"
+  ],
+  "marks": [
+   "saddle",
+   "darkmuzzle"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "ears": 1.08,
+  "muzzle": 0.19,
+  "fluff": 0.35,
+  "tail": "down",
+  "tails": 1.25,
+  "neck": 0.16
+ },
+ {
+  "id": "husky",
+  "nb": "Sibirsk husky",
+  "en": "Siberian Husky",
+  "size": 1.06,
+  "coat": [
+   "fdfbf5",
+   "6f7b88",
+   "ffffff"
+  ],
+  "marks": [
+   "coat",
+   "mask"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "ears": 0.9,
+  "fluff": 0.55,
+  "ruff": 0.55,
+  "tail": "curl",
+  "tails": 1.25,
+  "eyes": "7cc4ee",
+  "pale": 0
+ },
+ {
+  "id": "collie",
+  "nb": "Border collie",
+  "en": "Border Collie",
+  "size": 0.98,
+  "coat": [
+   "2f2d33",
+   "232127",
+   "fffaf2"
+  ],
+  "marks": [
+   "white",
+   "collar",
+   "tip"
+  ],
+  "cat": false,
+  "fluff": 0.65,
+  "ruff": 0.6,
+  "ear": "button",
+  "ears": 1.05,
+  "tail": "plume",
+  "muzzle": 0.165
+ },
+ {
+  "id": "poodle",
+  "nb": "Puddel",
+  "en": "Poodle",
+  "size": 0.96,
+  "coat": [
+   "f3e3cc",
+   "e0c6a4",
+   "fffaf0"
+  ],
+  "marks": [
+   "ears"
+  ],
+  "cat": false,
+  "curly": 1,
+  "ear": "long",
+  "ears": 0.95,
+  "leg": 0.38,
+  "muzzle": 0.18,
+  "snout": 0.066,
+  "tail": "up",
+  "waist": 0.12
+ },
+ {
+  "id": "corgi",
+  "nb": "Welsh corgi",
+  "en": "Welsh Corgi",
+  "size": 0.82,
+  "coat": [
+   "e0923f",
+   "c0702a",
+   "fffaf0"
+  ],
+  "marks": [
+   "white",
+   "collar"
+  ],
+  "cat": false,
+  "leg": 0.16,
+  "long": 0.62,
+  "ear": "prick",
+  "ears": 1.2,
+  "fluff": 0.35,
+  "ruff": 0.45,
+  "tail": "stub",
+  "thick": 1.05
+ },
+ {
+  "id": "buhund",
+  "nb": "Norsk buhund",
+  "en": "Norwegian Buhund",
+  "size": 0.96,
+  "coat": [
+   "ecc88e",
+   "c99a5a",
+   "fdf0d2"
+  ],
+  "marks": [
+   "chest"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "fluff": 0.45,
+  "ruff": 0.4,
+  "tail": "curl"
+ },
+ {
+  "id": "frenchie",
+  "nb": "Fransk bulldog",
+  "en": "French Bulldog",
+  "size": 0.78,
+  "coat": [
+   "938680",
+   "5f5552",
+   "efe6dc"
+  ],
+  "marks": [
+   "chest",
+   "darkmuzzle"
+  ],
+  "cat": false,
+  "leg": 0.21,
+  "long": 0.46,
+  "chest": [
+   0.185,
+   0.19
+  ],
+  "waist": 0.15,
+  "head": 0.22,
+  "wide": 1.1,
+  "muzzle": 0.055,
+  "snout": 0.098,
+  "jowl": 0.5,
+  "ear": "bat",
+  "ears": 1.0,
+  "tail": "stub",
+  "thick": 1.22,
+  "neck": 0.08
+ },
+ {
+  "id": "dalmatian",
+  "nb": "Dalmatiner",
+  "en": "Dalmatian",
+  "size": 1.08,
+  "coat": [
+   "fdfaf3",
+   "2a2627",
+   "ffffff"
+  ],
+  "marks": [
+   "spots",
+   "ears"
+  ],
+  "cat": false,
+  "leg": 0.39,
+  "tail": "whip",
+  "pale": 0
+ },
+ {
+  "id": "rottweiler",
+  "nb": "Rottweiler",
+  "en": "Rottweiler",
+  "size": 1.12,
+  "coat": [
+   "29262a",
+   "1c1a1d",
+   "b9682f"
+  ],
+  "marks": [
+   "tan"
+  ],
+  "cat": false,
+  "thick": 1.25,
+  "chest": [
+   0.2,
+   0.225
+  ],
+  "waist": 0.165,
+  "head": 0.225,
+  "wide": 1.06,
+  "tail": "stub",
+  "jowl": 0.4,
+  "ears": 0.9
+ },
+ {
+  "id": "bernese",
+  "nb": "Berner sennenhund",
+  "en": "Bernese Mountain Dog",
+  "size": 1.16,
+  "coat": [
+   "2a262a",
+   "b5642e",
+   "fffaf0"
+  ],
+  "marks": [
+   "tan2",
+   "white"
+  ],
+  "cat": false,
+  "fluff": 0.85,
+  "ruff": 0.8,
+  "tail": "plume",
+  "thick": 1.25,
+  "chest": [
+   0.195,
+   0.22
+  ],
+  "waist": 0.16
+ },
+ {
+  "id": "stbernard",
+  "nb": "Sankt bernhard",
+  "en": "Saint Bernard",
+  "size": 1.24,
+  "coat": [
+   "fffaf0",
+   "b8602c",
+   "ffffff"
+  ],
+  "marks": [
+   "patches"
+  ],
+  "cat": false,
+  "fluff": 0.6,
+  "ruff": 0.5,
+  "thick": 1.35,
+  "chest": [
+   0.21,
+   0.235
+  ],
+  "waist": 0.175,
+  "head": 0.24,
+  "jowl": 0.9,
+  "tail": "down",
+  "tails": 1.3,
+  "snout": 0.1,
+  "pale": 0
+ },
+ {
+  "id": "pug",
+  "nb": "Mops",
+  "en": "Pug",
+  "size": 0.7,
+  "coat": [
+   "e8c795",
+   "2e2626",
+   "f6e0b6"
+  ],
+  "marks": [
+   "ears",
+   "darkmuzzle"
+  ],
+  "cat": false,
+  "leg": 0.2,
+  "long": 0.44,
+  "chest": [
+   0.17,
+   0.18
+  ],
+  "waist": 0.145,
+  "head": 0.22,
+  "wide": 1.1,
+  "muzzle": 0.045,
+  "snout": 0.095,
+  "ear": "button",
+  "ears": 0.75,
+  "tail": "curl",
+  "tails": 0.75,
+  "thick": 1.08,
+  "neck": 0.07,
+  "eye": 1.15
+ },
+ {
+  "id": "chihuahua",
+  "nb": "Chihuahua",
+  "en": "Chihuahua",
+  "size": 0.6,
+  "coat": [
+   "dfa566",
+   "b8783c",
+   "fbeed2"
+  ],
+  "marks": [
+   "muzzle",
+   "chest"
+  ],
+  "cat": false,
+  "leg": 0.27,
+  "long": 0.42,
+  "chest": [
+   0.13,
+   0.15
+  ],
+  "waist": 0.105,
+  "head": 0.215,
+  "muzzle": 0.085,
+  "snout": 0.062,
+  "ear": "bat",
+  "ears": 1.12,
+  "tail": "up",
+  "thick": 0.78,
+  "eye": 1.2,
+  "neck": 0.11
+ },
+ {
+  "id": "yorkie",
+  "nb": "Yorkshireterrier",
+  "en": "Yorkshire Terrier",
+  "size": 0.62,
+  "coat": [
+   "c98d4c",
+   "4b4e5a",
+   "e8b878"
+  ],
+  "marks": [
+   "coat"
+  ],
+  "cat": false,
+  "leg": 0.2,
+  "long": 0.46,
+  "skirt": 0.8,
+  "fluff": 0.6,
+  "ruff": 0.5,
+  "beard": 0.9,
+  "ear": "prick",
+  "ears": 0.8,
+  "muzzle": 0.09,
+  "snout": 0.066,
+  "tail": "up"
+ },
+ {
+  "id": "maltese",
+  "nb": "Malteser",
+  "en": "Maltese",
+  "size": 0.62,
+  "coat": [
+   "fffdf7",
+   "f3ead8",
+   "ffffff"
+  ],
+  "marks": [],
+  "cat": false,
+  "leg": 0.2,
+  "long": 0.46,
+  "skirt": 0.9,
+  "fluff": 0.7,
+  "ruff": 0.6,
+  "beard": 0.6,
+  "ear": "long",
+  "ears": 0.85,
+  "muzzle": 0.08,
+  "snout": 0.066,
+  "tail": "curl",
+  "pale": 0
+ },
+ {
+  "id": "pomeranian",
+  "nb": "Pomeranian",
+  "en": "Pomeranian",
+  "size": 0.62,
+  "coat": [
+   "f0953c",
+   "d3742a",
+   "fde0ae"
+  ],
+  "marks": [
+   "chest"
+  ],
+  "cat": false,
+  "leg": 0.19,
+  "long": 0.38,
+  "chest": [
+   0.18,
+   0.2
+  ],
+  "waist": 0.17,
+  "fluff": 1.0,
+  "ruff": 1.0,
+  "ear": "prick",
+  "ears": 0.6,
+  "muzzle": 0.075,
+  "snout": 0.058,
+  "tail": "curl",
+  "tails": 1.1,
+  "thick": 0.85
+ },
+ {
+  "id": "shiba",
+  "nb": "Shiba inu",
+  "en": "Shiba Inu",
+  "size": 0.84,
+  "coat": [
+   "e08f43",
+   "bb6a28",
+   "fff6e6"
+  ],
+  "marks": [
+   "muzzle",
+   "chest",
+   "socks",
+   "tip"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "ears": 0.85,
+  "fluff": 0.4,
+  "ruff": 0.35,
+  "tail": "curl",
+  "tails": 1.05
+ },
+ {
+  "id": "akita",
+  "nb": "Akita",
+  "en": "Akita",
+  "size": 1.12,
+  "coat": [
+   "e3a262",
+   "7a4a30",
+   "fffaf0"
+  ],
+  "marks": [
+   "muzzle",
+   "chest",
+   "socks",
+   "tip",
+   "back"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "ears": 0.75,
+  "fluff": 0.5,
+  "ruff": 0.5,
+  "tail": "curl",
+  "tails": 1.35,
+  "thick": 1.2,
+  "wide": 1.08,
+  "head": 0.225
+ },
+ {
+  "id": "samoyed",
+  "nb": "Samojed",
+  "en": "Samoyed",
+  "size": 1.02,
+  "coat": [
+   "fffefa",
+   "f4ecdc",
+   "ffffff"
+  ],
+  "marks": [],
+  "cat": false,
+  "ear": "prick",
+  "ears": 0.72,
+  "fluff": 1.0,
+  "ruff": 0.95,
+  "tail": "curl",
+  "tails": 1.4,
+  "thick": 1.1,
+  "pale": 0
+ },
+ {
+  "id": "elkhound",
+  "nb": "Norsk elghund",
+  "en": "Norwegian Elkhound",
+  "size": 0.98,
+  "coat": [
+   "a9a7a2",
+   "4b494c",
+   "dcd8cc"
+  ],
+  "marks": [
+   "back",
+   "darkmuzzle",
+   "ears"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "fluff": 0.55,
+  "ruff": 0.55,
+  "tail": "curl",
+  "tails": 1.15
+ },
+ {
+  "id": "lundehund",
+  "nb": "Norsk lundehund",
+  "en": "Norwegian Lundehund",
+  "size": 0.82,
+  "coat": [
+   "d08c4a",
+   "8f5226",
+   "fff4de"
+  ],
+  "marks": [
+   "chest",
+   "socks",
+   "collar"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "ears": 1.0,
+  "tail": "up",
+  "leg": 0.32,
+  "thick": 0.88
+ },
+ {
+  "id": "boxer",
+  "nb": "Bokser",
+  "en": "Boxer",
+  "size": 1.08,
+  "coat": [
+   "c9803f",
+   "2b2222",
+   "fffaf0"
+  ],
+  "marks": [
+   "darkmuzzle",
+   "chest",
+   "socks"
+  ],
+  "cat": false,
+  "muzzle": 0.075,
+  "snout": 0.105,
+  "jowl": 0.75,
+  "ear": "button",
+  "ears": 0.95,
+  "leg": 0.38,
+  "thick": 1.12,
+  "chest": [
+   0.185,
+   0.215
+  ],
+  "tail": "stub",
+  "wide": 1.04
+ },
+ {
+  "id": "doberman",
+  "nb": "Dobermann",
+  "en": "Doberman",
+  "size": 1.14,
+  "coat": [
+   "272327",
+   "1b181b",
+   "b5642e"
+  ],
+  "marks": [
+   "tan"
+  ],
+  "cat": false,
+  "leg": 0.42,
+  "ear": "prick",
+  "ears": 1.0,
+  "muzzle": 0.21,
+  "snout": 0.076,
+  "tail": "whip",
+  "waist": 0.12,
+  "neck": 0.19
+ },
+ {
+  "id": "greyhound",
+  "nb": "Greyhound",
+  "en": "Greyhound",
+  "size": 1.12,
+  "coat": [
+   "a4a6ad",
+   "7c7f88",
+   "f1f0ec"
+  ],
+  "marks": [
+   "chest",
+   "socks"
+  ],
+  "cat": false,
+  "leg": 0.44,
+  "long": 0.6,
+  "chest": [
+   0.145,
+   0.215
+  ],
+  "waist": 0.095,
+  "head": 0.175,
+  "muzzle": 0.21,
+  "snout": 0.062,
+  "ear": "rose",
+  "tail": "whip",
+  "tails": 1.2,
+  "neck": 0.21,
+  "thick": 0.82
+ },
+ {
+  "id": "spaniel",
+  "nb": "Cocker spaniel",
+  "en": "Cocker Spaniel",
+  "size": 0.84,
+  "coat": [
+   "b9692f",
+   "95491e",
+   "e6b47c"
+  ],
+  "marks": [],
+  "cat": false,
+  "ear": "long",
+  "ears": 1.15,
+  "fluff": 0.7,
+  "ruff": 0.45,
+  "leg": 0.27,
+  "tail": "up",
+  "tails": 0.7
+ },
+ {
+  "id": "cavalier",
+  "nb": "Cavalier",
+  "en": "Cavalier King Charles",
+  "size": 0.74,
+  "coat": [
+   "fffaf0",
+   "a5542a",
+   "ffffff"
+  ],
+  "marks": [
+   "patches"
+  ],
+  "cat": false,
+  "ear": "long",
+  "ears": 1.08,
+  "fluff": 0.65,
+  "ruff": 0.35,
+  "leg": 0.25,
+  "muzzle": 0.09,
+  "tail": "plume",
+  "eye": 1.12,
+  "pale": 0,
+  "seed": 3
+ },
+ {
+  "id": "setter",
+  "nb": "Irsk setter",
+  "en": "Irish Setter",
+  "size": 1.1,
+  "coat": [
+   "a8481f",
+   "87330f",
+   "c96b38"
+  ],
+  "marks": [],
+  "cat": false,
+  "ear": "long",
+  "ears": 0.95,
+  "fluff": 0.75,
+  "ruff": 0.5,
+  "leg": 0.4,
+  "muzzle": 0.19,
+  "tail": "plume",
+  "tails": 1.15
+ },
+ {
+  "id": "schnauzer",
+  "nb": "Schnauzer",
+  "en": "Schnauzer",
+  "size": 0.8,
+  "coat": [
+   "6d6e74",
+   "3f4046",
+   "dcdad2"
+  ],
+  "marks": [
+   "muzzle",
+   "socks",
+   "chest"
+  ],
+  "cat": false,
+  "beard": 1.1,
+  "ear": "button",
+  "ears": 1.05,
+  "tail": "stub",
+  "muzzle": 0.13
+ },
+ {
+  "id": "westie",
+  "nb": "West highland terrier",
+  "en": "West Highland Terrier",
+  "size": 0.72,
+  "coat": [
+   "fffdf6",
+   "efe6d4",
+   "ffffff"
+  ],
+  "marks": [],
+  "cat": false,
+  "leg": 0.2,
+  "long": 0.5,
+  "fluff": 0.6,
+  "ruff": 0.65,
+  "beard": 0.7,
+  "ear": "prick",
+  "ears": 0.68,
+  "muzzle": 0.1,
+  "snout": 0.07,
+  "tail": "up",
+  "pale": 0
+ },
+ {
+  "id": "aussie",
+  "nb": "Australsk gjeterhund",
+  "en": "Australian Shepherd",
+  "size": 0.98,
+  "coat": [
+   "9fa9b8",
+   "34353d",
+   "fffaf0"
+  ],
+  "marks": [
+   "merle",
+   "white"
+  ],
+  "cat": false,
+  "fluff": 0.7,
+  "ruff": 0.65,
+  "ear": "button",
+  "ears": 1.0,
+  "tail": "stub",
+  "eyes": "8fcbee"
+ },
+ {
+  "id": "newfoundland",
+  "nb": "Newfoundland",
+  "en": "Newfoundland",
+  "size": 1.22,
+  "coat": [
+   "33292a",
+   "241c1e",
+   "4b3a38"
+  ],
+  "marks": [],
+  "cat": false,
+  "fluff": 0.95,
+  "ruff": 0.7,
+  "thick": 1.4,
+  "chest": [
+   0.21,
+   0.235
+  ],
+  "waist": 0.18,
+  "head": 0.24,
+  "wide": 1.05,
+  "jowl": 0.5,
+  "tail": "plume",
+  "tails": 1.2
+ },
+ {
+  "id": "papillon",
+  "nb": "Papillon",
+  "en": "Papillon",
+  "size": 0.69,
+  "coat": [
+   "fff6e9",
+   "9c4623",
+   "ffffff"
+  ],
+  "marks": [
+   "patches",
+   "ears",
+   "white"
+  ],
+  "cat": false,
+  "leg": 0.275,
+  "long": 0.43,
+  "chest": [
+   0.13,
+   0.15
+  ],
+  "waist": 0.09,
+  "head": 0.17,
+  "ear": "prick",
+  "ears": 1.46,
+  "tail": "plume",
+  "tails": 1.18,
+  "ruff": 0.72,
+  "fluff": 0.54,
+  "muzzle": 0.108,
+  "eye": 1.08,
+  "seed": 8
+ },
+ {
+  "id": "toller",
+  "nb": "Toller",
+  "en": "Duck Tolling Retriever",
+  "size": 0.96,
+  "coat": [
+   "bb5324",
+   "963f21",
+   "fff7e8"
+  ],
+  "marks": [
+   "white",
+   "socks",
+   "tip"
+  ],
+  "cat": false,
+  "ear": "flop",
+  "ears": 0.88,
+  "tail": "plume",
+  "tails": 1.1,
+  "fluff": 0.52,
+  "ruff": 0.52,
+  "eyes": "945429"
+ },
+ {
+  "id": "whippet",
+  "nb": "Whippet",
+  "en": "Whippet",
+  "size": 0.89,
+  "coat": [
+   "b7a797",
+   "635a54",
+   "fffcf2"
+  ],
+  "marks": [
+   "white",
+   "collar",
+   "socks"
+  ],
+  "cat": false,
+  "ear": "button",
+  "ears": 0.68,
+  "leg": 0.43,
+  "long": 0.66,
+  "chest": [
+   0.123,
+   0.2
+  ],
+  "waist": 0.09,
+  "neck": 0.17,
+  "head": 0.165,
+  "snout": 0.061,
+  "muzzle": 0.215,
+  "tail": "whip",
+  "tails": 1.36,
+  "thick": 0.67
+ },
+ {
+  "id": "keeshond",
+  "nb": "Keeshond",
+  "en": "Keeshond",
+  "size": 0.95,
+  "coat": [
+   "bfb7a6",
+   "383238",
+   "e7dbbc"
+  ],
+  "marks": [
+   "saddle",
+   "darkmuzzle",
+   "ears"
+  ],
+  "cat": false,
+  "ruff": 1,
+  "fluff": 0.94,
+  "ear": "prick",
+  "ears": 0.8,
+  "tail": "curl",
+  "tails": 1.35,
+  "thick": 1.23,
+  "muzzle": 0.13
+ },
+ {
+  "id": "housecat",
+  "nb": "Huskatt",
+  "en": "House cat",
+  "size": 0.84,
+  "coat": [
+   "98a0ab",
+   "4d5463",
+   "f6ead8"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle",
+   "chest",
+   "socks"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04
+ },
+ {
+  "id": "mainecoon",
+  "nb": "Maine coon",
+  "en": "Maine Coon",
+  "size": 1.02,
+  "coat": [
+   "a87a55",
+   "4a3128",
+   "f0d9b5"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.07,
+  "snout": 0.07,
+  "ear": "tuft",
+  "tail": "plume",
+  "tails": 1.35,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.85,
+  "ruff": 0.9,
+  "ears": 1.1
+ },
+ {
+  "id": "siamese",
+  "nb": "Siameser",
+  "en": "Siamese",
+  "size": 0.84,
+  "coat": [
+   "f3e2c6",
+   "4e342d",
+   "fbf2e0"
+  ],
+  "marks": [
+   "points"
+  ],
+  "cat": true,
+  "leg": 0.3,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.17,
+  "muzzle": 0.062,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "whip",
+  "tails": 1.25,
+  "thick": 0.7,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 1.25,
+  "eyes": "5db4f0"
+ },
+ {
+  "id": "forestcat",
+  "nb": "Norsk skogkatt",
+  "en": "Norwegian Forest Cat",
+  "size": 1.0,
+  "coat": [
+   "9c8c74",
+   "463c33",
+   "fffaf0"
+  ],
+  "marks": [
+   "tabby",
+   "white"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "tuft",
+  "tail": "plume",
+  "tails": 1.35,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.9,
+  "ruff": 0.95,
+  "eyes": "9ccf5a"
+ },
+ {
+  "id": "british",
+  "nb": "Britisk korthår",
+  "en": "British Shorthair",
+  "size": 0.9,
+  "coat": [
+   "8694a6",
+   "6d7b8e",
+   "a5b1c0"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.24,
+  "long": 0.47,
+  "chest": [
+   0.15,
+   0.165
+  ],
+  "waist": 0.135,
+  "neck": 0.075,
+  "head": 0.2,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 1.02,
+  "eye": 1.12,
+  "wide": 1.16,
+  "ears": 0.76,
+  "eyes": "f0a030",
+  "pale": 0.4
+ },
+ {
+  "id": "ragdoll",
+  "nb": "Ragdoll",
+  "en": "Ragdoll",
+  "size": 0.98,
+  "coat": [
+   "f7eee0",
+   "8b7468",
+   "fffdf8"
+  ],
+  "marks": [
+   "points",
+   "muzzle",
+   "chest",
+   "socks"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.2,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.75,
+  "ruff": 0.8,
+  "eyes": "6ab8f2"
+ },
+ {
+  "id": "bengal",
+  "nb": "Bengal",
+  "en": "Bengal",
+  "size": 0.9,
+  "coat": [
+   "dc9d50",
+   "5a321c",
+   "fbe6bf"
+  ],
+  "marks": [
+   "rosette"
+  ],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.85,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "a8d060",
+  "ears": 0.92
+ },
+ {
+  "id": "persian",
+  "nb": "Perser",
+  "en": "Persian",
+  "size": 0.86,
+  "coat": [
+   "f5e2c4",
+   "e4c094",
+   "fffaf0"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.2,
+  "long": 0.47,
+  "chest": [
+   0.15,
+   0.17
+  ],
+  "waist": 0.14,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.022,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.0,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.18,
+  "fluff": 1.0,
+  "ruff": 1.0,
+  "ears": 0.6,
+  "eyes": "f0a840"
+ },
+ {
+  "id": "tuxedo",
+  "nb": "Smokingkatt",
+  "en": "Tuxedo cat",
+  "size": 0.84,
+  "coat": [
+   "2b2a31",
+   "1f1e24",
+   "ffffff"
+  ],
+  "marks": [
+   "white",
+   "tip"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "b7dc5a"
+ },
+ {
+  "id": "orange",
+  "nb": "Rød huskatt",
+  "en": "Orange tabby",
+  "size": 0.88,
+  "coat": [
+   "f0a04a",
+   "c86a22",
+   "fff0d6"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle",
+   "chest"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "d8b040"
+ },
+ {
+  "id": "calico",
+  "nb": "Trefarget huskatt",
+  "en": "Calico",
+  "size": 0.82,
+  "coat": [
+   "fffaf2",
+   "e8873a",
+   "ffffff",
+   "35302f"
+  ],
+  "marks": [
+   "calico"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "c8c84e",
+  "pale": 0
+ },
+ {
+  "id": "tortie",
+  "nb": "Skilpaddekatt",
+  "en": "Tortoiseshell",
+  "size": 0.82,
+  "coat": [
+   "3a2c29",
+   "c9702f",
+   "f0bf7c"
+  ],
+  "marks": [
+   "tortie"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "e0b040",
+  "pale": 0
+ },
+ {
+  "id": "russian",
+  "nb": "Russian blue",
+  "en": "Russian Blue",
+  "size": 0.84,
+  "coat": [
+   "8a97a8",
+   "717f92",
+   "9fabba"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.76,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "7ed06a",
+  "ears": 1.1,
+  "pale": 0.3
+ },
+ {
+  "id": "sphynx",
+  "nb": "Sphynx",
+  "en": "Sphynx",
+  "size": 0.82,
+  "coat": [
+   "eebfa6",
+   "d69a82",
+   "f7d6c2"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.1,
+  "neck": 0.075,
+  "head": 0.175,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "whip",
+  "tails": 1.15,
+  "thick": 0.7,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 1.45,
+  "eyes": "76c4ea",
+  "bare": 1
+ },
+ {
+  "id": "abyssinian",
+  "nb": "Abessinier",
+  "en": "Abyssinian",
+  "size": 0.84,
+  "coat": [
+   "c98045",
+   "7d4522",
+   "e9b57e"
+  ],
+  "marks": [
+   "back",
+   "darktip"
+  ],
+  "cat": true,
+  "leg": 0.3,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.74,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 1.25,
+  "eyes": "b8cc4c"
+ },
+ {
+  "id": "birman",
+  "nb": "Hellig birma",
+  "en": "Birman",
+  "size": 0.92,
+  "coat": [
+   "f4e6cf",
+   "6a4c40",
+   "fffdf8"
+  ],
+  "marks": [
+   "points",
+   "socks"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.75,
+  "ruff": 0.75,
+  "eyes": "58a8ee"
+ },
+ {
+  "id": "scottish",
+  "nb": "Scottish fold",
+  "en": "Scottish Fold",
+  "size": 0.84,
+  "coat": [
+   "b9b2a8",
+   "7f766c",
+   "ebe4d8"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle"
+  ],
+  "cat": true,
+  "leg": 0.23,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.2,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "button",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.92,
+  "eye": 1.12,
+  "wide": 1.16,
+  "ears": 0.72,
+  "eyes": "e8a838"
+ },
+ {
+  "id": "somali",
+  "nb": "Somali",
+  "en": "Somali",
+  "size": 0.9,
+  "coat": [
+   "cf7f42",
+   "7e3f1f",
+   "f3c798"
+  ],
+  "marks": [
+   "back",
+   "darktip",
+   "chest"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.3,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.8,
+  "ruff": 0.7,
+  "ears": 1.25,
+  "eyes": "c2c850"
+ },
+ {
+  "id": "turkish",
+  "nb": "Tyrkisk angora",
+  "en": "Turkish Angora",
+  "size": 0.86,
+  "coat": [
+   "fffefa",
+   "f3ecdf",
+   "ffffff"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.25,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.65,
+  "ruff": 0.6,
+  "ears": 1.15,
+  "eyes": "7cc8f0",
+  "pale": 0
+ },
+ {
+  "id": "black",
+  "nb": "Svart huskatt",
+  "en": "Black cat",
+  "size": 0.84,
+  "coat": [
+   "2d2a33",
+   "201e26",
+   "3d3946"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "f2cf3a",
+  "pale": 0.3
+ },
+ {
+  "id": "munchkin",
+  "nb": "Munchkin",
+  "en": "Munchkin",
+  "size": 0.8,
+  "coat": [
+   "d8b48a",
+   "8a5c3c",
+   "fff3de"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle",
+   "chest",
+   "socks"
+  ],
+  "cat": true,
+  "leg": 0.15,
+  "long": 0.5,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "9acb5c"
+ },
+ {
+  "id": "manx",
+  "nb": "Manx",
+  "en": "Manx",
+  "size": 0.88,
+  "coat": [
+   "8f7f73",
+   "453a34",
+   "efe2cf"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "stub",
+  "tails": 0.7,
+  "thick": 0.95,
+  "eye": 1.12,
+  "wide": 1.1,
+  "eyes": "d6b23c"
+ },
+ {
+  "id": "burmese",
+  "nb": "Burmeser",
+  "en": "Burmese",
+  "size": 0.84,
+  "coat": [
+   "7a4a35",
+   "54301f",
+   "9a6448"
+  ],
+  "marks": [
+   "points"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.1,
+  "eyes": "f0c23c",
+  "ears": 0.9,
+  "pale": 0.3
+ },
+ {
+  "id": "devon",
+  "nb": "Devon rex",
+  "en": "Devon Rex",
+  "size": 0.8,
+  "coat": [
+   "c9b8c4",
+   "9b8595",
+   "f0e4ea"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.17,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "whip",
+  "tails": 1.15,
+  "thick": 0.72,
+  "eye": 1.12,
+  "wide": 1.08,
+  "curly": 0.42,
+  "ears": 1.5,
+  "eyes": "88cf8e"
+ },
+ {
+  "id": "snowshoe",
+  "nb": "Snowshoe",
+  "en": "Snowshoe",
+  "size": 0.86,
+  "coat": [
+   "debe94",
+   "58392f",
+   "fffbf5"
+  ],
+  "marks": [
+   "points",
+   "muzzle",
+   "socks",
+   "chest"
+  ],
+  "cat": true,
+  "leg": 0.28,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.83,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "62b8e1",
+  "ears": 1.08
+ },
+ {
+  "id": "chartreux",
+  "nb": "Kartuser",
+  "en": "Chartreux",
+  "size": 0.95,
+  "coat": [
+   "68788c",
+   "414e61",
+   "b9c3ca"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.195,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 1.09,
+  "eye": 1.12,
+  "wide": 1.12,
+  "ears": 0.85,
+  "eyes": "f29d36",
+  "fluff": 0.38
+ },
+ {
+  "id": "siberian",
+  "nb": "Sibirkatt",
+  "en": "Siberian",
+  "size": 1.02,
+  "coat": [
+   "bf8253",
+   "573722",
+   "fff4df"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle",
+   "socks",
+   "chest"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "tuft",
+  "tail": "plume",
+  "tails": 1.35,
+  "thick": 1.12,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.91,
+  "ruff": 0.98,
+  "eyes": "84ae5c"
+ },
+ {
+  "id": "oriental",
+  "nb": "Orientalsk korthår",
+  "en": "Oriental Shorthair",
+  "size": 0.87,
+  "coat": [
+   "613f36",
+   "412925",
+   "865442"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.315,
+  "long": 0.52,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.095,
+  "head": 0.163,
+  "muzzle": 0.069,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "whip",
+  "tails": 1.39,
+  "thick": 0.65,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 1.55,
+  "eyes": "76cc88"
+ },
+ {
+  "id": "labradoodle",
+  "nb": "Labradoodle",
+  "en": "Labradoodle",
+  "size": 1.02,
+  "coat": [
+   "d9ad6a",
+   "b98644",
+   "f3dfb4"
+  ],
+  "marks": [],
+  "cat": false,
+  "curly": 0.75,
+  "fluff": 0.55,
+  "beard": 0.55,
+  "ear": "long",
+  "ears": 0.92,
+  "tail": "plume",
+  "tails": 0.95,
+  "leg": 0.37,
+  "muzzle": 0.16,
+  "of": [
+   "labrador",
+   "poodle"
+  ]
+ },
+ {
+  "id": "goldendoodle",
+  "nb": "Goldendoodle",
+  "en": "Goldendoodle",
+  "size": 1.04,
+  "coat": [
+   "eec07a",
+   "d39a4e",
+   "fff0cd"
+  ],
+  "marks": [
+   "muzzle",
+   "chest"
+  ],
+  "cat": false,
+  "curly": 0.65,
+  "fluff": 0.85,
+  "ruff": 0.6,
+  "beard": 0.6,
+  "ear": "long",
+  "ears": 0.98,
+  "tail": "plume",
+  "tails": 1.05,
+  "of": [
+   "golden",
+   "poodle"
+  ]
+ },
+ {
+  "id": "cockapoo",
+  "nb": "Cockapoo",
+  "en": "Cockapoo",
+  "size": 0.78,
+  "coat": [
+   "9a5a33",
+   "74401f",
+   "d9a878"
+  ],
+  "marks": [
+   "muzzle",
+   "chest"
+  ],
+  "cat": false,
+  "curly": 0.7,
+  "fluff": 0.7,
+  "ruff": 0.4,
+  "beard": 0.5,
+  "ear": "long",
+  "ears": 1.12,
+  "leg": 0.26,
+  "tail": "up",
+  "tails": 0.8,
+  "muzzle": 0.115,
+  "eye": 1.08,
+  "of": [
+   "poodle",
+   "spaniel"
+  ]
+ },
+ {
+  "id": "cavapoo",
+  "nb": "Cavapoo",
+  "en": "Cavapoo",
+  "size": 0.7,
+  "coat": [
+   "c9713a",
+   "a5532a",
+   "fff6ea"
+  ],
+  "marks": [
+   "white",
+   "chest"
+  ],
+  "cat": false,
+  "curly": 0.65,
+  "fluff": 0.75,
+  "ruff": 0.4,
+  "beard": 0.45,
+  "ear": "long",
+  "ears": 1.05,
+  "leg": 0.24,
+  "muzzle": 0.09,
+  "tail": "plume",
+  "tails": 0.8,
+  "eye": 1.14,
+  "of": [
+   "cavalier",
+   "poodle"
+  ]
+ },
+ {
+  "id": "maltipoo",
+  "nb": "Maltipoo",
+  "en": "Maltipoo",
+  "size": 0.6,
+  "coat": [
+   "fbe9cf",
+   "e8cba2",
+   "fffaf0"
+  ],
+  "marks": [],
+  "cat": false,
+  "curly": 0.8,
+  "fluff": 0.7,
+  "ruff": 0.4,
+  "beard": 0.55,
+  "ear": "long",
+  "ears": 0.82,
+  "leg": 0.22,
+  "long": 0.44,
+  "muzzle": 0.075,
+  "snout": 0.062,
+  "tail": "up",
+  "tails": 0.8,
+  "eye": 1.16,
+  "of": [
+   "maltese",
+   "poodle"
+  ]
+ },
+ {
+  "id": "puggle",
+  "nb": "Puggle",
+  "en": "Puggle",
+  "size": 0.78,
+  "coat": [
+   "d9a860",
+   "4a3228",
+   "f6e2bb"
+  ],
+  "marks": [
+   "darkmuzzle",
+   "chest"
+  ],
+  "cat": false,
+  "leg": 0.25,
+  "long": 0.52,
+  "chest": [
+   0.165,
+   0.185
+  ],
+  "waist": 0.135,
+  "head": 0.212,
+  "muzzle": 0.1,
+  "snout": 0.09,
+  "ear": "flop",
+  "ears": 0.95,
+  "tail": "curl",
+  "tails": 0.85,
+  "jowl": 0.3,
+  "of": [
+   "beagle",
+   "pug"
+  ]
+ },
+ {
+  "id": "pomsky",
+  "nb": "Pomsky",
+  "en": "Pomsky",
+  "size": 0.7,
+  "coat": [
+   "fbf8f1",
+   "7a7f8e",
+   "ffffff"
+  ],
+  "marks": [
+   "coat",
+   "mask"
+  ],
+  "cat": false,
+  "leg": 0.22,
+  "long": 0.44,
+  "fluff": 0.9,
+  "ruff": 0.9,
+  "ear": "prick",
+  "ears": 0.72,
+  "muzzle": 0.09,
+  "snout": 0.064,
+  "tail": "curl",
+  "tails": 1.2,
+  "eyes": "78c8ee",
+  "pale": 0,
+  "eye": 1.1,
+  "of": [
+   "husky",
+   "pomeranian"
+  ]
+ },
+ {
+  "id": "chiweenie",
+  "nb": "Chiweenie",
+  "en": "Chiweenie",
+  "size": 0.64,
+  "coat": [
+   "b06a38",
+   "6d3a20",
+   "eec28c"
+  ],
+  "marks": [
+   "muzzle",
+   "chest"
+  ],
+  "cat": false,
+  "leg": 0.16,
+  "long": 0.6,
+  "chest": [
+   0.13,
+   0.155
+  ],
+  "waist": 0.11,
+  "head": 0.2,
+  "muzzle": 0.125,
+  "snout": 0.064,
+  "ear": "bat",
+  "ears": 0.98,
+  "tail": "whip",
+  "eye": 1.1,
+  "of": [
+   "chihuahua",
+   "dachshund"
+  ]
+ },
+ {
+  "id": "horgi",
+  "nb": "Horgi",
+  "en": "Horgi",
+  "size": 0.84,
+  "coat": [
+   "8b8f99",
+   "4c505b",
+   "fffaf2"
+  ],
+  "marks": [
+   "back",
+   "mask",
+   "white"
+  ],
+  "cat": false,
+  "leg": 0.17,
+  "long": 0.62,
+  "fluff": 0.5,
+  "ruff": 0.55,
+  "ear": "prick",
+  "ears": 1.12,
+  "tail": "curl",
+  "tails": 1.0,
+  "eyes": "8accec",
+  "thick": 1.05,
+  "of": [
+   "corgi",
+   "husky"
+  ]
+ },
+ {
+  "id": "schnoodle",
+  "nb": "Schnoodle",
+  "en": "Schnoodle",
+  "size": 0.76,
+  "coat": [
+   "8d8c90",
+   "5c5c63",
+   "e3e0d8"
+  ],
+  "marks": [
+   "muzzle",
+   "socks",
+   "chest"
+  ],
+  "cat": false,
+  "curly": 0.7,
+  "fluff": 0.5,
+  "beard": 1.0,
+  "ear": "button",
+  "ears": 1.05,
+  "tail": "up",
+  "tails": 0.75,
+  "muzzle": 0.12,
+  "leg": 0.29,
+  "of": [
+   "poodle",
+   "schnauzer"
+  ]
+ },
+ {
+  "id": "bernedoodle",
+  "nb": "Bernedoodle",
+  "en": "Bernedoodle",
+  "size": 1.1,
+  "coat": [
+   "2a262a",
+   "b5642e",
+   "fffaf0"
+  ],
+  "marks": [
+   "tan2",
+   "white"
+  ],
+  "cat": false,
+  "curly": 0.6,
+  "fluff": 0.85,
+  "ruff": 0.7,
+  "beard": 0.55,
+  "ear": "long",
+  "ears": 1.0,
+  "tail": "plume",
+  "tails": 1.1,
+  "thick": 1.15,
+  "of": [
+   "bernese",
+   "poodle"
+  ]
+ },
+ {
+  "id": "morkie",
+  "nb": "Morkie",
+  "en": "Morkie",
+  "size": 0.6,
+  "coat": [
+   "e2c08e",
+   "6f665f",
+   "fff3da"
+  ],
+  "marks": [
+   "back"
+  ],
+  "cat": false,
+  "leg": 0.2,
+  "long": 0.44,
+  "skirt": 0.75,
+  "fluff": 0.65,
+  "ruff": 0.55,
+  "beard": 0.8,
+  "ear": "button",
+  "ears": 0.85,
+  "muzzle": 0.082,
+  "snout": 0.064,
+  "tail": "curl",
+  "tails": 0.85,
+  "eye": 1.12,
+  "of": [
+   "maltese",
+   "yorkie"
+  ]
+ },
+ {
+  "id": "shepsky",
+  "nb": "Shepsky",
+  "en": "Shepsky",
+  "size": 1.12,
+  "coat": [
+   "d8c3a4",
+   "3a3540",
+   "fbf3e4"
+  ],
+  "marks": [
+   "saddle",
+   "mask",
+   "chest"
+  ],
+  "cat": false,
+  "ear": "prick",
+  "ears": 1.0,
+  "fluff": 0.5,
+  "ruff": 0.5,
+  "tail": "down",
+  "tails": 1.25,
+  "muzzle": 0.175,
+  "eyes": "84c8ec",
+  "of": [
+   "husky",
+   "shepherd"
+  ]
+ },
+ {
+  "id": "corgidor",
+  "nb": "Corgidor",
+  "en": "Corgidor",
+  "size": 0.88,
+  "coat": [
+   "e3ad62",
+   "bf8240",
+   "fbeccb"
+  ],
+  "marks": [
+   "chest",
+   "socks"
+  ],
+  "cat": false,
+  "leg": 0.18,
+  "long": 0.66,
+  "ear": "button",
+  "ears": 1.1,
+  "tail": "up",
+  "tails": 0.95,
+  "thick": 1.12,
+  "chest": [
+   0.17,
+   0.2
+  ],
+  "of": [
+   "corgi",
+   "labrador"
+  ]
+ },
+ {
+  "id": "borador",
+  "nb": "Borador",
+  "en": "Borador",
+  "size": 1.02,
+  "coat": [
+   "2c2a2f",
+   "201e23",
+   "fffaf2"
+  ],
+  "marks": [
+   "chest",
+   "socks",
+   "tip"
+  ],
+  "cat": false,
+  "ear": "flop",
+  "ears": 0.95,
+  "fluff": 0.3,
+  "tail": "plume",
+  "tails": 1.05,
+  "thick": 1.04,
+  "of": [
+   "collie",
+   "labrador"
+  ]
+ },
+ {
+  "id": "dalmador",
+  "nb": "Dalmador",
+  "en": "Dalmador",
+  "size": 1.06,
+  "coat": [
+   "fff7e6",
+   "6d4a34",
+   "ffffff"
+  ],
+  "marks": [
+   "spots",
+   "ears"
+  ],
+  "cat": false,
+  "thick": 1.06,
+  "leg": 0.36,
+  "tail": "up",
+  "seed": 5,
+  "pale": 0,
+  "of": [
+   "dalmatian",
+   "labrador"
+  ]
+ },
+ {
+  "id": "aussiedoodle",
+  "nb": "Aussiedoodle",
+  "en": "Aussiedoodle",
+  "size": 0.92,
+  "coat": [
+   "a7b0bd",
+   "3c3d46",
+   "fffaf0"
+  ],
+  "marks": [
+   "merle",
+   "white"
+  ],
+  "cat": false,
+  "curly": 0.65,
+  "fluff": 0.7,
+  "ruff": 0.5,
+  "beard": 0.5,
+  "ear": "long",
+  "ears": 0.9,
+  "tail": "plume",
+  "tails": 0.9,
+  "eyes": "8fcbee",
+  "seed": 4,
+  "of": [
+   "aussie",
+   "poodle"
+  ]
+ },
+ {
+  "id": "beaglier",
+  "nb": "Beaglier",
+  "en": "Beaglier",
+  "size": 0.76,
+  "coat": [
+   "c7763a",
+   "8a4a26",
+   "fffaf0"
+  ],
+  "marks": [
+   "white",
+   "saddle",
+   "tip"
+  ],
+  "cat": false,
+  "ear": "long",
+  "ears": 1.05,
+  "fluff": 0.3,
+  "leg": 0.27,
+  "muzzle": 0.11,
+  "tail": "up",
+  "tails": 0.95,
+  "eye": 1.1,
+  "of": [
+   "beagle",
+   "cavalier"
+  ]
+ },
+ {
+  "id": "himalayan",
+  "nb": "Himalaya",
+  "en": "Himalayan",
+  "size": 0.88,
+  "coat": [
+   "f8ecd9",
+   "5d443a",
+   "fffaf0"
+  ],
+  "marks": [
+   "points"
+  ],
+  "cat": true,
+  "leg": 0.21,
+  "long": 0.47,
+  "chest": [
+   0.15,
+   0.17
+  ],
+  "waist": 0.14,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.034,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.05,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.14,
+  "fluff": 1.0,
+  "ruff": 1.0,
+  "ears": 0.66,
+  "eyes": "5db4f0",
+  "of": [
+   "persian",
+   "siamese"
+  ]
+ },
+ {
+  "id": "tonkinese",
+  "nb": "Tonkineser",
+  "en": "Tonkinese",
+  "size": 0.86,
+  "coat": [
+   "c9a488",
+   "6b4636",
+   "ead2bd"
+  ],
+  "marks": [
+   "points"
+  ],
+  "cat": true,
+  "leg": 0.285,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.178,
+  "muzzle": 0.058,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "whip",
+  "tails": 1.2,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 1.08,
+  "eyes": "6fd0c8",
+  "of": [
+   "burmese",
+   "siamese"
+  ]
+ },
+ {
+  "id": "burmilla",
+  "nb": "Burmilla",
+  "en": "Burmilla",
+  "size": 0.86,
+  "coat": [
+   "e9e6e0",
+   "a9a7a8",
+   "ffffff"
+  ],
+  "marks": [
+   "back",
+   "darktip"
+  ],
+  "cat": true,
+  "leg": 0.27,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.1,
+  "ears": 0.92,
+  "eyes": "8fd080",
+  "fluff": 0.2,
+  "pale": 0.2,
+  "of": [
+   "burmese",
+   "persian"
+  ]
+ },
+ {
+  "id": "ocicat",
+  "nb": "Ocicat",
+  "en": "Ocicat",
+  "size": 0.92,
+  "coat": [
+   "e2b987",
+   "6d4428",
+   "fbe9cf"
+  ],
+  "marks": [
+   "rosette",
+   "tabby"
+  ],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "eyes": "c9b44c",
+  "ears": 1.06,
+  "seed": 6,
+  "of": [
+   "abyssinian",
+   "siamese"
+  ]
+ },
+ {
+  "id": "britishlong",
+  "nb": "Britisk langhår",
+  "en": "British Longhair",
+  "size": 0.94,
+  "coat": [
+   "9aa6b6",
+   "7b8798",
+   "c4cdd8"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.23,
+  "long": 0.47,
+  "chest": [
+   0.15,
+   0.167
+  ],
+  "waist": 0.137,
+  "neck": 0.075,
+  "head": 0.2,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.1,
+  "thick": 1.02,
+  "eye": 1.12,
+  "wide": 1.17,
+  "ears": 0.7,
+  "fluff": 0.85,
+  "ruff": 0.9,
+  "eyes": "f0a030",
+  "pale": 0.4,
+  "of": [
+   "british",
+   "persian"
+  ]
+ },
+ {
+  "id": "havana",
+  "nb": "Havana",
+  "en": "Havana Brown",
+  "size": 0.86,
+  "coat": [
+   "5c3324",
+   "42231a",
+   "7e4a34"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.176,
+  "muzzle": 0.06,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "whip",
+  "tails": 1.2,
+  "thick": 0.76,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 1.2,
+  "eyes": "7fcf5e",
+  "pale": 0.2,
+  "of": [
+   "black",
+   "siamese"
+  ]
+ },
+ {
+  "id": "balinese",
+  "nb": "Balineser",
+  "en": "Balinese",
+  "size": 0.88,
+  "coat": [
+   "f6e8d2",
+   "7a5a48",
+   "fffaf0"
+  ],
+  "marks": [
+   "points"
+  ],
+  "cat": true,
+  "leg": 0.29,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.172,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.35,
+  "thick": 0.74,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.55,
+  "ruff": 0.5,
+  "ears": 1.22,
+  "eyes": "5db4f0",
+  "of": [
+   "siamese",
+   "turkish"
+  ]
+ },
+ {
+  "id": "toyger",
+  "nb": "Toyger",
+  "en": "Toyger",
+  "size": 0.88,
+  "coat": [
+   "e79a45",
+   "4a2a1a",
+   "fde9c8"
+  ],
+  "marks": [
+   "tabby",
+   "muzzle",
+   "chest"
+  ],
+  "cat": true,
+  "leg": 0.265,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "cat",
+  "tails": 1.15,
+  "thick": 0.88,
+  "eye": 1.12,
+  "wide": 1.04,
+  "ears": 0.86,
+  "eyes": "c9b040",
+  "seed": 9,
+  "of": [
+   "bengal",
+   "housecat"
+  ]
+ },
+ {
+  "id": "nebelung",
+  "nb": "Nebelung",
+  "en": "Nebelung",
+  "size": 0.94,
+  "coat": [
+   "8492a5",
+   "66748a",
+   "a9b6c6"
+  ],
+  "marks": [],
+  "cat": true,
+  "leg": 0.28,
+  "long": 0.47,
+  "chest": [
+   0.125,
+   0.155
+  ],
+  "waist": 0.112,
+  "neck": 0.075,
+  "head": 0.185,
+  "muzzle": 0.052,
+  "snout": 0.062,
+  "ear": "cat",
+  "tail": "plume",
+  "tails": 1.35,
+  "thick": 0.8,
+  "eye": 1.12,
+  "wide": 1.04,
+  "fluff": 0.85,
+  "ruff": 0.85,
+  "ears": 1.05,
+  "eyes": "8fd46a",
+  "pale": 0.35,
+  "of": [
+   "forestcat",
+   "russian"
+  ]
+ }
+]

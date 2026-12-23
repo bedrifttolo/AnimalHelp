@@ -1,0 +1,37 @@
+Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).
+Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+See docs/GODOT-COPYRIGHT.txt for Godot third party components.
+Nakama by Heroic Labs (Apache-2.0) and PostgreSQL (PostgreSQL License) run separately on the local development machine.
+TypeScript (Apache-2.0) is a build tool. Blender is used for asset authoring.
+Original generated artwork in client/art includes dock, clinic, home, logo, english and icon PNGs.
+Fonts in client/art/fonts, both under the SIL Open Font License 1.1 (text in client/art/fonts/LilitaOne-OFL.txt):
+Baloo 2, Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2).
+Lilita One, Copyright (c) 2011 Juan Montoreano, with Reserved Font Name Lilita.
+Paw Title (client/art/fonts/PawTitle.ttf) is Lilita One with Polish letters added by tools/title_font.py, renamed as the licence asks and under the same licence.
+Animal voices in client/art/sound (sources kept in art/sound), all CC0 or public domain, trimmed and filtered:
+bark, yap: "Dog barking mono" by Brandon Morris, CC0, https://opengameart.org/content/dog-barking-mono
+whine: "Dog sounds" by pauliuw, CC0, https://opengameart.org/content/dog-sounds
+meow, mew: "Meow of a Siamese cat" by freemaster2, CC0, Wikimedia Commons
+purr: "Whiskers' purr edit", public domain, Wikimedia Commons
+Music and all other sounds are made by tools/audio.py. The Christmas music uses "Jingle Bells" (James Pierpont, 1857) and "Deck the Halls" (traditional Welsh), both in the public domain, in our own arrangement.
+Flags in client/art/flags.webp are drawn from flag-icons 7.5.0, Copyright (c) 2013 Panayiotis Lipiridis, MIT License (https://github.com/lipis/flag-icons). The full text of the MIT License is above, with the Godot notice.
+Android builds include Google Play Billing Library (Android Software Development Kit License), AndroidX Credentials (Apache-2.0) and Google Identity Services (Android Software Development Kit License). They are fetched by Gradle during the build and are not stored here.

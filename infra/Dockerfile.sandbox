@@ -1,0 +1,18 @@
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.json ./
+RUN npm ci --ignore-scripts
+COPY server ./server
+RUN ./node_modules/.bin/tsc
+
+FROM heroiclabs/nakama:3.27.0 AS nakama
+FROM node:22-bookworm-slim
+WORKDIR /app
+COPY --from=nakama /nakama/nakama /usr/local/bin/nakama
+COPY --from=build /app/server/runtime/main.js /nakama/data/modules/main.js
+COPY tools/sandbox-entrypoint.mjs /app/entrypoint.mjs
+COPY tools/ad-gate.mjs /app/ad-gate.mjs
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/* && chown -R node:node /nakama/data
+USER node
+EXPOSE 7350
+ENTRYPOINT ["node", "/app/entrypoint.mjs"]

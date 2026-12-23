@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: paw-rescue-sandbox
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./infra/Dockerfile.sandbox
+    healthCheckPath: /healthcheck
+    autoDeployTrigger: off
+    envVars:
+      - key: MODE
+        value: sandbox
+      - key: DATABASE_URL
+        sync: false
+      - key: GAME_SERVER_KEY
+        sync: false
+      - key: SESSION_KEY
+        generateValue: true
+      - key: SESSION_REFRESH_KEY
+        generateValue: true
+      - key: OFFICE_KEY
+        generateValue: true
+      - key: CONSOLE_PASSWORD
+        generateValue: true
+      - key: APPLE_IAP_SECRET
+        sync: false
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
+      - key: GOOGLE_IAP_EMAIL
+        sync: false
+      - key: GOOGLE_IAP_KEY
+        sync: false
+      # The numbers after the slash in AdMob's own ad units.
+      - key: ADMOB_UNITS
+        value: "9531277481,6634660565"

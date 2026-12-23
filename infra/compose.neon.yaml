@@ -1,0 +1,12 @@
+name: paw-rescue-neon
+services:
+  game:
+    image: registry.heroiclabs.com/heroiclabs/nakama:3.27.0
+    volumes:
+      - ../server/runtime:/nakama/data/modules:ro
+      - ../.local/neon/config.yml:/nakama/config.yml:ro
+    ports: ["127.0.0.1:7351:7350"]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - /nakama/nakama migrate up --config /nakama/config.yml && exec /nakama/nakama --config /nakama/config.yml

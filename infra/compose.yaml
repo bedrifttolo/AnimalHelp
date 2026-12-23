@@ -1,0 +1,21 @@
+name: potehavn
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_PASSWORD: localonly
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 2s
+      retries: 20
+  game:
+    image: registry.heroiclabs.com/heroiclabs/nakama:3.27.0
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes: ["../server/runtime:/nakama/data/modules:ro"]
+    ports: ["127.0.0.1:7350:7350"]
+    entrypoint: ["/bin/sh","-ec","/nakama/nakama migrate up --database.address postgres:localonly@db:5432/postgres && exec /nakama/nakama --database.address postgres:localonly@db:5432/postgres --database.max_open_conns 32 --database.max_idle_conns 12 --runtime.js_entrypoint main.js --runtime.env MODE=local --social.apple.bundle_id no.potehavn.harbor"]
+volumes:
+  data:

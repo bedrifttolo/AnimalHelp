@@ -1,0 +1,10 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!server/
+!server/*.ts
+!tools/
+!tools/sandbox-entrypoint.mjs
+!infra/
+!infra/Dockerfile.sandbox
