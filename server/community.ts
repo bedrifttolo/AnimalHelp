@@ -47,11 +47,13 @@ function community(ctx: Data, logger: any, nk: any, body: string) {
     return '{"code":"PRIVATE"}';
   const linked = x.friends.indexOf(peer) >= 0 && y.friends.indexOf(me) >= 0;
   if (req.action === "visit") {
-    if (!linked) return '{"code":"PRIVATE"}';
+    // Friends, the one house whose door is open to all, and those who have said yes to being seen on the lists.
+    if (hostOf(nk) === peer) dressForVisit(nk, other, now);
+    else if (!linked && !(b.shown === 1 && b.user)) return '{"code":"PRIVATE"}';
     return JSON.stringify({
       code: "OK",
       snapshot: {
-        ground: b.ground,
+        ground: groundFor(req, b.ground),
         map: b.map || "fjord",
         built: b.built,
         // Stars and paint, so friends see the shelter the way it was made.
@@ -63,12 +65,23 @@ function community(ctx: Data, logger: any, nk: any, body: string) {
           },
           {},
         ),
+        // What grows in the beds: which crop, and how far it has come.
+        beds: ((b.farm && b.farm.beds) || []).map((bed: any) =>
+          bed ? "c_" + bed.g + "_" + (now >= bed.end ? 3 : now - bed.at > 0.42 * (bed.end - bed.at) ? 2 : 1) : "",
+        ),
         // Only mark pets that the visitor can see. Never share the account's arrival counter.
         classicPets: (b.residents || [])
           .filter((c: Data) => !c.partner)
           .slice(0, 40)
           .filter(
             (c: Data) => b.breedFrom === undefined || c.caseNo < b.breedFrom,
+          )
+          .map((c: Data) => c.caseNo),
+        earlierPets: (b.residents || [])
+          .filter((c: Data) => !c.partner)
+          .slice(0, 40)
+          .filter(
+            (c: Data) => b.wideFrom === undefined || c.caseNo < b.wideFrom,
           )
           .map((c: Data) => c.caseNo),
         pets: (b.residents || [])
@@ -83,14 +96,19 @@ function community(ctx: Data, logger: any, nk: any, body: string) {
             n: c.caseNo,
             m: c.age ? c.age.months : 24,
             ...(c.born
-              ? { b: c.born.b, mix: c.born.mix, coat: c.born.coat }
+              ? {
+                  b: knows(req) < 15 ? lifeData.roster.like[c.born.b] || c.born.b : c.born.b,
+                  mix: c.born.mix.map((x: string) => (knows(req) < 15 ? lifeData.roster.like[x] || x : x)),
+                  coat: c.born.coat,
+                  tint: c.born.tint || 0,
+                }
               : {}),
           })),
         level: level(b.xp),
         house: b.house || 1,
         name: b.user || "",
         nation: b.nation || "",
-        me: b.me || {},
+        me: wornFor(req, b.me),
         at: other.updateTime,
       },
     });
@@ -104,6 +122,8 @@ function community(ctx: Data, logger: any, nk: any, body: string) {
     case "invite":
       if (linked || y.incoming.indexOf(me) >= 0 || y.incoming.length >= 20)
         return '{"code":"LIMIT"}';
+      // Everybody can visit already, and nobody could answer that many.
+      if (hostOf(nk) === peer) return '{"code":"PRIVATE"}';
       y.incoming.push(me);
       break;
     case "accept":
@@ -116,7 +136,8 @@ function community(ctx: Data, logger: any, nk: any, body: string) {
     case "report":
       // Kept with the one it is about, so it goes when that account goes. Who told is only a scrambled number.
       if (reportWhy.indexOf(req.why) < 0) return '{"code":"INVALID"}';
-      if (!linked && x.incoming.indexOf(peer) < 0) return '{"code":"PRIVATE"}';
+      // Also a name somebody has chosen to show on the lists.
+      if (!linked && x.incoming.indexOf(peer) < 0 && b.shown !== 1) return '{"code":"PRIVATE"}';
       if (!x.told || x.told.day !== day) x.told = { day: day, n: 0 };
       if (x.told.n >= 5) return '{"code":"LIMIT"}';
       x.told.n++;

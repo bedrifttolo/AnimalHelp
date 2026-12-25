@@ -1,4 +1,4 @@
-# Rooms seen from inside, and the things Ada works with. Runs inside village.py after goods.py. All own shapes.
+# Rooms seen from inside, and the things Daria works with. Runs inside village.py after goods.py. All own shapes.
 WALL='f6e7c8';PANEL='f0dcb4';MINT='8fc9b4'
 def boards(m,c,x0,x1,z0,z1,y,w=.3,t=.08):
  n=max(1,round((x1-x0)/w));w=(x1-x0)/n
@@ -82,13 +82,13 @@ def _(m):
    for j in range(5):m.ball(R.choice(['b583c9','e8748a','f5e2f0','8a6bb0']),(x+.1,y-.22,.75+j*.075),.05-.006*j,n=6,m=4)
 @S('room_clinic',dark=.5,soft=True)
 def _(m):
- floor(m,-4.6,8.0,-3.0,2.2)
+ floor(m,-4.6,8.0,-3.0,2.2,('ad7759','b48262','c18c67'))
  Y=2.2
- sidewall(m,WALL,PANEL,-4.62,-3.0,2.2,-1);sidewall(m,WALL,PANEL,8.0,-3.0,2.2,1)
+ sidewall(m,'cfe6dc','f3f0e4',-4.62,-3.0,2.2,-1);sidewall(m,'cfe6dc','f3f0e4',8.0,-3.0,2.2,1)
  # Back wall with two openings
  for a,b,z0,z1 in((-4.6,-3.35,0,3.3),(-3.35,-.35,0,1.12),(-3.35,-.35,2.75,3.3),(-.35,3.3,0,3.3),(3.3,5.9,0,1.05),(3.3,5.9,2.7,3.3),(5.9,8.0,0,3.3)):
-  boards(m,WALL if z0 else PANEL,a,b,z0,min(z1,1.0),Y) if z0<1 else None
-  if z1>1.0:boards(m,WALL,a,b,max(z0,1.0),z1,Y)
+  boards(m,'cfe6dc' if z0 else 'f3f0e4',a,b,z0,min(z1,1.0),Y) if z0<1 else None
+  if z1>1.0:boards(m,'cfe6dc',a,b,max(z0,1.0),z1,Y)
  for a,b in((-4.6,6.15),(7.35,8.0)):m.box('d9b983',((a+b)/2,Y-.07,.08),(b-a,.06,.18),b=.01)
  for a,b in((-4.6,-3.35),(-.35,3.3),(5.9,6.15)):m.box('d9b983',((a+b)/2,Y-.07,1.0),(b-a,.07,.08),b=.01)
  bigwindow(m,-3.35,-.35,1.12,2.75,Y);bigwindow(m,3.3,5.9,1.05,2.7,Y,2)
@@ -102,7 +102,30 @@ def _(m):
   for i in range(9):a=i*2.4;m.ball(R.choice(['e8748a','f29bb0','f5c6d2']) if i%3 else LEAF,(x+cos(a)*.13,Y-.2+sin(a)*.08,1.5+R.uniform(-.06,.13)),.075,n=7,m=5)
  # Wall signs, pictures and clock
  m.push((.35,Y-.1,2.3));plate(m,(0,0,0),1.3);m.pop()
- frame(m,(.2,Y-.08,1.55),'4a4f5c','dog');frame(m,(.62,Y-.08,1.5),'e8963c','cat',.3,.36)
+ frame(m,(-3.62,Y-.08,2.35),'4a4f5c','dog');frame(m,(-4.15,Y-.08,2.28),'e8963c','cat',.36,.42);frame(m,(3.06,Y-.08,2.2),'e0a552','dog',.36,.44)
+ # White tiles with one mint row, from the corner to the shelf
+ for i in range(19):
+  for k in range(4):m.box('fbfaf4' if k!=2 else '8fd0bf',(-4.48+i*.292,Y-.05,.16+k*.27),(.276,.05,.255),b=.012,jit=.02)
+ # Work bench with sink, tap and everything Daria reaches for
+ m.push((-1.95,1.78,0));m.box('6fb7a6',(0,.05,.43),(3.0,.62,.8),b=.025);m.box('4d8f82',(0,.02,.05),(2.92,.6,.1))
+ for i in range(5):
+  x=-1.2+i*.6
+  if i in(1,3):[(m.box('86c9b8',(x,-.275,z),(.54,.035,.22),b=.018),m.cyl(GOLD,(x,-.31,z),.016,.2,rot=(0,pi/2,0),n=8)) for z in(.18,.44,.70)]
+  else:m.box('86c9b8',(x,-.275,.44),(.54,.035,.74),b=.02);m.box('a5dccd',(x,-.297,.44),(.40,.02,.58),b=.02);m.ball(GOLD,(x+.2,-.32,.5),.027,n=8)
+ m.box('fffdf6',(0,.02,.87),(3.12,.72,.085),b=.03)
+ m.cyl('dfe7ea',(-.62,.0,.905),.27,.03,.30,n=28);m.cyl('a9c4cb',(-.62,.0,.915),.215,.02,n=28);m.cyl('b9c7c9',(-.62,.27,1.05),.028,.28,n=10);m.cyl('b9c7c9',(-.62,.16,1.18),.024,.24,rot=(pi/2,0,0),n=10);m.cyl('b9c7c9',(-.62,.05,1.14),.026,.08,n=10);[m.box(c_,(-.62+q*.13,.27,.96),(.09,.05,.04),b=.014) for q,c_ in((-1,RED),(1,'4fb0e8'))]
+ # Glass jars: cotton, dog biscuits, tongue sticks
+ for x,c_ in((.12,'ffffff'),(.36,'d9a45c'),(.60,'f0b8c4')):
+  m.cyl('dff1f4',(x,.12,1.02),.092,.22,n=18);m.cyl('b9c7c9',(x,.12,1.145),.098,.035,n=18);m.ball('b9c7c9',(x,.12,1.18),.024,n=8);[m.ball(c_,(x+.045*cos(a),.12-.05+.03*sin(a),.96+.045*(a%1.7)),.042,n=8) for a in(0,1.3,2.6,3.9,5.2)]
+ # Microscope
+ m.push((1.02,.06,.915),rot=(0,0,-.5));m.box('f3f6f4',(0,0,.03),(.24,.32,.06),b=.025);m.box('f3f6f4',(0,.11,.2),(.09,.08,.34),b=.03);m.box(INK,(0,-.03,.15),(.17,.17,.025),b=.008);m.cyl('f3f6f4',(0,-.02,.34),.05,.22,rot=(.32,0,0),n=14);m.cyl(INK,(0,.03,.48),.038,.09,rot=(.32,0,0),n=12);m.cyl('b9c7c9',(0,-.055,.22),.024,.06,rot=(.32,0,0),n=10);m.cyl(SEA,(.075,.11,.2),.04,.04,rot=(0,pi/2,0),n=12);m.pop()
+ m.box('fbf6ea',(1.32,.05,.96),(.16,.2,.09),b=.02);m.box('d2473c',(1.32,-.053,.96),(.07,.008,.02));m.box('d2473c',(1.32,-.053,.96),(.02,.008,.07));m.pop()
+ # A screen with a steady heartbeat, and a poster about paws
+ m.box('f3f6f4',(.42,Y-.09,1.66),(.86,.1,.58),b=.05);m.box('17343f',(.42,Y-.145,1.69),(.74,.03,.42),b=.02)
+ beat=[(-.33,0),(-.18,0),(-.13,.035),(-.09,0),(-.05,-.05),(0,.15),(.05,-.09),(.09,0),(.18,.03),(.23,0),(.33,0)]
+ for a,b in zip(beat,beat[1:]):m.rope('7df0b0',(.42+a[0],Y-.17,1.69+a[1]),(.42+b[0],Y-.17,1.69+b[1]),0,.009,1)
+ m.push((.70,Y-.165,1.83));mark(m,'heart',(0,0,0),.09,'ff6a7a');m.pop();[m.ball(c_,(.16+i*.08,Y-.145,1.425),.018,n=8) for i,c_ in enumerate((LEAF,GOLD,RED))]
+ m.box('fff8e8',(-3.88,Y-.08,1.62),(.62,.03,.72),b=.01);m.box(SEA,(-3.88,Y-.10,1.92),(.5,.012,.05));m.push((-3.88,Y-.10,1.60));mark(m,'paw',(0,0,0),.34,'d98a5a');m.pop();[m.box('b8c4bd',(-3.88,Y-.10,1.36-i*.045),(.44-.1*(i%2),.01,.016)) for i in range(2)]
  # Shelf with first aid box, books and jars
  for x in(1.15,2.85):m.box(OAK,(x,Y-.28,1.3),(.09,.42,2.6),b=.015)
  m.box('a9714a',(2.0,Y-.08,1.3),(1.7,.05,2.6))
@@ -114,11 +137,15 @@ def _(m):
  pot(m,(1.4,Y-.28,2.63),'c97b4a',.7);ivy(m,(1.45,Y-.42,2.86),16,.2,.6);basket(m,(2.4,Y-.28,2.63),.2,.2)
  # Blue door
  door(m,6.75,Y-.06,'3f7fa0',h=2.15,w=.95,z0=0.0);m.box(GLASS,(6.75,Y-.13,1.55),(.55,.04,.6));m.box('3f7fa0',(6.75,Y-.16,1.55),(.05,.04,.6));m.box('3f7fa0',(6.75,Y-.16,1.55),(.55,.04,.05))
- # Exam table: drawers below, soft mint top with a low rim
- m.box('c89258',(0,0,.36),(1.55,.74,.66),b=.03)
+ # Exam table: painted drawers below, soft mint top with a low rim, and a lamp on a bent arm
+ m.box('f7efdc',(0,0,.36),(1.55,.74,.66),b=.05);m.cyl('b9c7c9',(1.13,.62,.03),.2,.06,.16,n=24);m.cyl('dfe7ea',(1.13,.62,.95),.026,1.8,n=12);m.rope('dfe7ea',(1.13,.62,1.85),(.70,.50,2.06),-.05,.022,5);m.push((.60,.46,2.0),rot=(.25,-.35,0));m.cyl(SEA,(0,0,.05),.2,.13,.09,n=26);m.cyl('fff3c4',(0,0,-.02),.17,.02,n=26);m.pop()
+ m.cyl('9ad6c4',(-.1,-.9,.012),1.25,.02,n=48);m.cyl('d5f0e6',(-.1,-.9,.02),1.12,.02,n=48);m.cyl('9ad6c4',(-.1,-.9,.026),1.02,.02,n=48)
  for i in range(3):
-  for z in(.2,.5):m.box('dba868',(-.5+i*.5,-.385,z),(.46,.04,.26),b=.012);m.ball(GOLD,(-.5+i*.5,-.42,z),.03,n=7,m=5)
- m.box(OAK,(0,0,.71),(2.02,1.06,.09),b=.03);m.box(MINT,(0,0,.785),(1.86,.92,.08),b=.035);m.box('a9dbc8',(0,0,.815),(1.7,.78,.05),b=.02)
+  for z in(.2,.5):m.box(('6fb7a6','8fd0bf','6fb7a6')[i] if z>.3 else ('8fd0bf','6fb7a6','8fd0bf')[i],(-.5+i*.5,-.385,z),(.46,.04,.26),b=.03);m.ball(GOLD,(-.5+i*.5,-.42,z),.033,n=10,m=6)
+ m.box(OAK,(0,0,.71),(2.02,1.06,.09),b=.03);m.box(MINT,(0,0,.785),(1.86,.92,.08),b=.035);m.box('68aaa0',(0,0,.815),(1.76,.83,.05),b=.02)
+ for x in (-.78,.78):
+  for i in range(9):m.box('f4ebc9',(x,-.32+.08*i,.841),(.012,.048,.003))
+  m.push((x,0,.842),rot=(-pi/2,0,0));mark(m,'paw',(0,0,0),.17,'e2edcd');m.pop()
  for x in(-.7,.7):
   for y in(-.3,.3):m.box(DARK,(x,y,.03),(.12,.12,.07))
  # Rolling cart
@@ -127,16 +154,36 @@ def _(m):
   for y in(-.22,.22):m.cyl('b9c7c9',(x,y,.42),.022,.78,n=8);m.ball(INK,(x,y,.045),.045,n=8)
  for z in(.3,.8):m.box('e4eef0',(0,0,z),(.72,.54,.035),b=.012);m.box('b9c7c9',(0,-.26,z+.03),(.72,.02,.06));m.box('b9c7c9',(0,.26,z+.03),(.72,.02,.06))
  for i,c in enumerate(('f4ead6','e8f0ee','f0c8c0')):m.box(c,(-.2,.02,.35+i*.06),(.28,.34,.055),b=.02)
- m.cyl('8fd0dc',(.17,.08,.43),.09,.22,n=12);m.pop()
- # Floor scale and a stool for Ada
- m.box('dfe7e6',(-2.55,.9,.06),(.8,.62,.1),b=.03);m.box('7fa6b4',(-2.55,.9,.118),(.7,.5,.02));m.cyl('b9c7c9',(-2.55,1.25,.55),.03,1.0,n=8);m.ball('fff6e2',(-2.55,1.22,1.08),(.17,.05,.17),n=16);m.box(RED,(-2.52,1.165,1.11),(.015,.01,.12),rot=(0,.5,0))
- m.cyl(OAK,(-1.0,1.35,.52),.21,.07,n=16)
- for i in range(3):a=i*2.09;m.cyl(OAK,(-1.0+cos(a)*.13,1.35+sin(a)*.13,.26),.025,.52,n=6,rot=(sin(a)*-.12,cos(a)*.12,0))
+ m.cyl('8fd0dc',(.17,.08,.43),.09,.22,n=12)
+ # On top: a dish with instruments, bandages, a bottle of clean water
+ m.push((-.12,-.02,.835),k=(1.25,.8,1));m.cyl('b9c7c9',(0,0,0),.16,.035,.18,n=26);m.cyl('e9f1f3',(0,0,.012),.15,.02,n=26);m.pop();m.box('dfe7ea',(-.16,-.02,.865),(.24,.018,.012),rot=(0,0,.4));m.box('dfe7ea',(-.08,-.03,.866),(.22,.016,.012),rot=(0,0,-.3))
+ for x,y in((.18,.12),(.29,.02)):m.cyl('fbf6ea',(x,y,.87),.062,.1,n=18);m.cyl('e6d8ba',(x,y,.922),.022,.008,n=12)
+ bottle(m,(.10,-.16,.82),'9ad6f0',.15,.042,'fff6e2');m.pop()
+ # Floor scale and a stool for Daria
+ m.box('dfe7e6',(-2.75,.72,.06),(.8,.62,.1),b=.03);m.box('7fa6b4',(-2.75,.72,.118),(.7,.5,.02));m.cyl('b9c7c9',(-2.75,1.07,.55),.03,1.0,n=8);m.ball('fff6e2',(-2.75,1.04,1.08),(.17,.05,.17),n=16);m.box(RED,(-2.72,.985,1.11),(.015,.01,.12),rot=(0,.5,0))
+ m.cyl('e8748a',(-1.25,1.02,.55),.21,.09,n=24);m.cyl(OAK,(-1.25,1.02,.49),.2,.04,n=24)
+ for i in range(3):a=i*2.09;m.cyl(OAK,(-1.25+cos(a)*.13,1.02+sin(a)*.13,.26),.025,.52,n=6,rot=(sin(a)*-.12,cos(a)*.12,0))
  lampshade(m,(.05,.35,2.72));lampshade(m,(4.4,.5,2.8))
  # Rest corner: rug, window seat, sheltered nook, toys
- rug(m,(4.35,-.2,0),1.55)
+ # Low wool rug with a single woven border and a paw stitched into the centre.
+ m.cyl('3e827e',(4.27,-.2,.009),1.62,.018,n=72)
+ m.cyl('f1e1b9',(4.27,-.2,.017),1.54,.009,n=72)
+ m.cyl('77b9a7',(4.27,-.2,.022),1.47,.008,n=72)
+ for i in range(64):
+  a=i*pi/32
+  m.box('f5d990',(4.27+1.575*cos(a),-.2+1.575*sin(a),.019),(.018,.083,.004),rot=(0,0,a))
+ m.push((4.27,-.2,.027),rot=(-pi/2,0,0));mark(m,'paw',(0,0,0),1.16,'94cdb8');m.pop()
  m.box('c89258',(4.75,1.62,.2),(1.7,.92,.4),b=.03);[m.box('dba868',(4.33+i*.83,1.15,.2),(.76,.03,.3),b=.01) for i in range(2)];m.box('e9d3a4',(4.75,1.6,.43),(1.64,.88,.08),b=.03);cushion(m,'4f8fa6',(4.75,1.55,.47),(1.3,.78,.2),'f4ead6');cushion(m,'f4ead6',(4.75,1.52,.52),(1.02,.6,.12))
- m.ball('c44f42',(5.4,1.9,.68),(.24,.1,.22),n=12);m.ball('f0dcb4',(5.1,1.98,.66),(.22,.09,.2),n=12)
+ # Pillows sit on the seat. A valance and drapes soften the daylight.
+ for x,c in ((5.24,'c96759'),(4.14,'deb76e')):
+  m.box(c,(x,1.88,.69),(.39,.18,.39),rot=(.13,.12,0),b=.083)
+  m.ball('f7ebce',(x,1.782,.69),(.036,.018,.036),n=12)
+ for side in (-1,1):
+  for i in range(5):
+   x=4.6+side*(1.22-i*.074)
+   m.cyl(('4a9399','66a9a2')[i%2],(x,1.97,2.0),.065,1.73,.05,n=16)
+  m.box('e9bb66',(4.6+side*1.07,1.89,1.67),(.4,.05,.066),b=.02)
+  m.ball('f3cf83',(4.6+side*1.07,1.86,1.61),(.034,.034,.068),n=12)
  m.push((2.72,1.35,0))
  m.box('b98652',(0,.42,.5),(1.24,.06,1.0));[m.box('c99a63',(x,0,.45),(.08,.86,.9),b=.02) for x in(-.6,.6)]
  for i in range(11):a=pi*i/10;m.box('d2a368',(cos(a)*.62,0,.9+sin(a)*.34),(.2,.94,.06),rot=(0,-a+pi/2,0),b=.012,jit=.08)
@@ -269,7 +316,21 @@ def _(m):
  m.ball(RED,(0,0,0),.12,n=18,m=12);m.cyl('fff3d9',(0,0,0),.123,.045,n=18)
 @T('carrier')
 def _(m):
- m.box(SEA,(0,0,.28),(1.0,.72,.5),b=.1);m.box('f4ead6',(0,0,.56),(1.02,.74,.08),b=.03);m.box(DARK,(0,-.35,.28),(.6,.04,.36),b=.05);[m.cyl('c7d2d4',(-.24+i*.12,-.38,.28),.012,.36,n=6) for i in range(5)];m.box(GOLD,(0,0,.66),(.34,.07,.05),b=.02);[m.box(GOLD,(x,0,.62),(.05,.07,.09)) for x in(-.15,.15)]
+ # Open travel cradle. The low sill faces the animal and there is space inside for the blanket.
+ m.box('265c65',(0,0,.037),(1.08,.84,.074),b=.036)
+ m.box('e4b36c',(0,0,.073),(.98,.76,.04),b=.018)
+ m.box('308989',(0,.39,.25),(1.08,.07,.46),b=.032)
+ m.box('f8e6bc',(0,.39,.49),(1.10,.09,.055),b=.025)
+ for side in (-1,1):
+  x=side*.51
+  m.box('308989',(x,0,.156),(.068,.82,.238),b=.03)
+  m.box('195f67',(x,0,.10),(.075,.82,.034),b=.014)
+  for i in range(6):m.cyl('58a9a0',(x,-.34+i*.14,.355),.019,.23,n=10)
+  m.box('ffeec6',(x,0,.47),(.095,.85,.07),b=.032)
+  m.box('379998',(x,-.38,.26),(.075,.08,.44),b=.03)
+  m.ball('f3ba4d',(x,-.421,.38),(.033,.012,.033),n=14)
+ for i in range(7):m.box('2e7779',(-.42+i*.14,.35,.27),(.085,.014,.24),b=.006)
+ m.box('f6dfab',(0,-.41,.075),(1.0,.04,.045),b=.018)
 @T('rug')
 def _(m):
  m.box('f4ead6',(0,0,.025),(1.06,.8,.05),b=.02);m.box('3f7fa0',(0,0,.03),(1.07,.62,.05),b=.02);m.box('f4ead6',(0,0,.034),(1.075,.46,.05),b=.02)
@@ -303,3 +364,144 @@ def _(m):
 @T('syringe')
 def _(m):
  m.cyl('dff1f6',(0,.12,0),.05,.24,rot=(pi/2,0,0),n=18);m.cyl('ff9db8',(0,.08,0),.043,.14,rot=(pi/2,0,0),n=18);m.cyl('4fb0e8',(0,.27,0),.02,.12,rot=(pi/2,0,0),n=10);m.cyl('4fb0e8',(0,.34,0),.055,.02,rot=(pi/2,0,0),n=16);m.cyl('4fb0e8',(0,.24,0),.075,.018,rot=(pi/2,0,0),n=16);m.cyl('cfd9dd',(0,-.05,0),.007,.12,rot=(pi/2,0,0),n=8);m.ball('ffd23f',(0,-.005,0),.028,n=10)
+
+# The vet's corner. Working end at the origin, handle upwards, like the other tools.
+@T('toothbrush')
+def _(m):
+ m.box('6fc7e8',(.045,.36,0),(.045,.42,.05),b=.02);m.box('ffffff',(.045,.5,0),(.05,.12,.056),b=.02);m.box('6fc7e8',(.04,.05,0),(.036,.24,.055),b=.016)
+ for i in range(5):
+  for z in(-.016,0,.016):m.cyl(['ffffff','bfe6f2','ffffff','bfe6f2','ffffff'][i],(-.005,-.04+i*.028,z),.011,.07,n=6,rot=(0,pi/2,0))
+@T('sonic')
+def _(m):
+ m.cyl('ffffff',(.04,.42,0),.055,.34,.048,rot=(-pi/2,0,0),n=20);m.cyl('ff9db8',(.04,.26,0),.05,.03,rot=(pi/2,0,0),n=20);m.cyl('e9eef0',(.04,.15,0),.022,.2,.03,rot=(-pi/2,0,0),n=12);m.cyl('ffffff',(.03,.02,0),.055,.035,rot=(0,pi/2,0),n=20)
+ for i in range(10):m.cyl('bfe6f2' if i%2 else 'ffffff',(-.012,.02+cos(i*pi/5)*.034,sin(i*pi/5)*.034),.012,.06,n=6,rot=(0,pi/2,0))
+ m.cyl('ffffff',(-.012,.02,0),.018,.06,n=8,rot=(0,pi/2,0));m.ball('7fe0c0',(.04,.38,.052),.016,n=10)
+@T('mirror')
+def _(m):
+ m.cyl('cfdbe0',(0,.02,0),.062,.016,rot=(0,pi/2,.5),n=22);m.cyl('d9f3f8',(-.004,.02,.0),.052,.022,rot=(0,pi/2,.5),n=22);m.cyl('cfdbe0',(.02,.2,0),.012,.3,rot=(pi/2,0,0),n=10);m.cyl(SEA,(.02,.36,0),.02,.16,rot=(pi/2,0,0),n=12)
+@T('tweezers')
+def _(m):
+ for s_ in(-1,1):m.push((0,0,0),(0,0,s_*-.09));m.prism('cfdbe0',[(-.007,-.018),(.007,-.018),(.007,.018),(-.007,.018)],.05,.42);m.prism('eef5f7',[(-.006,-.01),(.006,-.01),(.006,.01),(-.006,.01)],0,.06);m.box('ff8f6b',(0,.24,0),(.02,.12,.044),b=.008);m.pop()
+ m.ball('cfdbe0',(0,.42,0),(.044,.03,.022),n=12)
+@T('earlight')
+def _(m):
+ m.cyl('3a4a55',(0,.0,0),.014,.13,.05,rot=(-pi/2,0,0),n=18);m.cyl('e9eef0',(0,.1,0),.075,.08,rot=(pi/2,0,0),n=22);m.cyl('ffe9a0',(0,.142,0),.052,.012,rot=(pi/2,0,0),n=20);m.cyl(SEA,(0,.1,-.2),.04,.28,.045,n=18);m.cyl('e9eef0',(0,.1,-.07),.045,.04,n=18);m.ball('7fe0c0',(0,.148,-.18),.013,n=8)
+@T('gauze')
+def _(m):
+ m.box('eef6f6',(.012,.1,-.025),(.27,.23,.045),rot=(0,0,.05),b=.02);m.box('ffffff',(0,.1,.012),(.26,.22,.045),b=.02);m.box('8fd6e4',(0,.1,.036),(.1,.03,.006));m.box('8fd6e4',(0,.1,.036),(.03,.1,.006))
+@T('cream')
+def _(m):
+ m.ball('ffffff',(0,.0,0),(.032,.03,.032),n=12);m.cyl('6fbf6a',(0,.05,0),.04,.06,rot=(pi/2,0,0),n=18);m.box('f4fbf0',(0,.22,0),(.17,.28,.1),b=.045);m.box('f4fbf0',(0,.38,0),(.2,.06,.03),b=.012);m.box('6fbf6a',(0,.22,.047),(.05,.13,.012),b=.005);m.box('6fbf6a',(0,.22,.047),(.13,.05,.012),b=.005)
+@T('paste')
+def _(m):
+ m.cyl('ffffff',(0,.05,0),.035,.06,rot=(pi/2,0,0),n=18);m.box('6fc7e8',(0,.23,0),(.16,.3,.09),b=.04);m.box('6fc7e8',(0,.4,0),(.19,.06,.028),b=.012);m.box('ffffff',(0,.23,.04),(.12,.16,.016),b=.006)
+ m.push((0,.23,.052));m.ball('ff9db8',(0,.02,0),(.032,.026,.008),n=12)
+ for x,y in((-.034,.052),(-.012,.068),(.012,.068),(.034,.052)):m.ball('ff9db8',(x,y-.02,0),.011,n=8)
+ m.pop()
+@T('drops')
+def _(m):
+ m.ball('8fd6f0',(0,-.03,0),(.02,.028,.02),n=10);m.cyl('ffffff',(0,.04,0),.03,.08,.012,rot=(-pi/2,0,0),n=16);m.cyl('b98ad8',(0,.17,0),.075,.18,rot=(pi/2,0,0),n=22);m.cyl('ffffff',(0,.17,0),.077,.09,rot=(pi/2,0,0),n=22);m.ball('b98ad8',(0,.27,0),(.055,.035,.055),n=16);m.ball('8fd6f0',(0,.17,.078),(.022,.03,.008),n=10)
+@T('wormtab')
+def _(m):
+ m.box('e8edf0',(0,.14,0),(.36,.26,.03),b=.014)
+ for x in(-.105,0,.105):
+  for y in(.08,.2):m.ball('ffb35c',(x,y,.02),(.042,.042,.026),n=16);m.box('fff3dd',(x,y,.044),(.05,.009,.006))
+@T('pill')
+def _(m):
+ m.cyl('ff8f8f',(-.03,0,0),.032,.06,rot=(0,pi/2,0),n=16);m.cyl('ffffff',(.03,0,0),.032,.06,rot=(0,pi/2,0),n=16);m.ball('ff8f8f',(-.06,0,0),.032,n=14);m.ball('ffffff',(.06,0,0),.032,n=14)
+@T('medicine')
+def _(m):
+ m.cyl('b06a35',(0,.14,0),.095,.24,rot=(pi/2,0,0),n=24);m.cyl('b06a35',(0,.275,0),.09,.04,.05,rot=(-pi/2,0,0),n=24);m.cyl('ffffff',(0,.32,0),.06,.07,rot=(pi/2,0,0),n=20);m.cyl('fff6e2',(0,.14,0),.098,.13,rot=(pi/2,0,0),n=24);m.box('ff7a6b',(0,.14,.098),(.025,.075,.008));m.box('ff7a6b',(0,.14,.098),(.075,.025,.008))
+@T('dose')
+def _(m):
+ m.cyl('d9f3f4',(0,.1,0),.07,.18,rot=(pi/2,0,0),n=22);m.cyl('ff9db8',(0,.075,0),.063,.1,rot=(pi/2,0,0),n=22);m.cyl('d9f3f4',(0,.205,0),.045,.04,rot=(pi/2,0,0),n=18);m.cyl('4fb0e8',(0,.245,0),.055,.045,rot=(pi/2,0,0),n=20);m.box('ffffff',(0,.11,.066),(.07,.07,.012),b=.004);m.ball('ff9db8',(0,.11,.074),.014,n=8)
+@T('icepack')
+def _(m):
+ m.box('9fd8f4',(0,.1,0),(.36,.27,.1),b=.045);m.box('d8f1fb',(0,.1,.046),(.26,.18,.02),b=.008)
+ for a in range(3):m.push((0,.1,.06),(0,0,a*pi/3));m.box('4fa8dc',(0,0,0),(.14,.02,.008));m.pop()
+@T('microscope')
+def _(m):
+ m.box('f3f6f4',(0,-.28,.03),(.3,.24,.05),b=.022) if 0 else None
+ m.box('4c5f6b',(0,0,.03),(.34,.4,.06),b=.028);m.box('f3f6f4',(0,.13,.2),(.09,.08,.34),b=.03);m.box('4c5f6b',(0,-.02,.17),(.22,.2,.03),b=.012);m.box('bfe9f4',(0,-.04,.188),(.12,.05,.008))
+ m.push((0,-.0,.37),(.35,0,0));m.cyl('f3f6f4',(0,0,.04),.05,.26,n=22);m.cyl(GOLD,(0,0,-.09),.052,.03,n=22);m.cyl('4c5f6b',(0,0,-.14),.03,.08,.036,n=16);m.cyl('4c5f6b',(0,0,.2),.04,.09,.05,n=18);m.pop()
+ for s_ in(-1,1):m.cyl(SEA,(s_*.065,.13,.16),.045,.03,rot=(0,pi/2,0),n=20)
+@T('healinglamp')
+def _(m):
+ m.cyl('f3f6f4',(0,.1,.02),.15,.04,.14,n=26);m.rope('d9b06a',(0,.1,.03),(0,.13,.42),0,.02,2);m.ball('d9b06a',(0,.13,.42),.032,n=12);m.rope('d9b06a',(0,.13,.42),(0,-.05,.5),0,.018,2)
+ m.push((0,-.08,.48),(-.5,0,0));m.cyl('ff8f6b',(0,0,0),.14,.12,.06,n=26);m.cyl('fff0b8',(0,0,-.062),.118,.012,n=24);m.pop()
+@T('xray')
+def _(m):
+ m.box('f3f6f4',(0,.1,.03),(.5,.24,.06),b=.028);m.box('dfe7ea',(-.2,.13,.33),(.06,.07,.58),b=.02);m.box('f3f6f4',(-.02,.08,.58),(.4,.14,.12),b=.045);m.cyl(SEA,(.12,.06,.5),.06,.06,.04,n=20);m.box('2c3f4c',(.05,.12,.24),(.3,.03,.26),b=.014)
+ for x0,z0,x1,z1 in((-.04,.24,.13,.24),):m.rope('d8f1fb',(x0,.1,z0),(x1,.1,z1),0,.016,2)
+ for x in(-.05,.14):
+  for z in(.222,.258):m.ball('d8f1fb',(x,.1,z),.02,n=10)
+@T('stand')
+def _(m):
+ for a in range(5):m.push((0,.085,0),(0,a*2*pi/5,0));m.rope('dfe7ea',(0,.02,0),(0,-.02,.36),0,.026,2);m.ball('4c5f6b',(0,-.045,.36),.04,n=12);m.pop()
+ m.cyl('dfe7ea',(0,.11,0),.07,.07,.05,rot=(-pi/2,0,0),n=20);m.cyl('f3f6f4',(0,1.12,0),.03,2.05,rot=(pi/2,0,0),n=18);m.ball(SEA,(0,2.16,0),.05,n=16)
+ for y in(.62,1.18,1.72):m.cyl(SEA,(0,y,0),.045,.07,rot=(pi/2,0,0),n=18)
+ m.box('f3f6f4',(0,.40,.10),(.46,.04,.32),b=.018);m.box(SEA,(0,.425,.25),(.46,.03,.02),b=.008)
+@T('thorn')
+def _(m):
+ m.cyl('7a5a34',(0,.05,0),.024,.15,.004,rot=(pi/2,0,0),n=10);m.ball('8fae55',(0,.125,0),(.032,.018,.032),n=10)
+@T('tick')
+def _(m):
+ m.ball('5b4638',(0,.02,0),(.036,.026,.045),n=14);m.ball('3a2a22',(0,.015,.045),(.016,.013,.016),n=9)
+ for s_ in(-1,1):[m.rope('3a2a22',(s_*.02,.015,z),(s_*.058,-.002,z*1.5),0,.005,1) for z in(-.02,.0,.022)]
+@T('sting')
+def _(m):
+ m.cyl('3a2a22',(0,.03,0),.004,.08,.013,rot=(-pi/2,0,0),n=8);m.ball('f5c242',(0,.075,0),(.022,.018,.022),n=10)
+@T('snow')
+def _(m):
+ for x,y,z,r in((0,0,0,.05),(.05,.008,.02,.036),(-.045,.005,.015,.038),(.01,.004,-.045,.034),(.0,.02,.04,.03)):m.ball('ffffff',(x,y,z),(r,r*.8,r),n=12,rough=.06)
+
+def paw(m,p,k=1,c='fff6e4',h=.006,a=0):
+ """A flat paw print on a floor or a mat."""
+ m.push(p,(0,0,a),k);m.cyl(c,(0,0,0),.10,h,n=18,jit=0)
+ for x,y in((-.115,.075),(-.042,.145),(.042,.145),(.115,.075)):m.cyl(c,(x,y,0),.038,h,n=12,jit=0)
+ m.pop()
+# A wide room to run in: an agility lane to the left, the soft floor for toys in the middle, the climbing corner to the right.
+# Everything that is played with is a thing of its own in the game (gym.py), so it can bend, turn and splash.
+@S('room_play',dark=.48,soft=True)
+def _(m):
+ Y=2.8;A,B_=-5.8,12.0
+ floor(m,A,B_,-5.6,Y,('d9a674','e4b685','cf9b69'))
+ for x,s in [(A,-1),(B_,1)]:sidewall(m,'a9dccf','fff0ca',x,-5.6,Y,s)
+ wain(m,'9ed3c8',A,B_,Y,1.0)
+ for a,b in [(A,.45),(5.35,7.7),(10.9,B_)]:paper(m,'fdebc6','fff3d9',a,b,1,3.7,Y)
+ for a,b in [(.45,5.35),(7.7,10.9)]:paper(m,'fdebc6','fff3d9',a,b,3.04,3.7,Y)
+ bigwindow(m,.45,5.35,1.0,3.04,Y,4);bigwindow(m,7.7,10.9,1.0,3.04,Y,3)
+ # A painted hill with a rainbow of soft arches behind the running lane.
+ y=Y-.045
+ for i,c in enumerate(['f2a598','f7cf86','a9dccf','9fc6e8','c9b6e6']):
+  r=1.36-.17*i;m.prism(c,[(cos(a)*r-3.1,sin(a)*r+1.12) for a in [k*pi/30 for k in range(31)]]+[(cos(a)*(r-.15)-3.1,sin(a)*(r-.15)+1.12) for a in [pi-k*pi/30 for k in range(31)]],y-.012*i-.02,y,jit=0)
+ for x,z,k in((-4.75,2.75,1),(-1.35,2.55,.8),(-3.1,3.05,.55)):
+  for dx,dz,r in((-.22,0,.15),(0,.07,.21),(.22,0,.16),(.05,-.05,.17)):m.ball('ffffff',(x+dx*k,y-.03,z+dz*k),(r*k,.035,r*k*.8),n=20,m=8,jit=0)
+ # Shelves with toys between the windows, and pictures of friends.
+ for z in(1.55,2.15):
+  m.box('c98f58',(6.52,Y-.2,z),(1.75,.36,.07),b=.025)
+  for x in(5.85,7.2):m.box('c98f58',(x,Y-.12,z-.12),(.06,.2,.2),b=.02)
+ for i,(x,c) in enumerate(((5.9,'ee8a78'),(6.2,'7cc7bd'),(6.5,'f4c763'))):m.ball(c,(x,Y-.22,1.72),.13,n=20)
+ for i in range(3):ring(m,['b8a3dc','f4c763','ee8a78'][i],(7.0,Y-.22,1.62+.06*i),.15-.028*i,.034,n=26)
+ m.box('7cc7bd',(6.0,Y-.22,2.31),(.24,.22,.24),b=.03);m.box('f4c763',(6.27,Y-.22,2.29),(.2,.2,.2),b=.03);m.box('ee8a78',(6.14,Y-.22,2.52),(.19,.19,.19),rot=(0,0,.3),b=.03)
+ pot(m,(6.75,Y-.22,2.18),'fff6e4',.85);ivy(m,(6.78,Y-.3,2.52),16,.18,.55);books(m,7.0,7.32,Y-.22,2.19)
+ frame(m,(-.05,Y-.1,2.05),'c17c47','dog',.62,.74);frame(m,(-.62,Y-.1,2.35),'d6aca0','cat',.46,.54);frame(m,(-.62,Y-.1,1.7),'7a828c','cat',.46,.54);frame(m,(11.45,Y-.1,2.1),'e0b070','cat',.6,.72)
+ bunting(m,(-5.4,Y-.16,3.45),(.3,Y-.16,3.45),.34,18);bunting(m,(.6,Y-.16,3.5),(5.2,Y-.16,3.5),.22,15);bunting(m,(5.5,Y-.16,3.45),(11.7,Y-.16,3.45),.34,18)
+ for x in(-3.2,2.9,9.3):lampshade(m,(x,.6,3.75))
+ # A soft bench under the big hill picture and plants in the corners.
+ for x,Y_,k in((A+.45,Y-.5,1.5),(B_-.42,.35,1.3)):
+  pot(m,(x,Y_,0),'fff6e4',k*1.15)
+  for i in range(16):a=i*2.4;m.blade(['6fa84a','5f9440','86b85c'][i%3],(x+cos(a)*.05,Y_+sin(a)*.05,.28*k),.75+.25*(i%3),.13,.36+.12*(i%3),a)
+ # The toy floor: big rounded tiles in two quiet shades with a pale border and prints along the front.
+ m.box('f3e3c6',(2.8,.0,.004),(7.17,3.52,.02),b=.008,jit=0)
+ for i in range(8):
+  for j in range(4):m.box(('78b3aa','88c0b6')[(i+j)%2],(-.045+.842*i,-1.263+.842*j,.012),(.838,.838,.026),b=.012,jit=.015)
+ for i in range(5):paw(m,(.8+i*1.05,-1.28+.12*(-1)**i,.0265),.95,'cfe6de',a=-pi/2+.2*(-1)**i)
+ # The running lane: warm clay with white dashes.
+ m.box('f3e3c6',(-3.05,-.72,.004),(4.55,2.62,.02),b=.008,jit=0);m.box('d98f79',(-3.05,-.72,.012),(4.38,2.45,.026),b=.012,jit=.01)
+ for y_ in(-1.78,.34):
+  for i in range(9):m.box('fff3dc',(-4.93+i*.47,y_,.0262),(.28,.05,.004),jit=0)
+ # The climbing corner: a round rug.
+ for i,(r,c) in enumerate(((1.95,'f3e3c6'),(1.86,'a992cc'),(1.45,'b9a5d8'),(1.02,'a992cc'),(.6,'b9a5d8'))):m.cyl(c,(9.4,-.72,.004+.0035*i),r,.018,n=56,jit=0)
+ paw(m,(9.4,-.72,.030),2.1,'fff3dc')
+exec(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[sys.argv.index('-P')+1])),'gym.py')).read())

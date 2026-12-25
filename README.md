@@ -4,7 +4,7 @@
 
 Et Godot-spill på engelsk, norsk og polsk under utvikling. Møt Tiril ved en norsk fjord, prøv snuseleken, finn et hjem og åpne det første postkortet. Nye spillere starter på engelsk og kan velge **English**, **Norsk** eller **Polski** øverst til høyre på startskjermen. Dyrene har egne navn på hvert språk. English players meet **Tilly** and **Basil**. The language switch preserves progress and custom nicknames.
 
-[Startskjermen](art/previews/paw-rescue.png) · [Vestkysten](art/previews/west.png) · [Tidligere gjennomspilling](art/previews/PawHarbor.mp4) · [De ni øyene](art/previews/islands.png) · [De 68 dyrene](art/previews/roster68.png) · [Fremdrift](docs/STATUS.md) · [Akseptansetester](docs/ACCEPTANCE.md) · [Full oppgaveindeks](docs/TASKS.tsv) · [Drift](docs/OPERATIONS.md) · [Før lansering](docs/LAUNCH.md)
+[Startskjermen](art/previews/start.jpg) · [Lekerommet](art/previews/playroom.jpg) · [Helse](art/previews/health.jpg) · [Godt hjerte](art/previews/good-heart.jpg) · [Hagene](art/previews/yards.jpg) · [Vestkysten](art/previews/west.png) · [Tidligere gjennomspilling](art/previews/PawHarbor.mp4) · [De ni øyene](art/previews/islands.png) · [De 68 dyrene](art/previews/roster68.png) · [Fremdrift](docs/STATUS.md) · [Akseptansetester](docs/ACCEPTANCE.md) · [Full oppgaveindeks](docs/TASKS.tsv) · [Drift](docs/OPERATIONS.md) · [Før lansering](docs/LAUNCH.md)
 
 ### Spill på denne Mac-en
 
@@ -14,7 +14,7 @@ Start Docker Desktop. Kjør fra prosjektroten.
 make dev
 ```
 
-Ada viser rundt den første gangen. Man velger et hus, en leke og et tre gratis, lager sin egen figur og velger et navn. Turen kan hoppes over. Trykk på et bed og dra frø over det, trykk igjen når det er modent. Trykk på fôrkjøkkenet for å lage mat, på tavla for å sende pakker og på et dyr for å se hva det ønsker seg. **Butikk** har bygg, verksteder, byggere, mat, leker, klær, ting, flagg, øyer og en egen hylle i høytidene. **Innred** flytter og snur alt. **Fløyta** kaller dyrene hjem. Bildet av deg øverst åpner figuren din. Tannhjulet har lyd, bevegelse, språk og på telefon påminnelser.
+Daria viser rundt den første gangen. Man velger et hus, en leke og et tre gratis, lager sin egen figur og velger et navn. Turen kan hoppes over. Trykk på et bed og dra frø over det, trykk igjen når det er modent. Trykk på fôrkjøkkenet for å lage mat, på tavla for å sende pakker og på et dyr for å se hva det ønsker seg. **Butikk** har bygg, verksteder, byggere, mat, leker, klær, ting, flagg, øyer og en egen hylle i høytidene. **Innred** flytter og snur alt. **Fløyta** kaller dyrene hjem. Trykk på ballgropa, bassenget eller hinderløypa for å fløyte på dem som skal leke der. **Godhet** øverst viser det gode hjertet og topplistene. Bildet av deg øverst åpner figuren din. Tannhjulet har lyd, bevegelse, språk og på telefon påminnelser.
 
 Kjør to separate klienter uten å restarte serveren mellom dem.
 
@@ -34,10 +34,14 @@ Krever Node 22, npm, Bash, Make, Python 3, Docker Compose og nett. Kjør `make b
 |---|---|
 | `make art` | Regenererer .blend, GLB og WAV fra egne skript. Kopier manuelle modellendringer før regenerering. |
 | `bash tools/village-art.sh` | Lager modellene på øya og i rommene på nytt, fire Blender-prosesser samtidig. Navn som argument lager bare dem |
-| `sh tools/pet-art.sh` | De 68 dyrene. Navn som argument lager bare dem |
-| `sh tools/people-art.sh` | De 28 menneskene. ID-er med komma imellom lager bare dem |
-| `sh tools/robe-art.sh` og `sh tools/robe-icons.sh` | Egen figur, hår og klær med ikoner |
-| `python3 tools/life.py` | Mat, leker, klær, hendelser, byggere, hovedhus og høytider |
+| `bash tools/figurines.sh` | De små figurene på statuer, kaker og pynt, laget av de ekte dyrene |
+| `.local/Godot.app/Contents/MacOS/Godot --path client --resolution 1152x648 -s tests/clips.gd -- profile=film` | Tar opp hjelpefilmene på nytt fra spillet. Navn som argument tar bare dem: `feed bath` |
+| `sh tools/pet-art.sh` og `sh tools/pet-icons.sh` | De 147 dyrene, og bilder av dem i alle farger og aldre. Navn etter det første lager bare dem |
+| `blender -b -P tools/avatar/figure.py -- only` | Kroppen og ansiktene alle mennesker er laget av |
+| `sh tools/avatar/all.sh cuts`, `wear` og `bits` | Frisyrer, klær og tilbehør, tre Blender-prosesser samtidig |
+| `python3 tools/people.py` | Utseendet til beboerne, fra content/people.json |
+| `sh tools/robe-icons.sh` og `sh tools/portraits.sh` | Bilder av alle klær og av beboerne |
+| `python3 tools/life.py` | Mat, leker, klær, hendelser, byggere, hovedhus og høytider. Leser også tools/days.py og tools/health.py (utstyr, medisin og uhell) |
 | `python3 tools/robe.py` | Farger og klær til egen figur |
 | `node tools/flags.mjs <mappe>` | Flaggene fra pakken flag-icons |
 | `sh tools/icons.sh` | Alle ikoner tegnet fra modellene |

@@ -26,14 +26,40 @@ function sexOf(c: Data): string {
 function breedOf(s: Data, c: Data): string {
   if (c.born) return c.born.b;
   const cat = feline(c.caseNo),
-    list: string[] = cat ? lifeData.roster.cats : lifeData.roster.dogs,
-    classic = c.caseNo < s.breedFrom,
-    many = list.length - (classic ? 4 : 0),
+    list = breedLine(cat, c.caseNo < s.breedFrom ? 0 : c.caseNo < s.wideFrom ? 1 : 2),
     at = (cat ? [1, 2, 5, 7, 9] : [0, 3, 4, 6, 8]).indexOf(c.caseNo % 10);
-  let slot = (Math.floor(c.caseNo / 10) * 5 + Math.max(0, at)) % many;
-  if (!classic && slot >= 20)
-    slot = slot < 24 ? list.length - 4 + slot - 20 : slot - 4;
-  return list[slot];
+  return list[(Math.floor(c.caseNo / 10) * 5 + Math.max(0, at)) % list.length];
+}
+// An animal keeps the list that was in use when it came: 0 is the first one, 1 has eight more breeds, 2 has them all.
+function breedLine(cat: boolean, era: number): string[] {
+  const all: string[] = cat ? lifeData.roster.cats : lifeData.roster.dogs,
+    old = all.slice(0, -4);
+  if (!era) return old;
+  const order = all.slice(0, 20).concat(all.slice(-4), all.slice(20, -4));
+  if (era === 1) return order;
+  const rest = order.slice(20),
+    more: string[] = cat ? lifeData.roster.more.cats : lifeData.roster.more.dogs,
+    out = order.slice(0, 20);
+  more.forEach((b, i) => {
+    out.push(b);
+    if (i % 2 && rest.length) out.push(rest.shift() as string);
+  });
+  return out.concat(rest);
+}
+// The same save for an app that has no drawing of the newest breeds.
+function olderBreeds(s: Data): Data {
+  const like = (b: string) => lifeData.roster.like[b] || b,
+    one = (x: Data) => (x && x.b ? { ...x, b: like(x.b), ...(x.mix ? { mix: x.mix.map(like) } : {}) } : x);
+  return {
+    ...s,
+    ...(s.born ? { born: one(s.born) } : {}),
+    ...(s.residents ? { residents: s.residents.map((c: Data) => (c.born ? { ...c, born: one(c.born) } : c)) } : {}),
+    ...(s.album ? { album: s.album.map((c: Data) => (c && c.born ? { ...c, born: one(c.born) } : c)) } : {}),
+    ...(s.nests
+      ? { nests: s.nests.map((n: Data) => ({ ...n, mom: one(n.mom), dad: one(n.dad), ...(n.pups ? { pups: n.pups.map(one) } : {}) })) }
+      : {}),
+    ...(s.mates ? { mates: { ...s.mates, list: s.mates.list.map(one) } } : {}),
+  };
 }
 // ------------------------------------------------------------------ naps
 const napLong = 2700;
@@ -106,7 +132,7 @@ function mates(s: Data, now: number) {
   for (let i = 0; i < 4; i++) {
     const cat = i > 1,
       sex = i % 2 ? "f" : "m",
-      kinds: string[] = cat ? lifeData.roster.cats : lifeData.roster.dogs,
+      kinds = breedLine(cat, 2),
       wanted: string[] = [];
     for (const c of s.residents || [])
       if (
@@ -168,6 +194,8 @@ function litter(s: Data, x: Data): Data[] {
       // Both parents, when the little one is a bit of each.
       mix: cross || a === b ? [] : [a, b],
       coat: Math.floor(d("coat", i) * 5),
+      // With the first number: any of the colours the breed has.
+      tint: Math.floor(d("tint", i) * 12),
       sex: d("sex", i) < 0.5 ? "f" : "m",
       name: freshName(s, d("name", i)),
     });
@@ -244,6 +272,7 @@ function moveOut(s: Data, x: Data, now: number) {
         b: p.b,
         mix: p.mix,
         coat: p.coat,
+        tint: p.tint || 0,
         sex: p.sex,
         kin: [x.mom.id, x.dad.id],
       },
@@ -275,13 +304,21 @@ function taskRoom(s: Data, stat: string, lvl: number, now: number): number {
     case "groom:comb":
       return some((c) => !c.life.combed || now - c.life.combed >= 4 * HOUR);
     case "groom:bath":
-      return some((c) => c.life.coat < 85);
+      return some((c) => c.life.coat < 70);
     case "groom:play":
       return some((c) => c.life.energy >= 25);
     case "groom:feed":
       return some((c) => c.life.food < 85 || c.life.water < 85);
     case "groom:nails":
       return some((c) => c.life.nails >= 30);
+    case "groom:teeth":
+      return some((c) => c.life.health && c.life.health.teeth >= 30);
+    case "groom:exam":
+      return s.clinic && s.clinic.gear.stetho && s.clinic.gear.thermo
+        ? some((c) => c.life.health && !(c.life.health.exam && now - c.life.health.exam < passes(s)))
+        : 0;
+    case "groom:pals":
+      return all.length > 1 ? some((c) => c.life.energy >= 25) : 0;
     case "groom:tuck":
       return some((c) => c.nap && c.tucked !== c.nap);
     case "care":
@@ -310,6 +347,20 @@ function taskRoom(s: Data, stat: string, lvl: number, now: number): number {
   // Beds and workshops are always there.
   return stat === "sow" ? f.beds.length : 99;
 }
+// Round 16. An app from before has no words for these; the nearest of the old ones stands in on that screen.
+const newTasks: Data = { "groom:teeth": "groom:nails", "groom:exam": "groom:comb", "groom:pals": "groom:play" };
+function olderTasks(s: Data): Data {
+  const of = (stat: string) => lifeData.today.map((t: Data) => t.stat).indexOf(stat),
+    one = (t: Data) => {
+      const task = t && t.i >= 0 ? lifeData.today[t.i] : null;
+      return task && newTasks[task.stat] ? { ...t, i: of(newTasks[task.stat]) } : t;
+    };
+  return {
+    ...s,
+    ...(s.today ? { today: { ...s.today, list: s.today.list.map(one) } } : {}),
+    ...(s.quick ? { quick: s.quick.map(one) } : {}),
+  };
+}
 // Different ones, and other ones than last time as long as there is a choice.
 function writeTasks(
   s: Data,
@@ -322,7 +373,7 @@ function writeTasks(
   const lvl = level(s.xp),
     all: Data[] = [];
   lifeData.today.forEach((t: Data, i: number) => {
-    const room = t.level <= lvl ? taskRoom(s, t.stat, lvl, now) : 0;
+    const room = t.level <= lvl && (newApp(s) || !newTasks[t.stat]) ? taskRoom(s, t.stat, lvl, now) : 0;
     if (room)
       all.push({
         i: i,
@@ -459,7 +510,7 @@ function dayAction(s: Data, a: string, now: number): boolean {
       if (why) throw Error(why);
       let other: Data,
         them: Data | null = null;
-      if (p[2].charAt(0) === "m") {
+      if (/^m[0-9]$/.test(p[2])) {
         const m = s.mates.list[Number(p[2].slice(1))];
         if (!m) throw Error("ACTION");
         if (m.cat !== feline(c.caseNo) || m.sex === sexOf(c))

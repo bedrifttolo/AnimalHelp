@@ -99,6 +99,39 @@ static func board() -> Sheet:
 static var icons: Dictionary = {}
 
 
+# Pictures a window will need soon are fetched on another thread, one at a time, so opening it does not stop the game.
+static var wanted: Array = []
+
+
+static func warm(names: Array) -> void:
+	for n: String in names:
+		if !icons.has(n) and n not in wanted and n.left(2) not in ["f_", "r_", "o_", "m_"] and n.left(4) not in ["pet_", "pup_", "old_"]:
+			wanted.append(n)
+
+
+static func fetch() -> void:
+	if wanted.is_empty():
+		return
+	var path := "res://art/icons/%s.png" % wanted[0]
+	match ResourceLoader.load_threaded_get_status(path):
+		ResourceLoader.THREAD_LOAD_LOADED:
+			if !icons.has(wanted[0]):
+				icons[wanted[0]] = ResourceLoader.load_threaded_get(path)
+			wanted.pop_front()
+		ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			pass
+		_:
+			if icons.has(wanted[0]) or !ResourceLoader.exists(path) or ResourceLoader.load_threaded_request(path) != OK:
+				wanted.pop_front()
+
+
+# Is there such a picture? Animals and clothes lie on shared sheets and have no file of their own.
+static func has(name: String) -> bool:
+	if name.left(4) in ["pet_", "pup_", "old_"]:
+		return preload("res://domain/kin_sheet.gd").knows(name)
+	return name.left(2) in ["f_", "r_", "o_", "m_"] or ResourceLoader.exists("res://art/icons/%s.png" % name)
+
+
 # Kept in memory: a picture that is only drawn, never held by a node, would be freed too early.
 static func icon(name: String) -> Texture2D:
 	if !icons.has(name):
@@ -108,9 +141,11 @@ static func icon(name: String) -> Texture2D:
 			piece.atlas = preload("res://art/flags.webp")
 			piece.region = Rect2(n % 16 * 128 + 1, n / 16 * 96 + 1, 126, 94)
 			icons[name] = piece
-		elif name.begins_with("r_") and preload("res://domain/robe_data.gd").ALL[name].mode == "pet":
-			# The animals' hats already have their picture.
-			icons[name] = load("res://art/icons/%s.png" % preload("res://domain/robe_data.gd").ALL[name].model)
+		elif name.left(2) in ["r_", "o_", "m_"]:
+			# Everything people wear lies on shared sheets, one picture beside the other.
+			icons[name] = preload("res://domain/robe_sheet.gd").picture(name)
+		elif name.left(4) in ["pet_", "pup_", "old_"]:
+			icons[name] = preload("res://domain/kin_sheet.gd").picture(name)
 		else:
 			icons[name] = load("res://art/icons/%s.png" % name)
 	return icons[name]

@@ -3,17 +3,19 @@ from math import sqrt
 BLUE='4c8fb0';PINK='e88aa8';LILA='b583c9';TEAL='4c9aa0';WHITE='fff6e4';ORANGE='f0963c'
 ICE=('bff0f7','7fd6ea','4fb4d4','e6fbff')
 def D(k,**kw):return item(k,**kw)
-def puppy(m,p,k=1,c='d98a43',c2=None,a=0):
- c2=c2 or c;m.push(p,(0,0,a),k);B=lambda q,r,cc=c,n=12:m.ball(cc,q,r,n=n,m=8,jit=.03)
- B((0,.08,.27),(.19,.22,.26));B((0,-.03,.42),(.15,.15,.2),c2);B((0,-.08,.68),(.19,.18,.18));B((0,-.24,.63),(.09,.1,.075),c2);B((0,-.33,.665),(.035,.03,.028),INK if c!=GOLD else 'c98a1f')
- for x in(-1,1):B((x*.18,-.05,.64),(.055,.09,.14));B((x*.1,-.1,.14),(.06,.06,.16));B((x*.1,-.15,.03),(.07,.1,.045));B((x*.19,.1,.08),(.08,.15,.08));B((x*.075,-.235,.73),(.022,.015,.028),INK if c!=GOLD else 'c98a1f',8)
- B((0,.3,.2),(.04,.13,.04));m.pop()
-def kitty(m,p,k=1,c='778293',c2=None,a=0):
- c2=c2 or c;m.push(p,(0,0,a),k);B=lambda q,r,cc=c,n=12:m.ball(cc,q,r,n=n,m=8,jit=.03)
- B((0,.05,.25),(.17,.19,.26));B((0,-.05,.38),(.12,.13,.17),c2);B((0,-.06,.64),(.18,.16,.16));B((0,-.21,.6),(.065,.04,.045),c2)
- for x in(-1,1):m.cyl(c,(x*.11,-.05,.8),.075,.15,.005,n=6,jit=.03);B((x*.08,-.12,.12),(.05,.055,.14));B((x*.08,-.16,.03),(.055,.08,.04));B((x*.075,-.2,.67),(.03,.018,.034),'b7d64a' if c not in(GOLD,'6fa548','cfc8b8') else INK,8);B((x*.075,-.217,.67),(.011,.008,.026),INK,6)
- for i in range(6):B((.12+.05*sin(i),.22-.0*i,.08+i*.07),(.045,.045,.06))
+# The small animals are the real ones, baked while they sit (tools/figurines.sh). A gold, stone or leafy one is all one colour.
+import json
+FIG=json.load(open('art/source/figurines.json'))
+CAST={'e0a552':'golden','c9763f':'cavalier','8a5a3a':'beagle','35333b':'collie','f3ead6':'westie','d98a43':'cavalier','e8963c':'orange','4a4f5c':'tuxedo','efe4d3':'siamese','fffaf2':'persian','778293':'housecat'}
+def figure(m,name,p,k,a,one=None):
+ g=FIG[name];m.push(p,(0,0,a),k)
+ for i,c in enumerate(g['pal']):
+  fs=[f for f,j in zip(g['f'],g['c']) if j==i];used=sorted({q for f in fs for q in f});ix={q:n for n,q in enumerate(used)}
+  m.add([g['v'][q] for q in used],[tuple(ix[q] for q in f) for f in fs],one if one and c not in('1d1a1f','2a2226') else ('c98a1f' if one==GOLD else tone_(one)) if one else c,(0,0,0),(0,0,0),True,jit=0,convex=False)
  m.pop()
+def tone_(c):return '%02x%02x%02x'%tuple(int(int(c[i:i+2],16)*.62) for i in(0,2,4))
+def puppy(m,p,k=1,c='d98a43',c2=None,a=0):figure(m,CAST.get(c,'cavalier'),p,k,a,None if c in CAST else c)
+def kitty(m,p,k=1,c='778293',c2=None,a=0):figure(m,CAST.get(c,'housecat'),p,k,a,None if c in CAST else c)
 def disc(m,c,p,r,h=.05,n=20,**o):m.cyl(c,p,r,h,n=n,**o)
 def plank(m,x0,x1,y0,y1,z,c=PALE,w=.2,t=.06):
  n=max(1,round((x1-x0)/w));w=(x1-x0)/n
@@ -64,7 +66,7 @@ def _(m):
  disc(m,'9cbf55',(0,0,.03),1.35,.05,24)
  for i in range(12):
   a=i*pi/6;b=a+pi/6;p=(cos(a)*1.35,sin(a)*1.35);q=(cos(b)*1.35,sin(b)*1.35);m.cyl([RED,GOLD,TEAL,LILA][i%4],(p[0],p[1],.3),.05,.6,n=7);[m.rope(CREAM,(p[0],p[1],z),(q[0],q[1],z),0,.02,1) for z in(.18,.36,.54)]
- cot(m,PINK,(-.35,.35,.05),.8,.6,.14);puppy(m,(.45,.1,.04),.55,'e0a552',WHITE,-.4);puppy(m,(.0,-.55,.04),.5,'8a5a3a',WHITE,.5);m.ball(RED,(-.6,-.45,.13),.1)
+ cot(m,PINK,(-.35,.35,.05),.8,.6,.14);m.ball(RED,(-.6,-.45,.13),.1)
 # ------------------------------------------------------------------ cats
 @D('cattree2')
 def _(m):
@@ -72,7 +74,7 @@ def _(m):
  for x,h in((-.45,1.9),(.45,1.35)):
   m.cyl('d9bd8a',(x,0,h/2),.1,h,n=10);[m.cyl('c5a26b' if i%2 else 'e3cb9b',(x,0,.14+i*.09),.112,.06,n=9) for i in range(int(h/.09)-1)]
  for x,z,c in((-.45,1.95,LILA),(.45,1.4,TEAL),(-.05,.75,PINK),(.62,.6,GOLD)):disc(m,c,(x,0,z),.36,.09);disc(m,WHITE,(x,0,z+.05),.28,.05)
- m.box(LILA,(-.45,.05,1.25),(.55,.55,.45),b=.04);m.cyl('3a2a22',(-.45,-.24,1.25),.16,.03,rot=(pi/2,0,0),n=12);m.rope(CREAM,(.75,-.1,1.35),(.75,-.1,.95),0,.01,1);m.ball(RED,(.75,-.1,.9),.07);kitty(m,(.45,0,1.45),.45,'e8963c',WHITE,-.3)
+ m.box(LILA,(-.45,.05,1.25),(.55,.55,.45),b=.04);m.cyl('3a2a22',(-.45,-.24,1.25),.16,.03,rot=(pi/2,0,0),n=12);m.rope(CREAM,(.75,-.1,1.35),(.75,-.1,.95),0,.01,1);m.ball(RED,(.75,-.1,.9),.07)
 @D('mushtree')
 def _(m):
  m.box('7fae55',(0,0,.04),(.9,.9,.07),b=.03);m.cyl('f3e6cc',(0,0,.7),.13,1.3,.1,n=12)
@@ -82,7 +84,7 @@ def _(m):
  for i in range(22):a=i*2*pi/22;m.box([PALE,'d7b07c'][i%2],(cos(a)*.72,0,.82+sin(a)*.72),(.22,.44,.05),rot=(0,-a+pi/2,0),jit=.05)
  for y in(-.24,.24):
   for i in range(22):a=i*2*pi/22;m.box(OAK,(cos(a)*.74,y,.82+sin(a)*.74),(.23,.04,.09),rot=(0,-a+pi/2,0))
- [m.box(TEAL,(x,0,.08),(.12,.7,.16),b=.03) for x in(-.45,.45)];kitty(m,(0,0,.1),.55,'4a4f5c',WHITE,.9)
+ [m.box(TEAL,(x,0,.08),(.12,.7,.16),b=.03) for x in(-.45,.45)]
 @D('cathammock')
 def _(m):
  [m.cyl(PALE,(x*.4,y*.3,.4),.03,.85,rot=(y*.12,x*-.12,0),n=6) for x in(-1,1) for y in(-1,1)];m.ball(LILA,(0,0,.58),(.42,.34,.13),n=14,m=7);m.ball('e8dcf2',(0,0,.63),(.33,.26,.09),n=12);m.ball(GOLD,(.38,-.3,.76),.05)
@@ -102,10 +104,10 @@ def _(m):
  for x,y,z,w,h in((-.55,.1,0,.8,.7),(.5,.1,0,.95,.85),(-.1,.15,.8,.8,.6),(.62,.12,.85,.5,.42)):
   m.box('cf9a58',(x,y,z+h/2),(w,.8,h),b=.01);m.box('e3c08a',(x,y,z+h/2),(w*.12,.82,h+.01));[m.box('d8a566',(x+s_*w*.55,y,z+h+.05),(.3,.76,.02),rot=(0,s_*.5,0)) for s_ in(-1,1)]
  for x,z in((-.55,.32),(.5,.36),(-.1,1.1)):m.cyl('3a2a22',(x,-.31 if z<1 else -.26,z),.19,.02,rot=(pi/2,0,0),n=12)
- m.box(RED,(.62,.1,1.7),(.02,.02,.7));m.prism(RED,[(.63,1.75),(1.0,1.9),(.63,2.05)],.09,.11);kitty(m,(-.55,-.15,.02),.5,'4a4f5c',WHITE)
+ m.box(RED,(.62,.1,1.7),(.02,.02,.7));m.prism(RED,[(.63,1.75),(1.0,1.9),(.63,2.05)],.09,.11)
 @D('perch')
 def _(m):
- m.box(OAK,(0,.3,.75),(1.5,.09,1.5),b=.02);m.box('8fd0dc',(0,.25,.95),(1.15,.05,.85));[m.box(WHITE,(x,.22,.95),(.07,.05,.9)) for x in(-.58,0,.58)];[m.box(WHITE,(0,.22,z),(1.2,.05,.07)) for z in(.52,1.38)];m.box(PALE,(0,-.05,.46),(1.5,.6,.08),b=.02);cot(m,TEAL,(-.3,-.05,.5),.75,.46,.1);kitty(m,(-.3,-.02,.6),.52,'efe4d3','fffaf2',.5);[m.box(OAK,(x,-.1,.22),(.08,.4,.44)) for x in(-.6,.6)];flower(m,(.5,-.05,.5));flower(m,(.6,.0,.5))
+ m.box(OAK,(0,.3,.75),(1.5,.09,1.5),b=.02);m.box('8fd0dc',(0,.25,.95),(1.15,.05,.85));[m.box(WHITE,(x,.22,.95),(.07,.05,.9)) for x in(-.58,0,.58)];[m.box(WHITE,(0,.22,z),(1.2,.05,.07)) for z in(.52,1.38)];m.box(PALE,(0,-.05,.46),(1.5,.6,.08),b=.02);cot(m,TEAL,(-.3,-.05,.5),.75,.46,.1);[m.box(OAK,(x,-.1,.22),(.08,.4,.44)) for x in(-.6,.6)];flower(m,(.5,-.05,.5));flower(m,(.6,.0,.5))
 @D('fishfount')
 def _(m):
  m.cyl(TEAL,(0,0,.14),.42,.28,.46,n=18);disc(m,'9bdce8',(0,0,.27),.4,.03);m.ball(ORANGE,(0,0,.55),(.22,.16,.2),rot=(.5,0,0),n=12);m.prism(ORANGE,[(-.12,.8),(.12,.8),(0,.62)],.08,.12);[m.ball(WHITE,(s_*.1,-.15,.62),.04,n=8) for s_ in(-1,1)];[m.ball(INK,(s_*.11,-.185,.625),.02,n=6) for s_ in(-1,1)]
@@ -113,7 +115,7 @@ def _(m):
 @D('catgarden')
 def _(m):
  m.box(OAK,(0,0,.14),(2.7,1.7,.26),b=.04);m.box('6d4630',(0,0,.26),(2.5,1.5,.06));[m.blade(R.choice(['7fae55','9ccc58','6aa845']),(R.uniform(-1.15,1.15),R.uniform(-.65,.65),.28),R.uniform(.25,.5),.035,R.uniform(.03,.15),R.uniform(0,6)) for _ in range(120)]
- [m.ball(LILA,(R.uniform(-1.1,1.1),R.uniform(-.6,.6),.62),(.035,.035,.07),n=6,m=4) for _ in range(12)];cot(m,PINK,(.6,-.2,.28),.7,.55,.1);kitty(m,(.6,-.15,.36),.6,'e8963c',WHITE,.4);m.cyl(PALE,(-.8,.2,.75),.09,1.0,n=9);disc(m,GOLD,(-.8,.2,1.27),.34,.08)
+ [m.ball(LILA,(R.uniform(-1.1,1.1),R.uniform(-.6,.6),.62),(.035,.035,.07),n=6,m=4) for _ in range(12)];cot(m,PINK,(.6,-.2,.28),.7,.55,.1);m.cyl(PALE,(-.8,.2,.75),.09,1.0,n=9);disc(m,GOLD,(-.8,.2,1.27),.34,.08)
 # ------------------------------------------------------------------ play
 @D('ringjump')
 def _(m):
@@ -123,10 +125,10 @@ def _(m):
 def _(m):[m.box([GOLD,TEAL,RED][i%3],(-1.2+i*.3,0,.42),(.29,.3,.09),b=.02) for i in range(9)];[m.prism(OAK,[(x-.25,0),(x+.25,0),(x+.08,.38),(x-.08,.38)],-.18,.18) for x in(-.95,.95)]
 @D('ballpit')
 def _(m):
- [m.box([RED,GOLD,TEAL,LILA][i%4],(cos(i*pi/4+pi/8)*.88,sin(i*pi/4+pi/8)*.88,.22),(.16,.78,.44),rot=(0,0,i*pi/4+pi/8),b=.05) for i in range(8)];[m.ball(R.choice([RED,GOLD,TEAL,PINK,'8fd6e6','86b85c']),(R.uniform(-.68,.68),R.uniform(-.68,.68),.33+R.uniform(0,.08)),.11,n=8,m=6) for _ in range(46)];puppy(m,(.1,.1,.3),.6,'e0a552',WHITE,.2)
+ [m.box([RED,GOLD,TEAL,LILA][i%4],(cos(i*pi/4+pi/8)*.88,sin(i*pi/4+pi/8)*.88,.22),(.16,.78,.44),rot=(0,0,i*pi/4+pi/8),b=.05) for i in range(8)];[m.ball(R.choice([RED,GOLD,TEAL,PINK,'8fd6e6','86b85c']),(R.uniform(-.68,.68),R.uniform(-.68,.68),.33+R.uniform(0,.08)),.11,n=8,m=6) for _ in range(46)]
 @D('trampoline')
 def _(m):
- disc(m,TEAL,(0,0,.4),.92,.1,26);disc(m,INK,(0,0,.44),.74,.05,26);[m.cyl('8a979b',(cos(a)*.8,sin(a)*.8,.2),.04,.4,n=6) for a in [i*pi/3 for i in range(6)]];puppy(m,(0,0,.8),.6,'f3ead6','c9763f',.3)
+ disc(m,TEAL,(0,0,.4),.92,.1,26);disc(m,INK,(0,0,.44),.74,.05,26);[m.cyl('8a979b',(cos(a)*.8,sin(a)*.8,.2),.04,.4,n=6) for a in [i*pi/3 for i in range(6)]]
 @D('sprinkler')
 def _(m):
  disc(m,'9bdce8',(0,0,.02),.85,.02);m.ball('86b85c',(0,0,.2),(.18,.18,.2));m.ball('86b85c',(0,-.02,.45),(.16,.15,.13));[m.ball(WHITE,(s_*.08,-.1,.55),.05,n=8) for s_ in(-1,1)];[m.ball(INK,(s_*.08,-.14,.56),.024,n=6) for s_ in(-1,1)]
@@ -139,7 +141,7 @@ def _(m):
 @D('podium')
 def _(m):
  for x,h,c,n in((0,.62,GOLD,1),(-.72,.42,'c7d2d4',2),(.72,.3,'cd8a5a',3)):m.box(c,(x,0,h/2),(.7,.7,h),b=.03);m.box(WHITE,(x,-.36,h*.55),(.3,.02,.26),b=.01);[m.ball(INK,(x-.07*(n-1)/1+i*.13-(0 if n>1 else 0),-.375,h*.55),.035,n=7) for i in range(n)]
- puppy(m,(0,.0,.62),.62,'c9763f',WHITE);puppy(m,(-.72,0,.42),.5,'35333b',WHITE,.2);kitty(m,(.72,0,.3),.5,'e8963c',WHITE,-.2)
+ 
 @D('tugrope')
 def _(m):
  [m.box(OAK,(x,0,.55),(.12,.12,1.1),b=.02) for x in(-.8,.8)];m.box(OAK,(0,0,1.08),(1.8,.12,.12),b=.02);[(m.rope(c,(x,0,1.02),(x,0,.35),0,.035,6),m.ball(c,(x,0,.3),.085),m.ball(c,(x,0,.62),.07)) for x,c in((-.4,RED),(0,GOLD),(.4,TEAL))]
@@ -191,7 +193,7 @@ def _(m):
 def _(m):
  m.box(OAK,(0,0,.18),(3.8,2.6,.34),b=.03);plank(m,-1.9,1.9,-1.3,1.3,.37);[m.box(WHITE,(x,1.05,1.3),(.14,.14,1.9)) for x in(-1.75,1.75)];[m.box(['c44f42','a83e35'][i%2],(-1.65+i*.3,1.12,1.25),(.29,.1,1.75),jit=.04) for i in range(12)];m.box(GOLD,(0,1.0,2.28),(3.8,.2,.24),b=.04)
  for i in range(9):m.ball('c44f42',(-1.6+i*.4,.92,2.1),(.21,.06,.15),n=9)
- plate(m,(0,.88,2.35),1.2);lights(m,(-1.8,-1.2,.45),(1.8,-1.2,.45),-.04,12);m.cyl(INK,(.6,-.5,.85),.02,.95,n=6);m.ball('8a979b',(.6,-.52,1.36),.07);[m.box(TEAL,(x,-.4,.75),(.3,.3,.7),b=.04) for x in(-1.55,)];puppy(m,(-.3,-.1,.4),.8,'c9763f',WHITE)
+ plate(m,(0,.88,2.35),1.2);lights(m,(-1.8,-1.2,.45),(1.8,-1.2,.45),-.04,12);m.cyl(INK,(.6,-.5,.85),.02,.95,n=6);m.ball('8a979b',(.6,-.52,1.36),.07);[m.box(TEAL,(x,-.4,.75),(.3,.3,.7),b=.04) for x in(-1.55,)]
 @D('telescope')
 def _(m):[m.cyl(OAK,(cos(a)*.18,sin(a)*.18,.42),.03,.88,rot=(-sin(a)*.4,cos(a)*.4,0),n=6) for a in(.5,2.6,4.7)];m.cyl(GOLD,(0,-.0,.98),.085,.75,.115,rot=(1.05,0,0),n=14);m.cyl(TEAL,(0,-.0,.98),.1,.35,rot=(1.05,0,0),n=14);m.cyl('9bdce8',(0,-.33,1.17),.1,.02,rot=(1.05,0,0),n=14);m.cyl(INK,(0,.35,.78),.045,.1,rot=(1.05,0,0),n=10)
 @D('bikes')
@@ -300,11 +302,11 @@ def tower(m,x,y,h,r,c,rc):
 def _(m):
  for x,y in((-1.05,.6),(1.05,.6)):tower(m,x,y,1.9,.36,'e9dcc0',RED)
  m.box('e9dcc0',(0,.55,.7),(1.9,1.2,1.4),b=.02);[m.box('fff3dd',(-.84+i*.34,-.03,1.5),(.2,.16,.2),b=.02) for i in range(6)];[m.box(R.choice(['d9caa8','e9dcc0','cdbd9a']),(-.75+i%6*.3+(i//6%2)*.1,-.06,.18+i//6*.2),(.27,.03,.16),b=.01,jit=.05) for i in range(36)]
- m.cyl('b0522f',(0,-.1,.5),.36,.06,rot=(pi/2,0,0),n=18);m.box('b0522f',(0,-.1,.26),(.72,.06,.5));m.cyl('3a2a22',(0,-.13,.5),.29,.05,rot=(pi/2,0,0),n=18);m.box('3a2a22',(0,-.13,.26),(.58,.05,.5));tower(m,0,.8,2.3,.4,'f3e6cc',NAVY);plate(m,(0,-.12,1.12),.9);m.push((0,-.6,0));m.box(OAK,(0,0,.06),(.7,.9,.08),b=.02);m.pop();puppy(m,(.85,-.75,0),.75,'e0a552',WHITE,-.3);bone(m,(-.8,-.8,.1),.5,(pi/2,0,.4))
+ m.cyl('b0522f',(0,-.1,.5),.36,.06,rot=(pi/2,0,0),n=18);m.box('b0522f',(0,-.1,.26),(.72,.06,.5));m.cyl('3a2a22',(0,-.13,.5),.29,.05,rot=(pi/2,0,0),n=18);m.box('3a2a22',(0,-.13,.26),(.58,.05,.5));tower(m,0,.8,2.3,.4,'f3e6cc',NAVY);plate(m,(0,-.12,1.12),.9);m.push((0,-.6,0));m.box(OAK,(0,0,.06),(.7,.9,.08),b=.02);m.pop();bone(m,(-.8,-.8,.1),.5,(pi/2,0,.4))
 @D('catcastle')
 def _(m):
  for x,y,h,c,rc in((-.9,.5,2.3,'c4aadc',LILA),(.95,.55,1.7,'d9c6ea',PINK),(0,.75,2.9,'e8dcf2','8a6bb0')):tower(m,x,y,h,.4,c,rc)
- m.box('d9c6ea',(0,.5,.55),(1.7,1.0,1.1),b=.02);[m.box('fff3dd',(-.75+i*.3,-.0,1.18),(.18,.14,.18),b=.02) for i in range(6)];m.cyl('3a2a22',(0,-.02,.42),.28,.06,rot=(pi/2,0,0),n=16);m.box('3a2a22',(0,-.02,.22),(.56,.06,.4));[m.box(PALE,(-.9+i*.3,-.35,.45+i*.13),(.32,.4,.06),b=.02) for i in range(4)];cot(m,PINK,(.5,-.5,0),.8,.6,.14);kitty(m,(.5,-.45,.12),.75,'fffaf2','fffaf2',.2);kitty(m,(-.9,-.35,.5),.5,'4a4f5c',WHITE,.3);mark(m,'paw',(0,-.05,.92),.34,GOLD)
+ m.box('d9c6ea',(0,.5,.55),(1.7,1.0,1.1),b=.02);[m.box('fff3dd',(-.75+i*.3,-.0,1.18),(.18,.14,.18),b=.02) for i in range(6)];m.cyl('3a2a22',(0,-.02,.42),.28,.06,rot=(pi/2,0,0),n=16);m.box('3a2a22',(0,-.02,.22),(.56,.06,.4));[m.box(PALE,(-.9+i*.3,-.35,.45+i*.13),(.32,.4,.06),b=.02) for i in range(4)];cot(m,PINK,(.5,-.5,0),.8,.6,.14);mark(m,'paw',(0,-.05,.92),.34,GOLD)
 @D('golddog')
 def _(m):base(m,.44,.44);puppy(m,(0,.02,.5),1.35,GOLD,'ffd66b');star(m,(0,-.47,.28),.14,.05,.28) if 0 else mark(m,'paw',(0,-.47,.28),.22,GOLD)
 @D('goldcat')
@@ -341,7 +343,7 @@ def basket_(m,p,r,h):[m.cyl(['c9954f','b9823f'][i%2],(p[0],p[1],p[2]+h*(i+.5)/6)
 @D('treehouse')
 def _(m):
  m.cyl('80583c',(0,.2,1.0),.42,2.0,.3,n=10);[m.ball('80583c',(cos(a)*.42,.2+sin(a)*.42,.08),(.24,.18,.12),n=7) for a in [i*pi/3 for i in range(6)]];plank(m,-1.25,1.25,-.95,1.1,1.35);m.push((0,.2,1.38));walls(m,1.5,1.2,0,.85,'boards','c98a4f');roof(m,1.5,1.2,.85,.7,'shake','6fa548',.16,over=.22);m.pop();m.cyl(CREAM,(-.35,-.42,1.75),.24,.05,rot=(pi/2,0,0),n=14);m.cyl('3a2a22',(-.35,-.44,1.75),.19,.05,rot=(pi/2,0,0),n=14);window(m,.38,1.85,-.4,.36,.4,box=False)
- [m.box(PALE,(1.0,-1.05-i*.0,.2+i*.26),(.5,.09,.05)) for i in range(5)];[m.box(OAK,(1.0+x,-1.03,.7),(.05,.05,1.4)) for x in(-.25,.25)];rail(m,(-1.2,-.9),(.7,-.9)) if 0 else [m.box(CREAM,(-1.2+i*.3,-.92,1.6),(.05,.05,.42)) for i in range(7)];m.box(CREAM,(-.3,-.92,1.8),(1.9,.05,.05));blossom(m,(-.85,.75,2.55),.6,('5f9e3f','6fb04a','7fbf55'),9);blossom(m,(.95,.75,2.5),.62,('5f9e3f','6fb04a','7fbf55'),9);blossom(m,(0,.95,3.0),.65,('5f9e3f','6fb04a','7fbf55'),9);puppy(m,(-.75,-.6,1.38),.5,'e0a552',WHITE,.2);kitty(m,(-.1,-.65,1.38),.45,'4a4f5c',WHITE)
+ [m.box(PALE,(1.0,-1.05-i*.0,.2+i*.26),(.5,.09,.05)) for i in range(5)];[m.box(OAK,(1.0+x,-1.03,.7),(.05,.05,1.4)) for x in(-.25,.25)];rail(m,(-1.2,-.9),(.7,-.9)) if 0 else [m.box(CREAM,(-1.2+i*.3,-.92,1.6),(.05,.05,.42)) for i in range(7)];m.box(CREAM,(-.3,-.92,1.8),(1.9,.05,.05));blossom(m,(-.85,.75,2.55),.6,('5f9e3f','6fb04a','7fbf55'),9);blossom(m,(.95,.75,2.5),.62,('5f9e3f','6fb04a','7fbf55'),9);blossom(m,(0,.95,3.0),.65,('5f9e3f','6fb04a','7fbf55'),9)
 @D('crystalfount')
 def _(m):
  [m.box('d3dfe6',(cos(i*pi/6)*.85,sin(i*pi/6)*.85,.18),(.2,.46,.36),rot=(0,0,i*pi/6),b=.05,jit=.05) for i in range(12)];disc(m,'8fe3f2',(0,0,.28),.78,.04);[m.push((x,y,.25),(a,b,0)) or m.cyl(ICE[i%4],(0,0,h/2),r,h,r*.8,n=6,smooth=False) or m.cyl(ICE[(i+1)%4],(0,0,h+r*.55),r*.8,r*1.1,.005,n=6,smooth=False) or m.pop() for i,(x,y,h,r,a,b) in enumerate(((0,0,1.25,.2,0,0),(.24,.08,.8,.13,0,.35),(-.24,.05,.9,.14,0,-.32),(.05,-.24,.55,.11,.4,0),(-.08,.24,.7,.12,-.35,0),(.28,-.2,.4,.09,.35,.5)))]
@@ -353,13 +355,13 @@ def _(m):
 @D('moonbed')
 def _(m):
  for i in range(17):a=-.7+i*4.5/16;r=.62;w=.2*sin((i+.5)/17*pi)+.03;m.ball('ffe08a',(cos(a+1.9)*r,0,.78+sin(a+1.9)*r),(w,.15,w),n=10,m=7,jit=.03)
- cot(m,'8a9ed6',(-.02,-.02,.1),.75,.42,.12);m.cyl('5b6aa8',(0,0,.05),.5,.1,n=18);kitty(m,(0,-.02,.24),.55,'4a4f5c',WHITE,.3);[m.ball('fff3b0',p,.05,n=6) for p in((.45,-.1,1.35),(.6,-.05,.95),(.2,-.1,1.05))]
+ cot(m,'8a9ed6',(-.02,-.02,.1),.75,.42,.12);m.cyl('5b6aa8',(0,0,.05),.5,.1,n=18);[m.ball('fff3b0',p,.05,n=6) for p in((.45,-.1,1.35),(.6,-.05,.95),(.2,-.1,1.05))]
 @D('starlamp')
 def _(m):m.cyl('5b6aa8',(0,0,.06),.22,.12,.16,n=14);m.cyl('d3dfe6',(0,0,.75),.03,1.35,n=8);star(m,None,.34,.14,1.65,None) if 0 else [m.push((0,0,1.65),(0,i*2*pi/5,0)) or m.prism('ffe08a',[(-.13,.08),(.13,.08),(0,.42)],-.09,.09) or m.pop() for i in range(5)];m.cyl('ffe08a',(0,0,1.65),.17,.18,rot=(pi/2,0,0),n=10);[m.ball('fff3b0',p,.04,n=6) for p in((.35,0,1.25),(-.32,0,1.3),(.3,0,2.05),(-.34,0,2.0))]
 @D('pirate')
 def _(m):
  for i in range(9):t=(i-4)/4;m.box(['8a5636','a9714a'][i%2],(t*1.25,0,.42+.25*t*t),(.32,1.15*(1-.38*t*t),.62),b=.05,jit=.05)
- m.box(PALE,(0,0,.74),(2.2,.85,.06));m.box('8a5636',(1.2,0,1.05),(.55,.85,.5),b=.04);m.cyl(OAK,(-.1,0,1.7),.06,2.0,n=8);[m.prism(WHITE if k else RED,[(-.62,1.25+k*.62),(.5,1.25+k*.62),(.38,1.8+k*.62),(-.5,1.8+k*.62)],-.08,-.04) for k in(0,1)];mark(m,'paw',(-.05,-.12,2.15),.42,INK);m.prism(INK,[(-.1,2.65),(.38,2.78),(-.1,2.92)],-.01,.01);m.cyl(OAK,(-1.45,0,.95),.05,.8,rot=(0,-1.1,0),n=7);[m.cyl('3a2a22',(-.5+i*.5,-.52+.05*abs(i-1),.45),.09,.06,rot=(pi/2,0,0),n=10) for i in range(3)];puppy(m,(1.2,-.05,1.28),.6,'c9763f',WHITE,.3);kitty(m,(-.65,-.1,.76),.55,'e8963c',WHITE);[disc(m,'9bdce8',(x,-.62,.03),.3,.03,10) for x in(-.8,0,.8)]
+ m.box(PALE,(0,0,.74),(2.2,.85,.06));m.box('8a5636',(1.2,0,1.05),(.55,.85,.5),b=.04);m.cyl(OAK,(-.1,0,1.7),.06,2.0,n=8);[m.prism(WHITE if k else RED,[(-.62,1.25+k*.62),(.5,1.25+k*.62),(.38,1.8+k*.62),(-.5,1.8+k*.62)],-.08,-.04) for k in(0,1)];mark(m,'paw',(-.05,-.12,2.15),.42,INK);m.prism(INK,[(-.1,2.65),(.38,2.78),(-.1,2.92)],-.01,.01);m.cyl(OAK,(-1.45,0,.95),.05,.8,rot=(0,-1.1,0),n=7);[m.cyl('3a2a22',(-.5+i*.5,-.52+.05*abs(i-1),.45),.09,.06,rot=(pi/2,0,0),n=10) for i in range(3)];[disc(m,'9bdce8',(x,-.62,.03),.3,.03,10) for x in(-.8,0,.8)]
 @D('snowglobe')
 def _(m):
  m.cyl('8a5636',(0,0,.16),.85,.32,.75,n=20);m.cyl(GOLD,(0,0,.33),.78,.06,n=20);m.cyl('f7fbfd',(0,0,.4),.7,.1,n=20)
@@ -376,11 +378,11 @@ def _(m):
 def _(m):m.box('c4664f',(0,0,.35),(1.3,1.0,.7),b=.05);m.box(GOLD,(0,-.51,.35),(1.0,.02,.45),b=.01);mark(m,'paw',(0,-.54,.36),.4,'c4664f');m.box('a94f3f',(0,.5,1.0),(1.3,.1,.8),rot=(-.25,0,0),b=.03);m.box('f7d9e3',(0,.43,.98),(1.1,.04,.62),rot=(-.25,0,0));disc(m,GOLD,(0,-.05,.73),.38,.06);disc(m,PINK,(0,-.05,.77),.32,.04);kitty(m,(-.12,-.05,.78),.6,'fffaf2','fffaf2',.3);puppy(m,(.16,-.05,.78),.55,'c9763f',WHITE,-.3);m.cyl(GOLD,(.72,0,.4),.03,.2,rot=(0,pi/2,0),n=6);m.ball(GOLD,(.84,0,.48),.06)
 @D('rocket')
 def _(m):
- m.cyl('8d9aa0',(0,0,.06),.85,.12,n=18);m.cyl(WHITE,(0,0,1.0),.42,1.4,.42,n=18);m.ball(WHITE,(0,0,.45),(.42,.42,.3),n=16);m.cyl(RED,(0,0,2.05),.43,.75,.03,n=18);[m.push((0,0,0),(0,0,i*pi/2+pi/4)) or m.prism(RED,[(.35,.2),(.8,.05),(.8,.5),(.38,1.0)],-.04,.04) or m.pop() for i in range(4)];m.cyl(GOLD,(0,-.4,1.35),.2,.06,rot=(pi/2,0,0),n=16);m.cyl('8fd0dc',(0,-.42,1.35),.15,.06,rot=(pi/2,0,0),n=16);m.cyl('3a2a22',(0,-.42,.62),.19,.05,rot=(pi/2,0,0),n=14);m.cyl(TEAL,(0,0,1.68),.435,.1,.43,n=18);puppy(m,(0,-.62,.1),.55,'e0a552',WHITE)
+ m.cyl('8d9aa0',(0,0,.06),.85,.12,n=18);m.cyl(WHITE,(0,0,1.0),.42,1.4,.42,n=18);m.ball(WHITE,(0,0,.45),(.42,.42,.3),n=16);m.cyl(RED,(0,0,2.05),.43,.75,.03,n=18);[m.push((0,0,0),(0,0,i*pi/2+pi/4)) or m.prism(RED,[(.35,.2),(.8,.05),(.8,.5),(.38,1.0)],-.04,.04) or m.pop() for i in range(4)];m.cyl(GOLD,(0,-.4,1.35),.2,.06,rot=(pi/2,0,0),n=16);m.cyl('8fd0dc',(0,-.42,1.35),.15,.06,rot=(pi/2,0,0),n=16);m.cyl('3a2a22',(0,-.42,.62),.19,.05,rot=(pi/2,0,0),n=14);m.cyl(TEAL,(0,0,1.68),.435,.1,.43,n=18)
 @D('aquarium')
 def _(m):
  m.box(OAK,(0,0,.25),(2.4,.8,.5),b=.04);m.box('f3dfae',(0,0,.56),(2.2,.66,.12));m.box('6cc4dc',(0,.3,1.05),(2.2,.04,.95));[m.box(WHITE,(x,y,1.05),(.07,.07,1.1)) for x in(-1.12,1.12) for y in(-.34,.34)];[m.box(WHITE,(0,y,z),(2.3,.07,.07)) for y in(-.34,.34) for z in(.53,1.58)]
- [(m.ball(c,(x,-.05,z),(.15,.06,.1),n=10),m.prism(c,[(x+s_*.12,z),(x+s_*.24,z+.09),(x+s_*.24,z-.09)],-.07,-.03),m.ball(WHITE,(x-s_*.08,-.11,z+.02),.022,n=6)) for x,z,c,s_ in((-.6,1.15,ORANGE,1),(.1,1.32,'f7d94a',-1),(.65,1.0,'8a6bb0',1),(-.15,.88,'e2504b',-1))];[m.blade('4fa36a',(-.95+i*.23,.1,.6),R.uniform(.3,.65),.05,.06,R.uniform(0,6)) for i in range(9)];m.box('d3bf94',(.8,0,.72),(.3,.25,.28),b=.05);kitty(m,(-1.0,-.62,0),.7,'e8963c',WHITE,-.5)
+ [(m.ball(c,(x,-.05,z),(.15,.06,.1),n=10),m.prism(c,[(x+s_*.12,z),(x+s_*.24,z+.09),(x+s_*.24,z-.09)],-.07,-.03),m.ball(WHITE,(x-s_*.08,-.11,z+.02),.022,n=6)) for x,z,c,s_ in((-.6,1.15,ORANGE,1),(.1,1.32,'f7d94a',-1),(.65,1.0,'8a6bb0',1),(-.15,.88,'e2504b',-1))];[m.blade('4fa36a',(-.95+i*.23,.1,.6),R.uniform(.3,.65),.05,.06,R.uniform(0,6)) for i in range(9)];m.box('d3bf94',(.8,0,.72),(.3,.25,.28),b=.05)
 @D('northlantern')
 def _(m):
  m.cyl('5b6aa8',(0,0,.08),.3,.16,.22,n=6,smooth=False);m.cyl('3f4a7a',(0,0,.55),.05,.8,n=8);m.cyl('7fe0c4',(0,0,1.2),.24,.5,.2,n=6,smooth=False);m.cyl('b59ad6',(0,0,1.2),.17,.54,.15,n=6,smooth=False);m.cyl('3f4a7a',(0,0,1.55),.33,.24,.05,n=6,smooth=False);m.ball('e6fbff',(0,0,1.72),.06);[m.box('3f4a7a',(cos(a)*.24,sin(a)*.24,1.2),(.03,.03,.52)) for a in [i*pi/3 for i in range(6)]]
@@ -388,7 +390,7 @@ def _(m):
 @D('hotspring')
 def _(m):
  disc(m,'8fd8e2',(0,0,.08),1.15,.1,26);[m.ball(R.choice([STONE,'8d8a80','b8ad98']),(cos(i*pi/10)*1.22,sin(i*pi/10)*1.15,.14),(.25,.2,R.uniform(.14,.3)),n=8,m=5,rough=.13,jit=.12) for i in range(20)];[m.ball('f4fbfb',(R.uniform(-.7,.7),R.uniform(-.6,.6),R.uniform(.4,1.3)),R.uniform(.08,.17),n=8,m=5) for _ in range(9)]
- puppy(m,(-.35,.1,-.02),.8,'c9763f',WHITE,.3);kitty(m,(.45,.15,-.02),.75,'e8963c',WHITE,-.3);m.box(WHITE,(-.35,.02,.62),(.2,.2,.04),b=.01) if 0 else None;m.cyl('8fb84a',(1.1,-.5,.8),.05,1.1,n=8);m.cyl('8fb84a',(.9,-.45,.75),.045,.55,rot=(0,1.2,0),n=8);m.cyl('bfeaf4',(.66,-.42,.4),.025,.5,n=6)
+ m.box(WHITE,(-.35,.02,.62),(.2,.2,.04),b=.01) if 0 else None;m.cyl('8fb84a',(1.1,-.5,.8),.05,1.1,n=8);m.cyl('8fb84a',(.9,-.45,.75),.045,.55,rot=(0,1.2,0),n=8);m.cyl('bfeaf4',(.66,-.42,.4),.025,.5,n=6)
 @D('pawgarden')
 def _(m):
  for x,y,rx,ry,c in((0,-.35,.72,.58,('e2504b','f29bb0')),(-.92,.15,.26,.34,(GOLD,'f0963c')),(-.36,.72,.27,.36,(LILA,'8a6bb0')),(.36,.72,.27,.36,(LILA,'8a6bb0')),(.92,.15,.26,.34,(GOLD,'f0963c'))):
@@ -396,7 +398,7 @@ def _(m):
   for i in range(int(130*rx*ry)):a=i*2.4;q=sqrt(i/(130*rx*ry));m.ball(R.choice(c),(x+cos(a)*rx*q*.92,y+sin(a)*ry*q*.92,.2),(.06,.06,.045),n=6,m=4,jit=.08);m.ball(LEAF,(x+cos(a+.6)*rx*q*.92,y+sin(a+.6)*ry*q*.92,.14),(.06,.06,.05),n=5,m=3)
 @D('lookout')
 def _(m):
- [m.box(OAK,(x*.62*(1.12),y*.62*1.12,1.1),(.13,.13,2.3),rot=(y*.06,x*-.06,0),b=.02) for x in(-1,1) for y in(-1,1)];[m.box('a9714a',(0,y*.68,z),(1.5,.07,.09),rot=(0,s_*.55,0)) for y in(-1,1) for z,s_ in((.6,1),(1.5,-1))];plank(m,-.9,.9,-.9,.9,2.2);[m.box(WHITE,(x,y,2.5),(.07,.07,.6)) for x in(-.85,0,.85) for y in(-.85,.85)];[m.box(WHITE,(0,y,2.75),(1.75,.07,.06)) for y in(-.85,.85)];[m.box(WHITE,(x,0,2.75),(.07,1.75,.06)) for x in(-.85,.85)];[m.box(OAK,(x*.8,y*.8,2.95),(.08,.08,1.4)) for x in(-1,1) for y in(-1,1)];m.push((0,0,3.6));roof(m,1.8,1.8,0,.75,'tile',TEAL,.14,over=.18);m.pop();[m.box(PALE,(-.0,-1.0-i*.0,.2+i*.26),(.5,.09,.05)) for i in range(8)];[m.box(OAK,(x,-.99,1.1),(.05,.05,2.2)) for x in(-.25,.25)];plate(m,(0,-.95,2.48),1.0);puppy(m,(.4,-.4,2.22),.6,'35333b',WHITE)
+ [m.box(OAK,(x*.62*(1.12),y*.62*1.12,1.1),(.13,.13,2.3),rot=(y*.06,x*-.06,0),b=.02) for x in(-1,1) for y in(-1,1)];[m.box('a9714a',(0,y*.68,z),(1.5,.07,.09),rot=(0,s_*.55,0)) for y in(-1,1) for z,s_ in((.6,1),(1.5,-1))];plank(m,-.9,.9,-.9,.9,2.2);[m.box(WHITE,(x,y,2.5),(.07,.07,.6)) for x in(-.85,0,.85) for y in(-.85,.85)];[m.box(WHITE,(0,y,2.75),(1.75,.07,.06)) for y in(-.85,.85)];[m.box(WHITE,(x,0,2.75),(.07,1.75,.06)) for x in(-.85,.85)];[m.box(OAK,(x*.8,y*.8,2.95),(.08,.08,1.4)) for x in(-1,1) for y in(-1,1)];m.push((0,0,3.6));roof(m,1.8,1.8,0,.75,'tile',TEAL,.14,over=.18);m.pop();[m.box(PALE,(-.0,-1.0-i*.0,.2+i*.26),(.5,.09,.05)) for i in range(8)];[m.box(OAK,(x,-.99,1.1),(.05,.05,2.2)) for x in(-.25,.25)];plate(m,(0,-.95,2.48),1.0)
 @D('hallfame')
 def _(m):
  for x in(-1.25,1.25):m.box('e9e2cf',(x,0,.2),(.7,.7,.4),b=.04);m.cyl('f3ecdc',(x,0,1.25),.24,1.8,.21,n=18);[m.box('dcd3bd',(x+cos(a)*.235,sin(a)*.235,1.25),(.03,.03,1.75)) for a in [i*pi/5 for i in range(10)]];m.box('e9e2cf',(x,0,2.2),(.62,.62,.16),b=.03)

@@ -38,7 +38,7 @@ Nothing costs real money in this version.
 | The first animal is brought in | not within 3 minutes |
 | The bowl is filled and the bath is finished | they need two tries |
 | Placing a thing and tapping the check | they don't find the check |
-| After Ada has left | they ask "what now?" |
+| After Daria has left | they ask "what now?" |
 | Smiles, or reads something aloud | never in ten minutes |
 
 **Sounds:** ask them to close their eyes while you tap a bowl, bathe a dog, pick carrots and send a parcel. Can they tell what happened? Ask for an honest 1 to 5 on the music after ten minutes.

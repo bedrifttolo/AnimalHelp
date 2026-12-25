@@ -20,12 +20,13 @@ func _ready() -> void:
 	sun.rotation_degrees = Vector3(-34, -28, 0)
 	camera.environment.background_mode = Environment.BG_COLOR
 	camera.environment.background_color = Color("a8dbe2")
-	camera.fov = 16
-	camera.position = Vector3(.10, 1.40, 2.75)
-	camera.look_at(Vector3(0, 1.335, 0))
+	camera.fov = 14.6
+	camera.position = Vector3(.10, 1.445, 2.85)
+	camera.look_at(Vector3(0, 1.40, 0))
 	add_child(hero)
 	hero.reduced = true
-	hero.rotation.y = .22
+	hero.lively = false
+	hero.rotation.y = .16
 
 
 # A round frame with the face in it. The face appears as soon as it is drawn.
@@ -65,8 +66,10 @@ func work() -> void:
 		var job: Array = queue.pop_front()
 		if !faces.has(job[2]):
 			hero.dress(job[1])
-			hero.eyes.set_shader_parameter("lid", 0.0)
-			hero.eyes.set_shader_parameter("smile", .4)
+			# A friendly face, there at once and not on its way.
+			hero.smile += .36
+			# Awake while the picture is taken.
+			hero.blink = 3
 			render_target_update_mode = SubViewport.UPDATE_ONCE
 			await get_tree().process_frame
 			await get_tree().process_frame

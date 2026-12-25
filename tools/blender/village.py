@@ -587,51 +587,110 @@ def _(m):
  soil(m,-1.05,.55,1.6,1.1,lav);soil(m,1.05,.55,1.6,1.1,daisy);soil(m,-1.05,-.75,1.6,.75,daisy,2);soil(m,1.05,-.75,1.6,.75,lav,2)
  arch(m,(0,-1.35));path(m,[(0,-1.1+i*.4) for i in range(6)]);icon(m,'bone',(0,-1.5,2.25),.75);picket(m,(-1.95,1.3),(1.95,1.3))
  for s in(-1,1):picket(m,(s*1.95,-1.3),(s*1.95,1.3));picket(m,(s*.75,-1.3),(s*1.95,-1.3))
+ grand(m,[(-1.95,-1.45),(-.95,-1.45)],[(-1.75,1.5),(1.75,1.5)]);grand(m,[(.95,-1.45),(1.95,-1.45)])
 @model('b30')
 def _(m):
- m.push((-1.1,0,0));pond(m,(0,.1),1.1,1.1);m.pop();[kennel(m,(x,y,0),r,c,k,1.15) for x,y,r,c,k in((1.1,1.0,0,'c9573f',NAVY),(2.3,1.0,0,'e2a03e','b34a38'),(2.3,-.75,-.5,'5b9b9f','b34a38'))];arch(m,(.7,-1.7));plate(m,(.7,-1.9,1.55),.7);[bush(m,(x,y,0),.95,berry=b) for x,y,b in((-2.6,1.3,'e8505b'),(-2.6,-1.3,'b583c9'),(-.2,1.5,'fff3dd'))];bed(m,-1.6,-1.65,1.4,.3);bed(m,2.2,-1.75,1.0,.3);pawbed(m,(1.0,-.4,0),'4c9aa0')
+ lawn(m,5.7,3.7);m.push((-1.87,-.02,.04));pond(m,(0,0),.80,1.12);m.pop();path(m,[(.35+.08*sin(i*2),-1.55+i*.36) for i in range(4)],.2)
+ for x,c,rc in((-.30,'c9573f',NAVY),(.98,'e2a03e','b34a38'),(2.24,'5b9b9f','6a5a86')):kennel(m,(x,1.12,.06),0,c,rc,1.24);bowl(m,(x+.63,.55,.06),{'c9573f':'f0b23c','e2a03e':'5b9b9f','5b9b9f':'e8606a'}[c]) if x<2 else None
+ gate(m,(.35,-1.85));rail(m,(-2.85,1.85),(2.85,1.85));rail(m,(-2.85,-1.85),(-2.85,1.85));rail(m,(2.85,-1.85),(2.85,1.85));bed(m,-1.7,-1.68,1.9,.32);bed(m,1.95,-1.68,1.5,.28);pawbed(m,(2.05,-.98,.05),'e2a03e',1.45)
+ [bush(m,(x,y,.04),k,berry=b) for x,y,b,k in((-2.5,1.5,'e8505b',.8),(-2.6,-1.25,'b583c9',.5))];m.cyl('8a5a38',(-1.45,1.5,.2),.17,.9,rot=(0,pi/2,.15),n=12)
+ for x,y in((-.72,-1.42),(-.62,-1.25),(-.86,-1.3)):m.cyl('fff3dd',(x,y,.14),.04,.17,n=7);m.ball('d2473c',(x,y,.24),(.11,.11,.07),n=9,m=5)
+ grand(m,[(-2.85,-2.0),(-.42,-2.0)]);grand(m,[(1.12,-2.0),(2.85,-2.0)])
 @model('b31')
 def _(m):
  for i in range(5):
   a=i*1.257+.3;m.push((cos(a)*1.25,sin(a)*.95,0),(0,0,a));m.box(OAK,(0,0,.18),(.62,.8,.36),b=.03);[lav(m,(x,y,.33),j) if i%2 else daisy(m,(x,y,.33),i) for j,(x,y) in enumerate(((-.16,-.25),(.16,-.25),(-.16,0),(.16,0),(-.16,.25),(.16,.25)))];m.pop()
  m.cyl(STONE,(0,0,.2),.35,.4,.28,n=12);m.cyl(STONE,(0,0,.45),.5,.12,.55,n=14);m.cyl('7fd0dc',(0,0,.51),.47,.03,n=14);m.ball('7fd0dc',(0,0,.62),(.09,.09,.16));icon(m,'leaf',(0,-1.6,.85),.7);m.cyl(OAK,(0,-1.56,.35),.04,.7,n=6)
+ grand(m,[(-1.8,-1.5),(-.9,-1.75)],[(.75,-1.6),(1.75,-1.2)])
 @model('b48')
 def _(m):
- m.push((-1.2,0,0),(0,0,0),.86)
+ lawn(m,5.7,3.7);m.push((-1.3,.15,.04),(0,0,0),.95)
  for x in(-.9,.9):
-  for y in(-.7,.7):m.cyl(CREAM,(x,y,.9),.07,1.6,n=9)
+  for y in(-.7,.7):m.cyl([CREAM,CREAM,WHITE][LUX-1],(x,y,.9),.07,1.6,n=9);LUX>1 and m.ball(GOLD if LUX>2 else 'e8505b',(x,y,1.62),.1,n=8,m=5)
  m.cyl(PALE,(0,0,.08),1.45,.16,n=8);n=8
  for i in range(n):
-  for r in range(5):a=(i+.5)*2*pi/n;rr=1.5-r*.29;m.box('d3654a',(cos(a)*rr,sin(a)*rr,1.72+r*.2),(.36,rr*.79,.05),rot=(0,.58,a),b=.01,jit=.1)
- m.ball(GOLD,(0,0,2.78),.1);pawbed(m,(-.35,-.3,.16),'c9573f');pawbed(m,(.5,.2,.16),'4c9aa0');m.pop()
- [kennel(m,(1.0+i*.95,.9,0),0,['e2a03e','5b9b9f'][i],['b34a38',NAVY][i],1.05) for i in range(2)];catio(m,.75,2.85,-1.6,.0,1.4);bed(m,-2.3,-1.5,.9,.3);bed(m,-.5,-1.65,.9,.3)
+  for r in range(5):a=(i+.5)*2*pi/n;rr=1.5-r*.29;m.box(['d3654a','d3654a','c44c42'][LUX-1],(cos(a)*rr,sin(a)*rr,1.92+r*.2),(.36,rr*.79,.05),rot=(0,.58,a),b=.01,jit=.1)
+ m.ball(GOLD,(0,0,2.98),[.1,.13,.17][LUX-1]);pawbed(m,(-.42,-.3,.16),'c9573f',1.25);pawbed(m,(.5,.25,.16),'4c9aa0',1.25);m.pop()
+ [kennel(m,(.85+i*1.35,1.12,.06),0,['e2a03e','5b9b9f'][i],['b34a38',NAVY][i],1.3) for i in range(2)];bowl(m,(1.52,.62,.06))
+ path(m,[(0,-1.6),(-.05,-1.25),(.3,-.9),(.75,-.6),(-.5,-1.35)],.2);pawbed(m,(2.15,-1.0,.05),'b583c9',1.45);m.ball('e8606a',(1.2,-1.3,.17),.12)
+ for q in(-1,1):picket(m,(q*.62,-1.85),(q*2.85,-1.85));picket(m,(q*2.85,-1.85),(q*2.85,1.85))
+ picket(m,(-2.85,1.85),(2.85,1.85));gate(m,(0,-1.85));bed(m,-2.45,-1.55,.7,.3)
+ grand(m,[(-2.85,-1.98),(-.74,-1.98)],[(-2.5,1.5),(1.52,1.6)]);grand(m,[(.74,-1.98),(2.85,-1.98)])
 def pen(m,c=None):
  rail(m,(-1.85,-1.3),(-.5,-1.3));rail(m,(.5,-1.3),(1.85,-1.3));rail(m,(-1.85,1.35),(1.85,1.35))
  for s in(-1,1):rail(m,(s*1.85,-1.3),(s*1.85,1.35))
+# ---------------------------------------------------------------- open places where the animals live and play
+# The lanes the animals walk here are in client/views/outing.gd: a thing that moves here has to move there too.
+def lawn(m,w,d,p=(0,0)):
+ """Mown grass in stripes with a low edge, so a yard is a place of its own."""
+ n=max(3,round(w/.62));m.box('a87447',(p[0],p[1],.02),(w+.12,d+.12,.05),b=.02,jit=.02)
+ for i in range(n):m.box(['8cc25c','9dcf6a'][i%2],(p[0]-w/2+w*(i+.5)/n,p[1],.045),(w/n,d,.04),jit=.02)
+def pool(m,x,y,r,h=.24):
+ """A round pool to jump into. A finer one has a fountain."""
+ c=['4c9aa0','3f7f9a','f4efe6'][LUX-1];m.cyl(c,(x,y,h/2),r,h,n=26);m.cyl('9bdce8',(x,y,h+.004),r*.88,.02,n=26)
+ for i in range(26):a=i*2*pi/26;m.ball(['fff3dd',GOLD][LUX>2] if i%2 else c,(x+cos(a)*r*.95,y+sin(a)*r*.95,h),(.085,.085,.06),n=7,m=4,jit=.02)
+ for i in range(5):a=i*1.26+.4;m.cyl('d9f4f8',(x+cos(a)*r*.5,y+sin(a)*r*.5,h+.016),.05+.02*(i%3),.006,n=10)
+ if LUX>1:
+  m.cyl('f4efe6',(x,y+r*.72,h+.07),.09,.18,.06,n=12)
+  for i in range(6):a=i*pi/3;[m.ball('e6f8fb',(x+cos(a)*(.05+k*.06),y+r*.72+sin(a)*(.05+k*.06),h+.34-(k-1)**2*.07),.028,n=5,m=3) for k in range(4)]
+def gate(m,p,w=1.2,pw=.9):
+ """The way in: an arch with the paw. Flowers climb it at level 2, gold on top at level 3."""
+ arch(m,p,1.8,w,c=[CREAM,CREAM,WHITE][LUX-1],vine=LUX>1);plate(m,(p[0],p[1]-.16,1.72),pw)
+ if LUX>2:
+  for q in(-1,1):m.ball(GOLD,(p[0]+q*w/2,p[1]-.13,1.02),.06,n=9,m=6);m.ball(GOLD,(p[0]+q*w/2,p[1],.05),(.12,.17,.08),n=9,m=5)
+  bone(m,(p[0],p[1],2.34),.62)
+def grand(m,poles,flowers=()):
+ """What a finer yard has more of. poles: where lamps and pennants stand. flowers: where pots stand."""
+ if LUX>1:
+  for x,y in poles:lantern(m,(x,y),1.35)
+  for x,y in flowers:m.cyl(['','b5653f','f4efe6'][LUX-1],(x,y,.15),.15,.3,.2,n=12);bush(m,(x,y,.26),.62,berry=['e8505b','f5c242','b583c9'][int(abs(x)*7+abs(y)*3)%3],n=5)
+  for a,b in zip(poles,poles[1:]):
+   if abs(a[1]-b[1])<.05:bunting(m,(a[0],a[1],1.38),(b[0],b[1],1.38),.24)
+ if LUX>2:
+  for x,y in poles:m.ball(GOLD,(x,y,1.68),.075,n=10,m=7)
+  for x,y in flowers:m.cyl(GOLD,(x,y,.29),.205,.03,n=14)
+def hurdle_(m,x,y,c,w=1.0,h=.34):
+ for q in(-1,1):m.cyl(CREAM,(x+q*w/2,y,.27),.045,.54,n=8);m.ball(GOLD if LUX>2 else c,(x+q*w/2,y,.56),.065,n=8,m=5)
+ for i in range(5):m.cyl(c if i%2==0 else 'fff3dd',(x-w/2+w*(i+.5)/5,y,h),.035,w/5,rot=(0,pi/2,0),n=8,jit=.02)
+def posts_(m,pts,c):
+ for i,(x,y) in enumerate(pts):m.cyl(CREAM,(x,y,.42),.035,.84,n=8);m.cyl(c[i%len(c)],(x,y,.5),.042,.26,n=8);m.ball(c[i%len(c)],(x,y,.87),.06,n=9,m=6)
 @model('b18')
 def _(m):
- pen(m);kennel(m,(1.2,.75,0),-.3);
- for i,c in enumerate(('e8606a',GOLD)):
-  x=-1.2+i*.9;[m.cyl(CREAM,(x+s*.32,.2,.3),.045,.6,n=7) for s in(-1,1)];m.cyl(c,(x,.2,.42),.035,.64,rot=(0,pi/2,0),n=7)
- m.ball('e8606a',(.2,-.6,.12),.12);m.cyl('5b9b9f',(1.2,-.7,.06),.2,.12,.17,n=12);m.cyl('9bd9e6',(1.2,-.7,.12),.15,.02,n=12)
+ lawn(m,3.7,3.7);c='a87447' if LUX<3 else 'c98f4e'
+ for q in(-1,1):rail(m,(q*.62,-1.85),(q*1.85,-1.85),c);rail(m,(q*1.85,-1.85),(q*1.85,1.85),c)
+ rail(m,(-1.85,1.85),(1.85,1.85),c);gate(m,(0,-1.85));kennel(m,(1.12,1.18,.06),0,['e2a03e','e2a03e','ecc07a'][LUX-1],k=1.3);bowl(m,(.32,1.5,.06))
+ pool(m,1.08,-.92,.62);hurdle_(m,-1.1,-.62,'e8606a');hurdle_(m,-1.1,.62,GOLD)
+ m.cyl('a87447',(-.35,1.35,.16),.3,.2,n=16);m.cyl('e0bd8a',(-.35,1.35,.27),.25,.02,n=16);[m.ball(q,(x,y,.31),.085,n=9,m=6) for q,x,y in(('e8606a',-.45,1.3),('f5c242',-.25,1.3),('6bb0b8',-.35,1.45))]
+ bone(m,(-1.5,1.55,.11),.42,(0,0,.5));tuft(m,(1.65,.15,.05),.9);flower(m,(1.62,.32,.05));flower(m,(-1.66,-1.6,.05),'f5c242')
+ grand(m,[(-1.85,-1.98),(-.74,-1.98)]);grand(m,[(.74,-1.98),(1.85,-1.98)])
 @model('b20')
 def _(m):
- runs(m,-2.85,.15,.0,1.75,3,['e2a03e','5b9b9f','c9573f']);mesh(m,(-2.85,-1.8),(-.6,-1.8));mesh(m,(.6,-1.8),(2.85,-1.8));[mesh(m,(s_*2.85,-1.8),(s_*2.85,1.75 if s_>0 else 0),posts=False) for s_ in(-1,1)];mesh(m,(.2,1.75),(2.85,1.75))
- m.cyl('a87447',(1.6,1.0,.32),.3,1.3,rot=(0,pi/2,.3),n=12);m.cyl('3a2a22',(1.6,1.0,.32),.24,1.33,rot=(0,pi/2,.3),n=12);m.ball('e8606a',(-1.4,-1.0,.13),.13);m.cyl('4c9aa0',(1.6,-.6,.14),.6,.28,n=18);m.cyl('9bdce8',(1.6,-.6,.28),.52,.03,n=18);arch(m,(0,-1.8),1.7,1.1,vine=False);plate(m,(0,-1.95,1.62),.9);bowl(m,(-2.2,-1.1,0))
+ lawn(m,5.7,3.7);path(m,[(0,-1.6+i*.38) for i in range(5)],.2)
+ for q in(-1,1):picket(m,(q*.62,-1.85),(q*2.85,-1.85));picket(m,(q*2.85,-1.85),(q*2.85,1.85))
+ picket(m,(-2.85,1.85),(2.85,1.85));gate(m,(0,-1.85))
+ for x,c,rc,d in((-1.95,'e2a03e','b34a38','e8606a'),(0,'5b9b9f',NAVY,'f0b23c'),(1.95,'c98aa8','6a5a86','5b9b9f')):
+  kennel(m,(x,1.05,.06),0,c,rc,1.42);plate(m,(x,.33,1.02),.46);bowl(m,(x+.72,.5,.06),d)
+ for x in(-.98,.98):bed(m,x,1.5,.52,.34)
+ pawbed(m,(-1.95,-1.0,.05),'d8635a',1.55);m.ball('f5c242',(-1.05,-1.45,.17),.12);bone(m,(-2.5,-.2,.11),.4,(0,0,.7));pool(m,1.9,-.98,.64)
+ grand(m,[(-2.85,-1.98),(-.74,-1.98)],[(-2.55,1.5),(2.55,1.5)]);grand(m,[(.74,-1.98),(2.85,-1.98)])
 @model('b39')
 def _(m):
  m.push((-1.3,.2,0),(0,0,0),.95);house(m,3.0,2.3,1.5,1.3,c='c98aa8',rf='tile',rc='7d5a8a',dc='fff3dd',sign='heart',chim=False,side=False);m.pop()
- picket(m,(.5,-1.6),(2.85,-1.6));picket(m,(.5,1.6),(2.85,1.6));picket(m,(2.85,-1.6),(2.85,1.6));kennel(m,(1.2,.8,0),.1,'e58fa0','6a5a86',.95);kennel(m,(2.2,.85,0),-.1,'e58fa0','6a5a86',.7);pawbed(m,(1.3,-.6,0),'e58fa0',1.2);m.ball('f5c242',(2.2,-.6,.12),.12);bush(m,(-2.75,-1.3,0),.85,berry='e8505b')
+ lawn(m,2.3,3.2,(1.7,0));picket(m,(1.25,-1.6),(2.85,-1.6));picket(m,(.55,1.6),(2.85,1.6));picket(m,(2.85,-1.6),(2.85,1.6));kennel(m,(1.12,.92,.06),.08,'e58fa0','6a5a86',1.12);kennel(m,(2.22,.95,.06),-.08,'e58fa0','6a5a86',.95);pawbed(m,(2.2,-.85,.05),'e58fa0',1.4);m.ball('f5c242',(1.35,-1.25,.17),.11);grand(m,[(1.25,-1.72),(2.85,-1.72)]);bush(m,(-2.75,-1.3,0),.85,berry='e8505b')
 @model('b42')
 def _(m):
- rail(m,(-1.85,1.35),(1.85,1.35));m.cyl('e0c183',(0,-.1,.03),1.75,.06,n=20)
- for i in range(7):m.box(GOLD,(-1.35+i*.17,.2,.06+i*.06),(.18,.6,.05),rot=(0,-.34,0),jit=.05)
- m.box(PALE,(.05,.2,.46),(.6,.62,.08),b=.02)
- for i in range(7):m.box('e8606a',(.42+i*.17,.2,.42-i*.06),(.18,.6,.05),rot=(0,.34,0),jit=.05)
- for x in(-.2,.3):m.cyl(OAK,(x,.2,.2),.05,.42,n=6)
- for i in range(4):m.cyl(['4c9aa0','fff3dd'][i%2],(-.9+i*.36,-.85,.07),.17,.14,n=12)
- for i in range(5):m.cyl(CREAM,(1.35,.75-i*.35,.3),.035,.6,n=6);m.ball(['e8606a',GOLD,'4c9aa0'][i%3],(1.35,.75-i*.35,.63),.07)
- bench(m,(-1.35,.95,0),.2)
+ lawn(m,3.7,3.7);m.cyl('e0c183',(0,0,.055),1.82,.05,n=30,jit=.02);rail(m,(-1.85,1.85),(1.85,1.85))
+ # An A-frame across the middle, poles to weave through behind it, stumps and a small trampoline in front.
+ for i in range(7):m.box(GOLD,(-1.38+i*.17,.30,.10+i*.066),(.18,.72,.05),rot=(0,-.37,0),jit=.04)
+ m.box(PALE,(.0,.30,.545),(.46,.74,.07),b=.02)
+ for i in range(7):m.box('e8606a',(.36+i*.17,.30,.50-i*.066),(.18,.72,.05),rot=(0,.37,0),jit=.04)
+ for x in(-.2,.2):
+  for y in(.02,.58):m.cyl(OAK,(x,y,.28),.045,.5,n=6)
+ posts_(m,[(-1.2+i*.8,1.3) for i in range(4)],['e8606a',GOLD,'4c9aa0'])
+ for (x,y,h),c in zip(((-1.32,-.62,.22),(-1.12,-1.12,.32),(-.62,-1.42,.42)),('4c9aa0','fff3dd','e8606a')):m.cyl('a87447',(x,y,h/2),.24,h,n=16);m.cyl(c,(x,y,h),.25,.05,n=16)
+ m.cyl('4c9aa0',(1.05,-1.0,.20),.58,.06,n=26);m.cyl('2f3a40',(1.05,-1.0,.225),.47,.04,n=26);[m.cyl('3c4a50',(1.05+cos(a)*.48,-1.0+sin(a)*.48,.1),.035,.2,n=7) for a in(.8,2.4,3.9,5.5)]
+ grand(m,[(-1.85,1.95),(0,1.95),(1.85,1.95)],[(-1.75,-1.75),(1.75,-1.75)])
+ if LUX>2:gate(m,(.28,-1.85),1.1,.8)
 @model('b12')
 def _(m):
  for i in range(16):m.box(PALE,(-1.6+i*.214,0,.25),(.2,2.2,.07),jit=.1)
@@ -643,6 +702,7 @@ def _(m):
  # Tripod camera, wood and brass.
  for a in(0,2.1,4.2):m.cyl(OAK,(.9+cos(a)*.16,-1.5+sin(a)*.16,.35),.022,.75,rot=(sin(a)*.42,-cos(a)*.42,0),n=5)
  m.box('6a4330',(.9,-1.5,.82),(.34,.26,.26),b=.03);m.cyl(GOLD,(.9,-1.32,.82),.09,.14,rot=(pi/2,0,0),n=10);m.cyl('d8635a',(0,-.2,.34),.4,.1,n=16)
+ grand(m,[(-1.8,-1.25),(1.8,-1.25)],[(-1.45,-1.45),(1.5,-1.45)])
 @model('b45')
 def _(m):
  # A midsummer pole over a round dance floor.
@@ -654,10 +714,20 @@ def _(m):
  for s in(-1,1):
   for i in range(16):a=i*pi/8;m.ball(R.choice(FLOWERS) if i%2 else LEAF,(s*.62+cos(a)*.25,0,3.0+sin(a)*.25),.07,n=6,m=4)
   bunting(m,(0,0,3.9),(s*1.75,-1.1,1.3),.15);m.cyl(CREAM,(s*1.75,-1.1,.65),.045,1.3,n=6);crate(m,(s*1.75,1.0,0),.42,['e8606a','f5c242'][s>0])
+ grand(m,[(-1.8,-1.55),(-.75,-1.85)],[(.75,-1.75),(1.75,-1.35)])
 @model('b13')
-def _(m):van(m,'e8dcc0','c44c42')
+def _(m):van(m,'e8dcc0','c44c42');trim(m)
 @model('b32')
-def _(m):van(m,'fbf6ea','3f8f95',True)
+def _(m):van(m,'fbf6ea','3f8f95',True);trim(m)
+def trim(m):
+ """A finer car: a rack with bags and lamps, then gold along the sides and round the wheels."""
+ if LUX>1:
+  for q in(-1,1):m.box(CREAM if LUX<3 else GOLD,(-.45,q*.705,.83),(2.36,.03,.06));m.ball('ffe69a',(1.12,q*.4,1.58),.09,n=10,m=7)
+  m.box('3f7f86',(-.05,.18,1.8),(.55,.42,.24),b=.05);m.box('e8a03c',(-.95,-.1,1.79),(.5,.6,.2),b=.05);bowl(m,(-1.95,-.85,.0))
+ if LUX>2:
+  for x in(-1.05,1.0):
+   for q in(-1,1):m.cyl(GOLD,(x,q*.80,.33),.12,.03,rot=(pi/2,0,0),n=12)
+  bunting(m,(-1.6,-.72,1.62),(.7,-.72,1.55),.16);m.box(GOLD,(1.63,0,.42),(.05,1.2,.05),b=.01)
 def van(m,c,s,med=False):
  for q in(-1,1):m.box('b98d5e',(0,q*.55,.02),(3.9,.4,.05),b=.02)
  m.box(c,(-.45,0,1.0),(2.3,1.35,1.25),b=.16);m.box(s,(-.45,0,.6),(2.33,1.39,.42),b=.1);m.box(s,(1.05,0,.68),(1.0,1.3,.62),b=.14);m.box(c,(.8,0,1.2),(.6,1.24,.62),b=.12)
@@ -699,12 +769,15 @@ def _(m):
   t=i/15;x=-1.7+3.4*t;y=.35*sin(t*5);m.cyl(['e8606a','fff3dd',GOLD,'fff3dd','4c9aa0','fff3dd'][i%6],(x,y,.46),.46,.25,rot=(0,pi/2,.6*cos(t*5)),n=16)
  m.cyl('3a2a22',(-1.84,0,.46),.36,.05,rot=(0,pi/2,.6),n=14);m.cyl('3a2a22',(1.84,.35*sin(5),.46),.36,.05,rot=(0,pi/2,.17),n=14)
  cattree(m,(-.6,1.0),1.7);cattree(m,(1.1,1.05),1.3);m.ball('b583c9',(.4,-.9,.14),.14);bush(m,(-1.5,-1.0,0),.85,berry='f5c242')
+ grand(m,[(-1.75,-1.35),(1.75,-1.35)],[(-.6,-1.35),(.75,-1.35)])
 @model('b28')
 def _(m):trail(m,'paw')
 @model('b44')
 def _(m):
  trail(m,'moon');[lantern(m,p,1.2) for p in((-1.5,-.7),(1.5,-.7),(-1.3,.95),(1.35,.9))]
+ grand(m,[],[(-.45,-1.7),(.9,-1.7)])
 def trail(m,k):
+ if LUX>1:grand(m,[(-1.05,-1.35),(1.05,-1.35)])
  path(m,[(sin(i*.8)*.6,-1.4+i*.4) for i in range(8)],.26)
  for s in(-1,1):m.cyl(OAK,(s*.85,-1.1,1.0),.1,2,.08,n=8);m.ball(STONE,(s*.85,-1.1,.08),(.2,.2,.13),rough=.1)
  m.box(PALE,(0,-1.1,1.95),(2.2,.14,.36),b=.03);[m.cyl('d9bd8a',(s*.85,-1.1,1.75),.12,.12,n=8) for s in(-1,1)];icon(m,k,(0,-1.2,1.98),.8)
@@ -763,6 +836,10 @@ def _(m):
  for a,z in((-.6,2.3),(.5,3.5)):m.push((sin(a)*.76,-cos(a)*.76,z),(0,0,a));window(m,0,0,0,.3,.4,CREAM,False);m.pop()
  m.push((1.75,.55,0),(0,0,-.2),.62);house(m,2.6,2.1,1.4,1.1,c='fbf3e0',rf='tile',rc='c23f33',dc=NAVY,sign=None,chim=True,wins=(-.8,.8));m.pop()
 def quay(m,house_=None):
+ if LUX>1:
+  for q in(-1,1):lantern(m,(q*1.0,1.72),1.55);m.cyl(['','b5653f','f4efe6'][LUX-1],(q*.98,-1.45,.29),.14,.28,.18,n=12);bush(m,(q*.98,-1.45,.4),.58,berry='e8505b',n=5)
+  bunting(m,(-1.0,1.72,1.6),(1.0,1.72,1.6),.22)
+  if LUX>2:[m.ball(GOLD,(q*1.0,1.72,1.9),.08,n=10,m=7) for q in(-1,1)]
  for i in range(16):m.box(PALE,(0,2.2-i*.33,.1),(2.3+R.uniform(-.08,.08),.31,.09),rot=(0,0,R.uniform(-.015,.015)),jit=.12)
  for s in(-1,1):
   m.box(OAK,(s*.95,-.3,.02),(.14,5.1,.12))
@@ -792,8 +869,11 @@ def _(m):
  for s in(-1,1):
   m.box(OAK,(s*1.0,-.05,.0),(.16,5.6,.14))
   for i in range(5):m.cyl('7a4c30',(s*1.25,2.3-i*1.25,.0),.13,1.6,.115,n=9);m.ball(MOSS,(s*1.25,2.3-i*1.25,.8),(.13,.13,.05),n=8,m=4)
-  for i in range(4):m.rope('d9bd8a',(s*1.25,2.3-i*1.25,.62),(s*1.25,1.05-i*1.25,.62),.16,.028)
- barrel(m,(-.9,-2.2,.15));crate(m,(.9,-1.4,.15),.42,'9fc7d6',.2);lantern(m,(.95,-2.5),1.5)
+  # The left side is open where the taxi boat lies to.
+  for i in range(4):
+   if s>0 or i in(0,3):m.rope('d9bd8a',(s*1.25,2.3-i*1.25,.62),(s*1.25,1.05-i*1.25,.62),.16,.028)
+ for y in(1.0,-1.4):m.ball('e9e2cf',(-1.37,y+.12,-.12),(.09,.09,.2),n=8,m=5)
+ barrel(m,(-.9,-2.2,.15));crate(m,(-.92,-1.72,.15),.36,'9fc7d6',.2);lantern(m,(.95,-2.5),1.5)
 @model('plot')
 def _(m):
  for i in(-1,1):
@@ -878,6 +958,30 @@ def _(m):
  m.cyl('3d8c93',(0,0,.5),.42,.04,n=14);[m.cyl(OAK,(s*.5,0,1.0),.055,1.3,n=7) for s in(-1,1)];m.cyl(PALE,(0,0,1.35),.06,1.05,rot=(0,pi/2,0),n=8);roof(m,1.0,.8,1.6,.5,'shake','b34a38',.1,over=.15);m.cyl(CREAM,(0,0,1.1),.01,.5,n=4);m.cyl('9b6239',(0,0,.82),.12,.2,.15,n=10)
 @model('boat')
 def _(m):rowboat(m,(0,0,0),0,'c44c42',1.1)
+# The boat that brings visitors and takes them home. Bow at +y, two benches for two each.
+@model('taxi',ground=False)
+def _(m):
+ n=13;L=1.78;rings=[]
+ for i in range(n):
+  t=i/(n-1)*2-1;w=.74*(1-max(0,t)**2.4)**.62*(1-.16*max(0,-t)**3)+.014;z=.17*max(0,t)**2;rings.append([(-w,t*L,.46+z),(-w*.9,t*L*.985,.16+z*.8),(-w*.5,t*L*.95,-.05+z*.5),(w*.5,t*L*.95,-.05+z*.5),(w*.9,t*L*.985,.16+z*.8),(w,t*L,.46+z)])
+ v=[q for r in rings for q in r];f=[(i*6+j,i*6+j+1,(i+1)*6+j+1,(i+1)*6+j) for i in range(n-1) for j in range(5)]
+ m.add(v,[tuple(reversed(x)) for x in f],'fffaf0',(0,0,0),convex=False,smooth=True)
+ m.add([(x*.92,y*.96,max(z,.02)+.02) for x,y,z in v],f,PALE,(0,0,0),convex=False,smooth=True)
+ m.add([(x,y,z) for x,y,z in(rings[0]+[(x*.92,y+.09,max(z,.02)) for x,y,z in rings[0]])],[(0,1,2,3,4,5),(11,10,9,8,7,6)],'fffaf0',(0,0,0),convex=False)
+ for i in range(n-1):
+  for s in(0,5):
+   a=Vector(rings[i][s]);b=Vector(rings[i+1][s]);d=b-a;m.cyl(SEA,(a+b)/2,.045,d.length+.03,rot=d.to_track_quat('Z','Y').to_euler(),n=7)
+   a=Vector(rings[i][s]);b=Vector(rings[i+1][s]);a.z-=.13;b.z-=.13;k=1.0 if s else -1.0;a.x+=.004*k;b.x+=.004*k;d=b-a;m.cyl(GOLD,(a+b)/2,.018,d.length+.02,rot=d.to_track_quat('Z','Y').to_euler(),n=5)
+ m.box(PALE,(0,-L+.07,.32),(1.12,.08,.34),b=.02);m.cyl(SEA,(0,-L+.07,.49),.04,1.2,rot=(0,pi/2,0),n=7)
+ for y in(-.62,.38):m.box('c98f55',(0,y,.34),(1.3,.34,.06),b=.02);[m.box(OAK,(x,y,.17),(.06,.28,.3)) for x in(-.4,.4)]
+ for y in(-.62,.38):[m.box(c,(x,y,.385),(.5,.3,.05),b=.02) for x,c in((-.33,'7fb6c4'),(.33,'f0c25a'))]
+ # Motor, flag with a paw and a life ring.
+ m.box('3c4a50',(0,-L-.08,.52),(.24,.26,.34),b=.05);m.cyl('54616a',(0,-L-.09,.12),.045,.6,n=7);m.box(CREAM,(0,-L-.215,.56),(.16,.02,.1))
+ m.cyl(CREAM,(.5,-1.55,.95),.02,1.1,n=6);m.box(SEA,(.5,-1.77,1.32),(.02,.42,.28));m.ball(GOLD,(.5,-1.55,1.52),.035)
+ for x in(.485,.515):
+  m.ball(CREAM,(x,-1.78,1.29),(.012,.055,.045),n=8,m=4);[m.ball(CREAM,(x,-1.78+a,1.36+b),(.012,.022,.026),n=6,m=4) for a,b in((-.06,-.01),(-.02,.02),(.02,.02),(.06,-.01))]
+ for i in range(16):
+  a=i*pi/8;m.ball('e0453a' if i%4<2 else CREAM,(cos(a)*.17,1.12+sin(a)*.17,.44),(.06,.06,.05),n=7,m=4)
 @model('sailboat')
 def _(m):rowboat(m,(0,0,0),0,'fff3dd',1.7,True)
 # ---------------------------------------------------------------- nature
@@ -975,9 +1079,11 @@ def runs(m,x0,x1,y0,y1,n,cols,hut=True):
   x=x0+w*(i+.5);c=cols[i%len(cols)]
   m.box(c,(x,back,.55),(w-.06,.8,1.0),jit=.04);[m.box(c,(x-w/2+.06+(w-.12)*(k+.5)/5,back-.42,.55),((w-.12)/5-.012,.05,1.0),jit=.08) for k in range(5)]
   m.cyl(CREAM,(x,back-.45,.42),.27,.05,rot=(pi/2,0,0),n=14);m.cyl('3a2a22',(x,back-.47,.42),.215,.05,rot=(pi/2,0,0),n=14);m.box('3a2a22',(x,back-.47,.24),(.43,.05,.34));plate(m,(x,back-.46,.86),.42)
-  bowl(m,(x-w*.24,y0+.4,.06),['5b9b9f','e8606a','f0b23c'][i%3]);(pawbed if i%2 else tuft)(m,(x+w*.18,y0+.75,.06),*(('4c9aa0',.72) if i%2 else (.9,)))
+  bowl(m,(x-w*.24,y0+.4,.06),['5b9b9f','e8606a','f0b23c'][i%3]);tuft(m,(x+w*.36,y0+.3,.06),.8)
   if i:mesh(m,(x0+w*i,y0),(x0+w*i,back-.4),.85,posts=False)
- mesh(m,(x0,y0),(x1,y0),.95);mesh(m,(x0,y0),(x0,back-.4),.95,posts=False);mesh(m,(x1,y0),(x1,back-.4),.95,posts=False)
+ # Every run has a way in, so whoever lives here can come and go.
+ for i in range(n):[mesh(m,(x0+w*i+a,y0),(x0+w*i+b,y0),.95) for a,b in((0,w/2-.46),(w/2+.46,w))]
+ mesh(m,(x0,y0),(x0,back-.4),.95,posts=False);mesh(m,(x1,y0),(x1,back-.4),.95,posts=False)
  k=int((x1-x0)/.3)
  for i in range(k):
   for r in range(4):m.box(['b34a38','c9573f'][r%2],(x0-.08+(x1-x0+.16)*(i+.5)/k,back-.62+r*.31,1.16+r*.1),((x1-x0+.16)/k-.014,.36,.05),rot=(.3,0,0),jit=.1)
@@ -1032,13 +1138,25 @@ def _(m):
  icon(m,'fish',(0,-.44,.17),.34)
 @item('balls')
 def _(m):crate(m,(0,.05,0),.62);[m.ball(c,(x,y,.55),.15,n=10,m=7) for c,x,y in(('e8606a',-.13,.15),('f5c242',.15,.1),('6bb0b8',0,-.1))];m.ball('b583c9',(.36,-.36,.12),.12,n=10,m=7);bone(m,(-.3,-.38,.1),.32,(pi/2,0,.3))
+# The little course every shelter has from the first day: cones to weave through, a low jump and a flag.
+@model('x_cone')
+def _(m):
+ m.box('3f7f86',(0,0,.025),(.34,.34,.05),b=.02);m.cyl('f0833a',(0,0,.17),.125,.25,.075,n=16);m.cyl(CREAM,(0,0,.33),.075,.09,.052,n=16);m.cyl('f0833a',(0,0,.43),.052,.12,.022,n=16);m.ball('f0833a',(0,0,.49),.024,n=8)
+@model('x_jump')
+def _(m):
+ for s_ in(-1,1):m.box(PALE,(0,s_*.46,.03),(.40,.12,.06),b=.02);m.cyl(CREAM,(0,s_*.46,.26),.04,.46,n=10);m.ball(GOLD,(0,s_*.46,.51),.06,n=10);m.box('3f7f86',(0,s_*.40,.23),(.07,.05,.035),b=.01)
+ for i in range(6):m.cyl(['e8606a',CREAM][i%2],(0,-.35+i*.14,.265),.03,.14,rot=(pi/2,0,0),n=10)
+@model('x_flag')
+def _(m):
+ m.cyl(PALE,(0,0,.05),.16,.10,.12,n=14);m.cyl(CREAM,(0,0,.62),.026,1.1,n=10);m.ball(GOLD,(0,0,1.19),.05,n=10)
+ m.prism('e8606a',[(.03,.78),(.03,1.12),(.50,.95)],-.012,.012);m.ball(CREAM,(.16,-.018,.95),(.055,.012,.05),n=10);[m.ball(CREAM,(.16+x,-.018,.95+z),(.02,.012,.022),n=8) for x,z in((-.055,.055),(-.02,.08),(.022,.08),(.056,.055))]
 @item('hurdle')
 def _(m):
  for s_ in(-1,1):m.cyl(CREAM,(s_*.78,0,.45),.055,.9,n=8);m.ball(GOLD,(s_*.78,0,.93),.08);m.box(CREAM,(s_*.78,0,.05),(.12,.7,.08),b=.02)
  for z in(.32,.56):
   for i in range(6):m.cyl(['e8606a',CREAM][i%2],(-.65+i*.26,0,z),.04,.26,rot=(0,pi/2,0),n=8)
 @item('weave')
-def _(m):m.box(PALE,(0,0,.03),(2.8,.14,.05));[(m.cyl(CREAM,(-1.25+i*.5,0,.5),.035,1.0,n=7),m.cyl(['e8606a',GOLD,'4c9aa0'][i%3],(-1.25+i*.5,0,.55),.04,.3,n=7),m.ball(['e8606a',GOLD,'4c9aa0'][i%3],(-1.25+i*.5,0,1.02),.06)) for i in range(6)]
+def _(m):m.box(PALE,(0,0,.03),(2.9,.14,.05));posts_(m,[(-1.32+i*.88,0) for i in range(4)],['e8606a',GOLD,'4c9aa0'])
 @item('seesaw')
 def _(m):
  [m.box([GOLD,'e8606a'][i in(0,9)],(-1.3+i*.29,0,.36+(-1.3+i*.29)*-.2),(.28,.5,.06),rot=(0,.2,0),jit=.05) for i in range(10)];m.cyl('3f7f86',(0,0,.28),.07,.66,rot=(pi/2,0,0),n=10)
@@ -1212,7 +1330,11 @@ only=sys.argv[sys.argv.index('--')+3:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 for i,(name,fn,seed,kw) in enumerate(JOBS):
  if only and name not in only or i%parts!=part:continue
- m=M(seed);m.fine=name[:2]=='t_' or name[:5]=='room_';m.leafy=name[0] in 'bkwh' or name[:5]=='start';fn(m);kw.setdefault('fixed',name[0]=='b' and name[1:3].isdigit() and name[:3] not in('b35','b40','b47') or name in('site','plot','plank','signpost','cliff'));m.save(name,**kw)
+ m=M(seed);close=name[:2] in('t_','g_','e_');m.fine=close or name[:5]=='room_';m.leafy=name[0] in 'bkwh' or name[:5]=='start';fn(m)
+ if close and name[:2]!='t_' and sum(len(f)-2 for f in m.f)>8000:
+  # Many small parts, like a wreath: each of them needs less.
+  m=M(seed);m.fine=.6;fn(m)
+ kw.setdefault('fixed',name[0]=='b' and name[1:3].isdigit() and name[:3] not in('b35','b40','b47') or name in('site','plot','plank','signpost','cliff'));kw.setdefault('soft',close);m.save(name,**kw)
  if m.vents:
   # Where smoke comes out, for the game: x, height, depth.
   os.makedirs('.local/vents',exist_ok=True);open(f'.local/vents/{name}','w').write(','.join(f'{v:.2f}' for v in(m.vents[0].x,m.vents[0].z,-m.vents[0].y)))

@@ -1,5 +1,6 @@
 """Crops each picture, adds a warm dark rim and a thin light line, and saves it at an even size."""
 from pathlib import Path
+import os
 from PIL import Image,ImageFilter,ImageChops,ImageDraw
 from concurrent.futures import ThreadPoolExecutor
 TREES='bubblegum peachtree lilactree snowcherry wisteria pinkwillow mintmaple sunsetmaple rubymaple bluejacaranda goldenrain rainbowtree moontree'.split()
@@ -9,7 +10,7 @@ def rim(p):
  if p.stem in TREES or p.stem.startswith('cut_'):
   # Fallen petals are lovely on the ground, but in a small picture each one would get its own rim.
   a=i.getchannel('A');keep=a.filter(ImageFilter.MinFilter(9)).filter(ImageFilter.MaxFilter(13));i.putalpha(ImageChops.multiply(a,keep.point(lambda v:255 if v>30 else 0)))
- if p.stem.startswith('pet_'):
+ if p.stem.startswith(('pet_','pup_','old_','who_')):
   # Portraits sit in a round frame.
   k=6;m=Image.new('L',(i.width*4,i.height*4));ImageDraw.Draw(m).ellipse((k*4,k*4,m.width-k*4,m.height-k*4),fill=255);m=m.resize(i.size,Image.LANCZOS)
   cat=p.stem[4:] in CATS;o=Image.new('RGBA',i.size,(247,205,160,255) if cat else (168,219,226,255));o.alpha_composite(i);o.putalpha(m);i=o
@@ -21,7 +22,7 @@ def rim(p):
  back=Image.new('RGBA',o.size,(62,38,24,0));back.putalpha(wide.point(lambda v:min(255,int(v*1.15))))
  back.alpha_composite(o);back.save(Path('client/art/icons')/p.name,optimize=True)
 def main():
- files=[p for p in Path('.local/icons').glob('*.png')]
+ files=[p for p in Path(os.getenv('PAW_PORTRAITS') or '.local/icons').glob('*.png')]
  seen={}
  for p in files:seen.setdefault(p.read_bytes(),[]).append(p.stem)
  same=[v for v in seen.values() if len(v)>2]

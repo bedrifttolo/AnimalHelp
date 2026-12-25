@@ -30,7 +30,7 @@
 29. Nye dyr trenger ro før første lek: 0 minutter for de to første, så 10 minutter mer per dyr, høyst fire timer. Hvert oppfylt ønske gjør resten en femtedel kortere. Kan ikke kjøpes bort, fordi diamanter aldri skal gjelde trygghet. Grunnen er simuleringen: uten dette sto senteret nesten alltid tomt.
 30. Varer til overs kan selges fra forrådet for 40 % av verdien. Simuleringen viste at forrådet ellers kunne fylles med varer ingen spurte etter.
 31. Erfaring fra varer vokser med kvadratroten av verdien over 20. Ellers ville varer alene ført en aktiv spiller til nivå 50 på 34 dager.
-32. Påminnelser er av til spilleren slår dem på. Høyst én om dagen, bare mellom 9 og 20, bare gode nyheter (client/domain/reminders.gd). De planlegges på telefonen, uten server. Den innebygde delen er mobile/ios/Reminders.m og mobile/android/Reminders.java. APK-en fra Godot alene har ikke den Android-delen, Gradle-bygget har den.
+32. (Antall og tekst er erstattet av 183–186.) Påminnelser er av til spilleren slår dem på. Høyst én om dagen, bare mellom 9 og 20, bare gode nyheter (client/domain/reminders.gd). De planlegges på telefonen, uten server. Den innebygde delen er mobile/ios/Reminders.m og mobile/android/Reminders.java. APK-en fra Godot alene har ikke den Android-delen, Gradle-bygget har den.
 33. Fargene som settes per øy, må regnes om i den enkle tegneren (`paint` i shaderne). Uten det blir bakken utvasket på eldre telefoner.
 34. Tiril.glb, Birk.glb, clinic.png, home.png, dock.png og pet_motion.gd brukes ikke lenger i spillet. De er beholdt i prosjektet og holdt utenfor mobilbyggene. Eieren avgjør om de skal slettes.
 35. Når innloggingen løper ut (Nakama gir 60 sekunder som standard), logger klienten inn på nytt og sender samme kommando én gang til. Kommando-ID-en gjør det trygt. Før viste spillet «Frakoblet» for ett trykk.
@@ -181,3 +181,101 @@
 149. Status som næringsdrivende gjelder hele Play-kontoen, også Kollekt. Eieren trodde først nei, men har enkeltpersonforetak og selger diamanter. Telefon, adresse og e-post var allerede synlige gjennom Kollekt. D-U-N-S-nummeret er nytt.
 150. Eieren vil at barn skal kunne spille, så kravet om 18 år er tatt bort i appen, på serveren og i vilkårene. Vi spør ikke om alder. Alle spillere får derfor annonsene som er laget for barn: Googles innstilling CHILD, merket G, aldri personlige, og ingen annonserings-ID på Android. Google viser ikke samtykkevindu til barn, så «Reklamevalg» er fjernet og meldingen i AdMob brukes ikke av appen. Slike annonser gir trolig lavere inntekt.
 151. Kjøp ligger fortsatt bak spørsmålet for voksne og grensen per måned. Spillet har ikke fri prat. Spillet skal ikke markedsføres som «for barn» i App Store og ikke ligge i kategorien Kids, for der er slike annonser i praksis ikke tillatt.
+## 23.12.2026 • Etter eierens prøvespilling (økt 8)
+
+152. Spillet spilles med fingeren. Knapper brukes til å velge ting, ikke til å utføre dem. Hjelpeknappen vises etter omtrent 20 sekunder uten fremgang, og alltid med rolige bevegelser på.
+153. Den første hunden vaskes i badekaret på steg 5. Før ble den ren av seg selv.
+154. Lekekroken på steg 9 vises som under bygging og gjøres ferdig gratis. Byttet til Basil midt i historien er tatt bort, fordi det så ut som en feil.
+155. En familie beskrives med jobb, hjem, husstand og hverdag. Prosenten bygger på energi, selskap, barn, andre dyr, hage og ro. Serveren regner den ut, og spilleren ser de viktigste grunnene.
+156. Omtrent ett av tre familiebesøk er et valg mellom beste hjem og mest penger. Den dårlige familien gir 1,5 til 2,3 ganger så mye. Pengene går til redningsarbeidet, aldri for dyret.
+157. Passer det under 59 prosent, kan dyret komme tilbake etter 20 til 40 timer. Det har det bra og får prøve igjen. Ingen straff i mynter.
+158. Man kan be hver familie om mer én gang. Ingen familie går på grunn av det.
+159. Alt som settes ut får byggetid, bortsett fra stier, flagg og små ting på én rute. Gaver er alltid gratis å gjøre ferdig. De seks første ventetidene i omvisningen også.
+160. Eldre apper kan fortsatt følge den gamle omvisningen på 13 stopp. Serveren kjenner begge.
+161. Dyr og folk er sirkler som skyver hverandre bort. En full fysikkmotor ville gitt mer hakking på telefoner og mindre forutsigbare dyr.
+162. Appen holder én linje åpen til serveren. Hver kommando har fortsatt et eget nummer, så ingenting teller to ganger. Tid der telefonen står stille mens den laster, regnes ikke som ventetid på serveren.
+163. Nye dilemmaer ligger i familiebesøkene. De 65 hendelsene på øya er ikke utvidet i denne runden.
+164. Et trykk på et bed, en stubbe eller en ting viser valg med verktøy. Verktøyet dras over målet. Et vanlig trykk på verktøyet gjør det samme, for dem som ikke kan eller vil sveipe.
+165. Frø over et modent bed høster og planter i samme sveip. Serveren får høstingen først og såingen etterpå.
+166. Vannkannen tar en tidel av veksttiden, én gang per avling. Det belønner den som er innom, uten å gjøre diamantene overflødige. Gamle apper merker ingenting.
+167. Rydding betales først når ringen er full. Slipper man før, står tingen der og ingenting er trukket. Diamanter brukes bare med knappen, som spør først.
+168. Bedene er fortsatt én tegning hver. De deles i seks eller ni planter bare mens noe skjer, så øya ikke blir tyngre å tegne.
+169. Å riste trær, vanne pynt og plaske gir ingen belønning. Det er til for moro, og skal ikke bli en plikt.
+170. Verktøyene er tegnet for dette spillet, med trehåndtak, blågrønn ring og hjerte. Ideen med å velge verktøy er vanlig i sjangeren; utseendet er vårt.
+171. Dyr spilleren adopterer selv, står utenfor plassene til hjelpetrengende dyr og kan aldri hentes av en familie. Serveren passer på det. Man får ingen mynter for det.
+172. TestFlight-bygget og testserveren sendes ut sammen når serverreglene er endret. Lagrede spill fra den gamle serveren prøves på den nye først.
+173. Testere utenfor teamet får bygg gjennom gruppen External testers, uten offentlig lenke. Slike bygg lastes opp med `bash tools/testflight.sh upload external` og må godkjennes av Apple først.
+174. Høsting og rydding skjer bare når fingeren drar. Dette erstatter siste del av beslutning 164 for bed og rydding, etter ønske fra eieren. Drahint viser bevegelsen og kan slås av.
+175. Spilleren velger hvilket hus et dyr bor i. Serveren passer på at huset er bygd, passer arten og har plass. Fløyta sender våkne dyr dit. Dyr som sover eller passer unger, får være i fred.
+176. Møtes to dyr i en trang passasje, venter det med lavest rang, og det andre går utenom to ganger. Deretter stiller det seg til side. Uten rang snudde begge og møttes igjen på den andre siden av huset.
+177. Et dyr som er sendt hjem eller til hinderløypa, husker det og prøver igjen hvis noen sto i veien. Fløyta eller en ny beskjed avbryter.
+178. Hinderløypa er to ruter bred og ligger der bakken er åpen og kameraet ser den. Den er ikke noe spilleren eier eller betaler for, og den gir ingen belønning. Uten plass til den løper dyrene mellom lekene.
+179. Ingen stopper i porter eller passasjer som er én rute brede. Besøkende står langs gjerdet.
+180. Butikken viser det som kan kjøpes, de tre neste og et kort med antallet som kommer senere. Ingenting er fjernet, og det spilleren eier vises alltid.
+181. Rommene inne får møbler og gulv etter trinnet på bygget utenfor. Det følger av bygget og lagres ikke for seg.
+182. Høyst ti slags varer flyr over skjermen på én gang. Ellers ville et stort senter som åpnes på en ny telefon, dekke skjermen i mange sekunder.
+183. Varsler planlegges fortsatt på telefonen, uten server, Firebase eller nøkler hos Apple. Alt det sies fra om, vet spillet når spilleren går. Varsler om det andre spillere gjør, for eksempel gaver, ville krevd en server som sender, og at vi lagrer en adresse til hver telefon. Det er ikke laget.
+184. Høyst to om dagen med minst fem timer mellom, mellom 9 og 20. De som har kommet, teller med selv om spilleren har vært innom. Etter 14 dager er det stille.
+185. Tekstene sier bare det som er sant når varselet kommer. Ingen dyr savner, venter forgjeves eller har det vondt, fordi barn spiller.
+186. Spørsmålet i spillet kommer før telefonens eget, for iPhone spør bare én gang.
+187. «Tolo (Owner)» er ett åpent hus som alle kan besøke uten å være venner. Hvilken konto det er, står i en rad bare serveren kan skrive. Navnet alene åpner ingenting. Alle andre dyresentre er fortsatt bare for venner.
+188. Det åpne huset tar ikke imot venneforespørsler, hjerter eller gaver fra fremmede. Tolo kan selv be noen om å bli venn, og da virker alt som ellers.
+189. Pynten skiftes av reglene, ikke av en person: 37 faste plasser får ting etter dagens årstid og høytid. Det eieren selv flytter eller setter ut, blir stående. En ting som ville stått foran en dør, blir utelatt.
+190. Innlogging med passord gjelder bare kontoer laget fra eierens side. Ingen kan registrere seg med e-post, så spillet samler fortsatt ikke inn adresser. Dette er også en vei inn for dem som skal vurdere appen for Apple og Google.
+191. Et dyresenter åpnet med passord får egen nøkkel og egne filer på telefonen. Spillerens eget røres ikke, og det er alltid det egne som åpnes når appen startes på nytt. Der kan man heller ikke koble til Apple eller Google, eller slette kontoen.
+192. Navnet Tolo og navn som ligner «Tolo Owner» kan ikke velges av andre. Serverprogrammet lot også en tuklet app endre det viste navnet direkte, forbi reglene for navn. Den veien er stengt for alle.
+193. På besøk kan man gå rundt, zoome og trykke på ting for å se hva de heter og fra hvilket nivå man kan få dem. Det gjelder alle besøk, også hos venner. Besøk viser nå også hva som vokser i bedene, som tillegg til feltene i beslutning 48.
+194. Et dyr tar imot mat og vann til det er 85 prosent mett, og tre godbiter om dagen. Stell har hviletid. Et ønske fra dyret selv kan alltid oppfylles. Nei koster ingenting, og spillet sier når dyret vil igjen.
+195. Grensene står på serveren. Appen kjenner de samme reglene, så spilleren får svaret med en gang og ingenting sendes.
+196. Hver handling har en grense, en pris eller en hviletid. `server/tests/actions.cjs` er listen over alle. En ny handling skal inn der, ellers stopper testen.
+197. Det samme tallet skrevet på en annen måte er det samme. Serveren regner om til tall før den ser etter om noe er hentet før.
+198. Det som er betalt med diamanter, gir ingen mynter tilbake når det avbestilles. Det gjelder nå også hovedhuset.
+199. En åpen knapp skal aldri føre til nei fra serveren. Mangler noe, er knappen grå og sier hva når man trykker. client/tests/monkey.gd prøver det.
+200. Nye ting fordeles på nivåene, ikke i en bunke, og prisen følger en kurve etter nivå. De passer til et hjem for dyr og er tegnet som resten. Listen ligger i `tools/more.py`.
+201. Besøkende kan gå ut på brygga, for det er der de kommer fra. Alt annet som gjelder gange, er som i beslutning 176 og 179.
+202. Bygg uten pris kommer med nivået og tilbys aldri som noe man må bygge.
+203. Et dyr som kommer tilbake, begynner på nytt med familiebesøk. Den fjerde familien på besøk sier alltid ja, så ingen dyr blir stående uten et hjem å vente på.
+204. `make test` spiller 30 oppdiktede kontoer i 90 dager. Feil som bare viser seg etter uker, ble ikke funnet av noen annen test.
+205. Appen sier hvilken runde med ting den har tegninger av (`KNOWS`). Serveren utelater nyere ting når den viser andres dyresenter og figur. Uten det sluttet en eldre app å tegne øya på besøk hos noen med nye ting. En ny samling får neste tall i `SINCE` i `tools/more.py`, og `KNOWS` må økes; innholdskontrollen stopper ellers.
+206. Alt som handler om hvor et dyr skal bo, skjer i ett vindu (client/views/matching.gd): familie på besøk, valget i historien, eieren som er funnet, varig omsorg og å adoptere selv. Kortene er like: hvem, fire opplysninger, prosent, det som taler for, det som taler mot, mynter og valg. Et nytt sted i spillet som spør om det samme, åpner det samme vinduet.
+207. Spilleren har sitt eget kort og måles med samme regel som familiene. Øya teller som et hjem med hage, andre dyr og noen til stede hele dagen, men uten ro. Derfor passer ikke alle best hos spilleren. `client/tests/match.gd` sammenligner 400 dyr med svaret fra serveren.
+208. Å adoptere selv og å si ja til en familie på besøk spør om man er sikker. I historien er det avskjedsscenen som er angreretten.
+209. Valper og kattunger er ikke små voksne. Hodet, øynene og magen er store, beina og snuten korte og ørene myke, og det jevner seg ut måned for måned til de er voksne. En måned i spillet er en dag. De gamle blir grå om snuten, blekere i pelsen, litt lavere i hodet og roligere. Raser og farger er som før.
+210. Småbildet av et dyr følger alderen: liten, voksen eller grå. Stellerommet sier hvor mange dager det er til det er voksent.
+211. Hvert nytt bygg til TestFlight legges også i gruppen External testers og sendes til Apples testkontroll. Eieren har sagt ja til dette for alle bygg 24.12.2026. Det gjøres med `bash tools/share.sh <byggnummer>`. Beslutning 173 gjelder ellers. Utgivelse i App Store krever fortsatt et eget ja.
+212. Folk er laget om fra grunnen, med ett skjelett og en kropp som formes av tall (`tools/avatar`). Målene på hode, øyne, nese, munn og hals er tatt fra Bitmoji-stilen eieren viste, men ingenting derfra er kopiert inn: alle former, frisyrer og klær er regnet ut av vår egen kode.
+213. En kvinne, en mann og et barn har hvert sitt ansikt (`HERS`, `HIS`, `KIDS` i client/domain/face.gd). Alle former, frisyrer, plagg og farger kan likevel velges av alle. Hodet er litt mindre og står høyere, så halsen synes.
+214. Hår er rolige, samlede flater med noen få bretter, ikke mange løse lokker. Rufsete hår er én hud som er dratt ut i tykke lokker, så ingen lokk begynner i lufta. Bare tett krøllet hår bygges av kuler.
+215. Dyrlegen heter Daria. Eieren har valgt utseendet: platinablondt, langt hår med utsvingte lag, blå øyne, lange vipper og rosa lepper, i turkis arbeidstøy, legefrakk, tresko og stetoskop. Det endres ikke uten at eieren ber om det. Hun får ikke høytidshatt.
+216. Garderoben har 1294 deler og 56 hele antrekk. De fleste kjøpes med mynter, 153 med diamanter, og 40 er gratis. Alt ansiktet består av, er gratis å endre.
+217. Dyr har pelsfarger som finnes hos rasen i virkeligheten. Nye raser er med i `content/breeds.json` og vises ikke for apper som er eldre enn dem.
+218. Hunder peser bare når de er varme eller har løpt. Ellers er munnen lukket.
+219. Leker, skåler og annet dyrene bruker, får samme lys og de samme myke kantene som dyrene.
+220. En hatt trykker håret inn til hodet over kanten, og det måles mot hodet selv (`SCALP` i client/domain/face.gd). Da synes verken bar hud under hatten eller hår gjennom den.
+221. Folk tegnes med færre flater på avstand (`meshes/generate_lods` på alle modeller i client/art/avatar). Uten det kostet folk omtrent dobbelt så mange flater på øya. Nye modeller må ha det samme på.
+222. Folk løfter hodet litt når kameraet ser ned på dem, og de som står i ro, smiler åpent en gang iblant. Ellers ser man bare hår fra øya.
+223. Dyrebilder i menyer ligger på felles ark i client/art/kin, og klær på ark i client/art/robe. De har ingen egen fil, så `Look.has(navn)` svarer på om et bilde finnes, ikke `ResourceLoader.exists`. De 285 gamle enkeltbildene er slettet.
+224. Dyrene skal bruke det som står på øya, ikke bare gå forbi. Hvordan hver ting brukes, står i `THINGS` og `YARDS` i client/views/outing.gd. En ny ting som dyr kan bruke, skal ha en rad der, og client/tests/outing.gd prøver den.
+225. Ting som ekte dyr bruker, har aldri et dyr som en del av modellen. Statuer og pynt har de nye figurene i liten utgave, laget av `bash tools/figurines.sh`.
+226. Lekerommet har fire ting fra første dag, så det aldri er tomt. Der bestemmer spilleren ved å trykke på en ting. Tre ulike ting på rad teller som lek på serveren (`frolic`).
+227. Kameraet på klippebordet og hos Daria rykker så langt tilbake at hele dyret synes, fra potene til ørespissene, og går nærmere de små (`whole` i client/views/room.gd).
+228. Åpningsbildet viser spillerens egen figur og egne dyr fra forrige gang. Bildet er oppe med en gang, og noe rører seg alltid. Ingen skal stå bak linja eller knappen.
+229. Ting i spesialklassen koster bare diamanter. Alt annet kan kjøpes med mynter eller diamanter. Diamantprisen regnes ut av myntprisen, og serveren avgjør beløpet.
+230. Hvert byggetrinn på en utendørs plass skal synes: lykter og blomster på trinn 2, vimpler og gull på trinn 3.
+231. Hjelpefilmene tas alltid opp om sommeren og uten høytid, så de passer hele året. De lages med client/tests/clips.gd i et vindu på 1152 × 648 og må tas opp på nytt når figurer eller knapper endres.
+232. Tester som trenger serveren, kjøres tre om gangen på denne maskinen. Flere samtidig fyller minnet på 8 GB.
+233. «Godt hjerte» er en egen poengsum med 30 nivåer ved siden av erfaring. Penger gir rikdom med en gang, godhet gir litt over lang tid: familier som fikk en venn som passer, sender en liten takk hver dag i fire uker. Reglene står i server/heart.ts, og serveren teller alt selv.
+234. Det er tilfeldig hvem som passer best. Noen ganger er det den som gir mest, andre ganger ikke, så spilleren må lese kortene. Et dårligere hjem valgt for pengenes skyld trekker hjerter, og kortet viser det før valget.
+235. Topplistene har fire tall: nivå, godt hjerte, tjent og hjem funnet, hver for alle og for venner. Bare serveren skriver dem. Alle har en plass, men andre ser «En dyrevenn» til spilleren har sagt ja til å vise navn, figur og flagg. Samme ja åpner for besøk. Ja og nei er like store.
+236. Når noe flyttes, vises bare tre–fire runde knapper ved tingen: kryss, snu, bod og hake. Haken er grønn bare når stedet er grønt, og lagrer med en gang. Ingen store knapperader dekker øya.
+237. Folk og dyr som møter noe, stopper gangen, går et skritt tilbake, husker stedet i seks sekunder og finner en annen vei (client/views/steps.gd). Ingen går på stedet. client/tests/pier.gd og crowd.gd måler det.
+238. Dyrene leker sammen av seg selv, men høyst to leker om gangen og med pause imellom. Spilleren kan fløyte på alle eller på dem han eller hun velger, ved ballgropa, bassenget, løypa og de andre tingene (client/views/pals.gd). De som har lekt sammen seks ganger, er bestevenner.
+239. Uhell kommer etter to til seks timer første gang, og siden med halvannet til tre og et halvt døgn imellom. Ingen dyr dør eller blir varig skadet. Hjelper ikke spilleren innen 20 timer, gjør Daria det, uten straff og uten hjerter.
+240. Ingen dyr blir nektet hjelp fordi skapet eller lommeboka er tom. Daria låner bort utstyr for noen få mynter, og er det tomt for penger, er det gratis.
+241. Medisin og lånt utstyr koster mer jo større senteret er: som oppgitt til og med nivå 10, halvannen gang på nivå 20, dobbelt på nivå 30 og to og en halv gang fra nivå 40. Der stopper det, for den som bare spiller tre minutter om dagen, tjener ikke mer etter det (`curePrice` i server/health.ts, `cure_price` i client/domain/life.gd). Med faste priser veide takken fra familiene mer enn de nye utgiftene, og spillet ble litt lettere i stedet for dyrere.
+242. Helsesjekk, tenner, ører, ormekur, vaksiner og klør er seks stempler i helsepasset. Fullt pass gir to hjerter ekstra når dyret flytter, og er aldri et krav.
+243. Bare katter reagerer på kattemynte, ikke alle liker den, og kattunger gjør det ikke. Slik er det i virkeligheten også. Den virker i noen minutter og er bare morsom.
+244. Appen sier hvilket nummer den har (`KNOWS` i client/services/session.gd, nå 16) også når den henter senteret. Nye nummer betyr at eldre apper ikke får oppgaver eller uhell de mangler knapper til.
+245. Simulerte spillere lager først det målet ber om, så det noen venter på, og sier nei til besøkende som har ventet lenge. Før ble enkle varer aldri laget, og mål kunne stå i månedsvis. Tall fra før denne endringen kan ikke sammenlignes med tall etter.
+246. Utstyr som kjøpes til Daria, skal synes i rommet hennes. Mikroskop, varmelampe og røntgen henger på et stativ ved bordet (`GEAR` i client/views/fittings.gd). Hos Daria går kameraet nær stedet som stelles, men aldri så nær at øynene havner bak skiltet øverst (`snug` i client/views/room.gd).
+247. Bandasjen måles rundt dyrets eget bein og følger de samme leddene som huden (`cloth` i client/views/details.gd). Den kan derfor ikke gli løs når beinet bøyes. Korte raser som dachs og corgi får den rundt poten, fordi de nesten ikke har legg.

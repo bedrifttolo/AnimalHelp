@@ -1,64 +1,100 @@
-make test • 23.12.2026 • exit 0 • kjørt i to deler samtidig
+make test • 24.12.2026 • exit 0 • økt 15
 PASS levels, stories, models, brief
 PASS 40 bilingual cases and letters, 60 household descriptions
 PASS 50 bilingual clue texts
 PASS 40 dog and 28 cat profiles with own models, none claimed as approved
 PASS 27 crosses with own models, 28 pairs in the book, 65 events, 14 with a choice
 PASS 50 building purposes, shapes and effects match in all three files
-PASS 492 shelter items with model, icon and both languages, ten areas with valid opening plans
+PASS 577 shelter items with model, icon and both languages, ten areas with valid opening plans
 PASS 179 goods, 86 workshops and stations, 127 goals and 63 badges match in all three files
 PASS 9 islands with a look, a picture and one price each
-PASS 2808 texts in Polish
+NOTE 149 rows in content/polish.json are not used any more, for instance The scent drifts from 
+PASS 3280 texts in Polish
 PASS shelter share: 10 per cent, no partner, nothing shown
+PASS security: versioned terms without an age demand, sandbox-only purchases, correct owner/store, refunded and local test receipts refused
+PASS shop • paid once, delivered once, after a failed save, twice, by others, forged, unknown, without keys
+PASS den • species, construction, capacity, resume, move, store, level gifts once
+PASS safety: spending limit, shelter share, money given back, counting without names, longer stays
+PASS check-in by the crew
+PASS parallel cases, partner place, bonded pair, full center, transfer
+PASS companions • first pet, visits withdrawn, pairs, 30 days, play, name, reunion
+PASS 30 days away, floor 55, closed form equals hourly, free care reopens visits
+PASS ad gate: signature, changes, age, other ads, everything else passed on unchanged
+PASS shelter share: both shops, refunds and fees counted, other apps left out, no report twice
+PASS estate • three of a kind, stars, builders, faster work, paint, prices
+PASS tour • order, three free choices, one reward, skip, older players
+PASS building effects 2, 6, 7, 8, 9 and all places by level
+PASS ads: three films two diamonds, four hours of rest, six a day at most, one ticket once, phones not believed
 PASS skip/resume, gates, forced offer, costs, shortage, 1045 placements through level 50
 PASS local receipt replay, refund and cosmetic price
 PASS leap birthday and UTC weekly/daily claims
 PASS stored observation IDs and 50-clue coverage across both bed choices
-PASS parallel cases, partner place, bonded pair, full center, transfer
-PASS 30 days away, floor 55, closed form equals hourly, free care reopens visits
-PASS building effects 2, 6, 7, 8, 9 and all places by level
+PASS shelter grounds • plan per area, move, store, buy, 14 refusals, old saves
+PASS shifts • one job each, two volunteers, wages, once a day, no experience, nothing without the player
 PASS a measured effect for 48 of 50 levels, 1 is the start, 4 is social
 PASS reunion, foster, permanent care and a quiet memory book
-PASS shelter grounds • plan per area, move, store, buy, 14 refusals, old saves
-PASS daily work • beds, workshops, storage, parcels, ferry, visitors, wishes, goals, badges, 50 levels
-PASS life • bowls, care, seasons, ten feasts, 65 events, families, helpers, main house, diamonds, 120 levels
-PASS tour • order, three free choices, one reward, skip, older players
-PASS shop • paid once, delivered once, after a failed save, twice, by others, forged, unknown, without keys
 PASS growing up, naps, litters, crosses, daily and quick tasks, finds, weekday themes
-PASS estate • three of a kind, stars, builders, faster work, paint, prices
+PASS showcase: a year of 21 changes, 14 looks, 446 things
+PASS homes • people, match, home or money, asking, sums, coming back, building sites
+PASS daily work • beds, workshops, storage, parcels, ferry, visitors, wishes, goals, badges, 50 levels
+PASS limits • 27.1 s
 PASS room • places by level up to 40, houses, prices, random arrivals, trips, the line
-PASS shifts • one job each, two volunteers, wages, once a day, no experience, nothing without the player
-PASS safety: spending limit, shelter share, money given back, counting without names, longer stays
-PASS check-in by the crew
-PASS security: versioned terms without an age demand, sandbox-only purchases, correct owner/store, refunded and local test receipts refused
-PASS ads: three films two diamonds, four hours of rest, six a day at most, one ticket once, phones not believed
-PASS ad gate: signature, changes, age, other ads, everything else passed on unchanged
-PASS shelter share: both shops, refunds and fees counted, other apps left out, no report twice
+PASS life • bowls, care, seasons, ten feasts, 65 events, families, helpers, main house, diamonds, 120 levels
+PASS odd • 33.1 s
+PASS weeks • 30 players for 90 days, nobody stuck
 PASS west • five level gates, routes, decoration footprints and reduced motion
-PASS Godot UI • name localization, nickname, skip after partial, layout, speedup, bow, four assisted games, cat
-PASS yard • residents, tap, resume, full center, 48 cells, 5 cautious and 11 total poses
-PASS plan • drag, refuse, undo, buy, turn, shed, save, cancel, cutout. Animals used , scratcher, bowls, cushion
-PASS late • tasks, collars, badges, 49 purposes, memory book and outcomes, 4686 texts
 PASS story • every step by hand, second thoughts, goodbye, postcard
+PASS Godot UI • name localization, nickname, skip after partial, layout, speedup, bow, four assisted games, cat
+PASS companions • adoption, pier, home choice, wake, toy, course, recall, hints, playroom and album
+PASS yard • residents, tap, resume, full center, 83 cells, 5 cautious and 14 total poses
+PASS plan • drag, refuse, undo, buy, turn, shed, save, cancel, cutout. Animals used , g_rope, scratcher, cathouse, y_tennis
+PASS late • tasks, collars, badges, 49 purposes, memory book and outcomes, 5169 texts
 PASS reports, taken names, spending limit on the server
 PASS private visit, request, acceptance, snapshot allowlist, daily heart and gift, unique names, one-time receipts, two-way block
-PASS reminders • one a day, 9 to 20, 6 texts: “Extra cat room” is finished!, Prom znów stoi przy nabrzeżu., Basil has settled in and is ready to play., Fjordferja er tilbake ved kaia.
 PASS anonymous club, two equal 1000 scores, cap and exit
 PASS offline rehearsal without rewards
-PASS yard • residents, tap, resume, full center, 65 cells, 5 cautious and 11 total poses
+PASS yard • residents, tap, resume, full center, 81 cells, 5 cautious and 11 total poses
 PASS work • drag seeds, pay twice, basket, kitchen, parcel, wish, refusals, goal, new bed, sale, island
+PASS fittings • stage 6
+PASS fittings • stage 0
 PASS room • nb • pier, first in line, trip, houses, helpers
+PASS reminders • two a day, 9 to 20, silent after two weeks, 21 texts: “Extra cat room” is finished!, Ada has looked after all the animals. Drop by whenever you like., Basil and the others are doing well on the island., On the island now: Easter. There is a gift for you.
 PASS rooms
 PASS rooms
 PASS accounts
 PASS phone
-PASS me • look, try on, buy, keep, on the island
 PASS social
+PASS me • look, try on, buy, keep, on the island
 PASS films
 PASS flags • free first, search, buy, place, save
-PASS nest • english • litter, book, choice, tasks, find, nap, 65 events
 PASS feasts • 10 • today christmas
+PASS nest • english • litter, book, choice, tasks, find, nap, 65 events
+PASS tolo
 PASS safety
 PASS estate • extra stations, stars, quicker work, paint and style
 PASS tour • 0 pictures, three free things, name 12 letters
+PASS homes • 4 beds in one swipe, carrots 6 before
+PASS solid • 23 scenes, nothing goes through anything
+PASS field • beds, largest step of a plant 0.100 m
+PASS things • 333 kinds put up, named, tapped and reached
+PASS match • one window for every new home
+PASS ages • 95 breeds grow up and grow old, slowest 208 ms
+PASS meet • 60 yards, longest walk 71 s
+PASS touch • care, largest step of the animal in one frame 0.000 m
+PASS fits • 648 windows looked at
+PASS crowd
+PASS pier • 361 walks, slowest 43 s
+PASS field • wild, largest step of a plant 0.000 m
+PASS touch • toys, largest step of the animal in one frame 0.077 m
+PASS touch • toys, largest step of the animal in one frame 0.100 m
+PASS field • things, largest step of a plant 0.000 m
+PASS games • scent, feather, photo and trail with a finger
+PASS monkey • 756 taps, 383 different buttons, 27 windows
+PASS monkey • 614 taps, 324 different buttons, 28 windows
+PASS monkey • 671 taps, 349 different buttons, 30 windows
+PASS monkey • 489 taps, 279 different buttons, 22 windows
+PASS monkey • 454 taps, 265 different buttons, 24 windows
 PASS 2 sessions, isolated account, 100 concurrent confirmations • 1 payout
+10 concurrent first loads p95 48.0 ms, 0 errors
+50 concurrent first loads p95 383.8 ms, 0 errors
+100 concurrent first loads p95 677.4 ms, 0 errors

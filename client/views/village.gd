@@ -52,6 +52,31 @@ var looks: Dictionary = {}
 var bowls: Dictionary = {}
 var feast := ""
 static var shore: ImageTexture
+# What never moves is worked out once for each level and nature: roads, stream, shore, signs and the wild growth.
+static var lands: Dictionary = {}
+static var island_mesh: Mesh
+static var ribbon_mesh: Mesh
+var land_key := []
+var strokes: Array = []
+var painting := false
+# Decorations that are still being put up: "x,z" to the site, and how far each has come in six steps.
+var sites: Dictionary = {}
+var raising: Dictionary = {}
+var last_strokes := []
+var paper: ImageTexture
+# Everything on the map that is not part of a batch, by what and where it is. Kept as long as it is asked for.
+var extras: Dictionary = {}
+var asked: Dictionary = {}
+var drawn: Dictionary = {}
+var soil: MeshInstance3D
+
+
+# The same steam, sign or flag as last time stays; only new ones are made.
+func keep(key: String, make: Callable) -> Node3D:
+	asked[key] = true
+	if !extras.has(key):
+		extras[key] = make.call()
+	return extras[key]
 
 
 func put(name: String, at: Vector3, degrees := 0.0, size := 1.0, tint := Color.WHITE, coat := Vector2.ZERO) -> void:
@@ -80,6 +105,9 @@ func _ready() -> void:
 
 # Where a building stands now. Docks belong to the shoreline.
 func slot(id: int) -> Vector3:
+	# Number nought is the main house.
+	if id == 0:
+		return Ground.middle(Ground.info(ground, "h0"))
 	if ground.get("spots", {}).has(str(id)):
 		return Ground.middle(Ground.info(ground, str(id)))
 	var p: Array = Ground.Data.PLOTS[str(id)]
@@ -105,8 +133,11 @@ func pick(camera: Camera3D, at: Vector2, reach: float) -> int:
 
 
 # Which building or item is under a finger, tall things first.
-func grab(camera: Camera3D, at: Vector2) -> String:
-	var cells := {}
+var cells := {}
+
+
+func index_tiles() -> void:
+	cells.clear()
 	for key: String in Ground.keys(ground):
 		var it := Ground.info(ground, key)
 		var b := Ground.box(it)
@@ -116,6 +147,22 @@ func grab(camera: Camera3D, at: Vector2) -> String:
 	if cleared is Dictionary:
 		for w: Dictionary in Ground.wild(cleared, seen_level):
 			cells[Vector3i(w.cell.x, w.cell.y, 1)] = "wild:%d" % w.i
+
+
+func bed_under(camera: Camera3D, at: Vector2) -> String:
+	if cells.is_empty():
+		index_tiles()
+	var origin := camera.project_ray_origin(at)
+	var way := camera.project_ray_normal(at)
+	var p := origin + way * ((.12 - origin.y) / way.y)
+	var key: String = cells.get(Vector3i(floori(p.x), floori(p.z), 1), "")
+	return key if key.begins_with("f") and key.substr(1).is_valid_int() else ""
+
+
+func grab(camera: Camera3D, at: Vector2) -> String:
+	var bed := bed_under(camera, at)
+	if bed != "":
+		return bed
 	var origin := camera.project_ray_origin(at)
 	var way := camera.project_ray_normal(at)
 	for step in 8:
@@ -175,6 +222,9 @@ static func coastline() -> ImageTexture:
 
 # Soft-edged brush stroke in one mask channel. 0 road, 1 trodden, 2 forest floor, 3 sand.
 func stroke(channel: int, x: float, z: float, w: float, d: float, soft: float, wander := 0.0) -> void:
+	if !painting:
+		strokes.append([channel, x, z, w, d, soft, wander])
+		return
 	var side := SIDE * DENSE
 	var grow := soft + wander
 	var x0 := maxi(0, int((x - w / 2 - grow - CORNER.x) * DENSE))
@@ -210,6 +260,54 @@ func vacant(x: float, z: float, r: float) -> bool:
 
 # The island in one mesh: a flat top and a beach that slopes into the water.
 func terrain() -> void:
+	if soil:
+		return
+	if !island_mesh:
+		island_mesh = shape_island()
+	soil = MeshInstance3D.new()
+	soil.mesh = island_mesh
+	soil.layers = LAYER
+	soil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(soil)
+	var sea := MeshInstance3D.new()
+	sea.mesh = PlaneMesh.new()
+	sea.mesh.size = Vector2(420, 420)
+	sea.mesh.subdivide_width = 69
+	sea.mesh.subdivide_depth = 69
+	sea.position = Vector3(0, -.54, -26)
+	sea.layers = LAYER
+	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	sea.material_override = Kit.water(coastline())
+	add_child(sea)
+	var ribbon := MeshInstance3D.new()
+	ribbon.mesh = ribbon_mesh
+	ribbon.layers = LAYER
+	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ribbon.material_override = Kit.water(coastline())
+	add_child(ribbon)
+	paper = ImageTexture.create_from_image(Image.create_from_data(SIDE * DENSE, SIDE * DENSE, false, Image.FORMAT_RGBA8, mask))
+
+
+# Paths, floors and colours on the ground. The picture is only sent to the graphics chip when it is a new one.
+func colour_ground(new_paper: bool) -> void:
+	if new_paper:
+		paper.update(Image.create_from_data(SIDE * DENSE, SIDE * DENSE, false, Image.FORMAT_RGBA8, mask))
+	var paint := Kit.ground_material()
+	paint.set_shader_parameter("mask", paper)
+	paint.set_shader_parameter("coast", coastline())
+	paint.set_shader_parameter("paving", float(int(house >= 4) + int(house >= 8)))
+	for i in 3:
+		paint.set_shader_parameter("grass_" + "abc"[i], Color(look.grass[i]))
+	paint.set_shader_parameter("soil_a", Color(look.soil[0]))
+	paint.set_shader_parameter("soil_b", Color(look.soil[1]))
+	paint.set_shader_parameter("wood", Color(look.wood))
+	paint.set_shader_parameter("beach", Color(look.sand))
+	paint.set_shader_parameter("shade", shades.get_texture())
+	Kit.water(coastline()).set_shader_parameter("shade", shades.get_texture())
+	soil.material_override = paint
+
+
+func shape_island() -> Mesh:
 	var line: PackedVector2Array = Island.coast()
 	var tool := SurfaceTool.new()
 	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -244,36 +342,11 @@ func terrain() -> void:
 		for v: Vector3 in [a, b, c, a, c, d]:
 			tool.set_normal(Vector3.UP)
 			tool.add_vertex(v)
-	var ground := MeshInstance3D.new()
-	ground.mesh = tool.commit()
-	ground.layers = LAYER
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var paint := Kit.ground_material()
-	paint.set_shader_parameter("mask", ImageTexture.create_from_image(
-		Image.create_from_data(SIDE * DENSE, SIDE * DENSE, false, Image.FORMAT_RGBA8, mask)
-	))
-	paint.set_shader_parameter("coast", coastline())
-	paint.set_shader_parameter("paving", float(int(house >= 4) + int(house >= 8)))
-	for i in 3:
-		paint.set_shader_parameter("grass_" + "abc"[i], Color(look.grass[i]))
-	paint.set_shader_parameter("soil_a", Color(look.soil[0]))
-	paint.set_shader_parameter("soil_b", Color(look.soil[1]))
-	paint.set_shader_parameter("wood", Color(look.wood))
-	paint.set_shader_parameter("beach", Color(look.sand))
-	paint.set_shader_parameter("shade", shades.get_texture())
-	Kit.water(coastline()).set_shader_parameter("shade", shades.get_texture())
-	ground.material_override = paint
-	add_child(ground)
-	var sea := MeshInstance3D.new()
-	sea.mesh = PlaneMesh.new()
-	sea.mesh.size = Vector2(420, 420)
-	sea.mesh.subdivide_width = 69
-	sea.mesh.subdivide_depth = 69
-	sea.position = Vector3(0, -.54, -26)
-	sea.layers = LAYER
-	sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sea.material_override = Kit.water(coastline())
-	add_child(sea)
+	return tool.commit()
+
+
+func boulders() -> void:
+	var line: PackedVector2Array = Island.coast()
 	# Boulders where the shore faces the player, open sand between them.
 	for i in line.size():
 		var a := line[i]
@@ -322,18 +395,20 @@ func stream() -> void:
 			put("rock1", pond + Vector3(cos(a) * 2.4, 0, sin(a) * 1.7), i * 50, rng.randf_range(.4, .75))
 	stroke(3, pond.x, pond.z, 4.2, 2.8, 1.2)
 	claim(pond.x, pond.z, 6, 4.6)
-	var ribbon := MeshInstance3D.new()
-	ribbon.mesh = tool.commit()
-	ribbon.layers = LAYER
-	ribbon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	ribbon.material_override = Kit.water(coastline())
-	add_child(ribbon)
+	ribbon_mesh = tool.commit()
 	put("bridge", Vector3(13.2, .02, 2))
 
 
 func sign_text(text: String, at: Vector3, size: float, color: Color, fixed := false) -> void:
-	var label := Label3D.new()
-	add_child(label)
+	keep("sign|%s|%s|%s" % [text, at, size], func():
+		var label := Label3D.new()
+		add_child(label)
+		write_sign(label, text, at, size, color, fixed)
+		return label
+	)
+
+
+func write_sign(label: Label3D, text: String, at: Vector3, size: float, color: Color, fixed: bool) -> void:
 	label.text = text
 	label.position = at
 	# Painted flat on the boards; zone names float and face the player.
@@ -410,6 +485,17 @@ func coat_of(key: String) -> Vector2:
 	return Vector2(int(looks[key][0]), int(looks[key][1])) if looks.has(key) else Vector2.ZERO
 
 
+# While the opening picture is up the island is made in small bites, so that the picture goes on moving.
+var patient := false
+var since := 0
+
+
+func breath() -> void:
+	if patient and Time.get_ticks_msec() - since > 9:
+		await get_tree().process_frame
+		since = Time.get_ticks_msec()
+
+
 func generate(built: Dictionary, plan: Dictionary, held := "", jobs: Array = [], clock := 0, level := 1
 ) -> void:
 	# Rebuild only when something visible changed. Progress moves in six steps.
@@ -417,24 +503,83 @@ func generate(built: Dictionary, plan: Dictionary, held := "", jobs: Array = [],
 		func(j): return [int(j.id), int(6.0 * (clock - j.start) / maxf(1, float(j.end) - float(j.start)))]
 	)
 	seen_level = level
-	var next := hash([nature, stars, improving, looks, fresh, cleared, house, bowls.keys().map(func(k): return [k, int(bowls[k].n) > 0]), feast, built, plan if held == "" else without(plan, held), held, stage, level, Lang.code])
+	var half := {}
+	for k: String in sites:
+		half[k] = int(6 * clampf((clock - float(sites[k].start)) / maxf(1, float(sites[k].end) - float(sites[k].start)), 0, .99))
+	raising = half
+	var next := hash([half, nature, stars, improving, looks, fresh, cleared, house, bowls.keys().map(func(k): return [k, int(bowls[k].n) > 0]), feast, built, plan if held == "" else without(plan, held), held, stage, level, Lang.code])
 	if next == signature:
 		ground = plan
 		return
 	signature = next
+	cells.clear()
 	labels_at_zoom = -1.0
 	ground = plan
 	look = Nature.of(nature)
-	for child in get_children():
-		if child != pointer and child != shades:
-			remove_child(child)
-			child.queue_free()
+	asked.clear()
+	var key := [level, nature, feast, Lang.code]
+	if !lands.has(key):
+		if lands.size() > 3:
+			lands.clear()
+		lands[key] = survey(level)
+	var land: Dictionary = lands[key]
+	used = land.used.duplicate()
+	parts.clear()
+	strokes = []
+	await breath()
+	buildings(built, held, jobs, clock, level)
+	await breath()
+	items(held)
+	wilderness(level)
+	festive()
+	await breath()
+	zones(level)
+	# The wild growth gives way to whatever the player puts up, and comes back when it is moved.
+	for part: String in land.growth:
+		var list: Array = []
+		for it: Array in land.growth[part]:
+			if vacant(it[0].origin.x, it[0].origin.z, it[3]):
+				list.append(it)
+		if !list.is_empty():
+			parts[part] = parts.get(part, []) + list
+	for part: String in land.parts:
+		parts[part] = parts.get(part, []) + land.parts[part]
+	await breath()
+	var new_paper := key != land_key or strokes != last_strokes
+	if new_paper:
+		last_strokes = strokes
+		mask = land.mask.duplicate()
+		painting = true
+		for it: Array in strokes:
+			stroke(it[0], it[1], it[2], it[3], it[4], it[5], it[6])
+		painting = false
+	var first := soil == null
+	await breath()
+	terrain()
+	await breath()
+	colour_ground(new_paper and !first)
+	if key != land_key:
+		Kit.dress(look)
+	land_key = key
+	await breath()
+	await batch()
+	for old: String in extras.keys():
+		if !asked.has(old):
+			extras[old].queue_free()
+			extras.erase(old)
+	await breath()
+	zoomed(wide)
+
+
+# Roads, stream, shore, fjord and forest for a level: the parts, the ground they paint and the cells they take.
+func survey(level: int) -> Dictionary:
 	rng.seed = 139
 	parts.clear()
 	used = PackedByteArray()
 	used.resize(CELLS * CELLS)
 	mask = PackedByteArray()
 	mask.resize(SIDE * DENSE * SIDE * DENSE * 4)
+	painting = true
 	for area: Array in Island.ZONES:
 		if level < int(area[0]):
 			var b: Array = area[6].duplicate()
@@ -447,22 +592,24 @@ func generate(built: Dictionary, plan: Dictionary, held := "", jobs: Array = [],
 			claim(road[0] + road[2] / 2.0, road[1] + road[3] / 2.0, road[2] + .4, road[3] + .4)
 	stroke(1, 0, 2.2, 15, 6.5, 5)
 	stream()
-	buildings(built, held, jobs, clock, level)
-	items(held)
-	wilderness(level)
-	festive()
-	zones(level)
-	forest(level)
+	painting = false
+	boulders()
 	put("pier", Vector3(0, 0, 10.2))
 	if level >= 30:
 		for thing: Array in Island.CLIFFS:
 			put(thing[0], Vector3(thing[1], 0, thing[2]), thing[3], thing[4])
-	terrain()
-	Kit.dress(look)
 	for thing: Array in Island.FJORD:
 		put(thing[0], Vector3(thing[1], -.46 if "boat" in thing[0] else -.62, thing[2]), thing[3], thing[4])
-	batch()
-	zoomed(wide)
+	var fixed := parts.duplicate()
+	var free := used.duplicate()
+	parts = {}
+	forest(level)
+	for part: String in parts:
+		# How much room each one needs before it gives way.
+		var need := .55 if part.get_slice(":", 0) not in ["grass", "fern", "flowers1", "flowers2", "rock1"] else .2
+		for it: Array in parts[part]:
+			it.append(need)
+	return {"mask": mask, "used": free, "parts": fixed, "growth": parts.duplicate()}
 
 
 func without(plan: Dictionary, key: String) -> Array:
@@ -510,6 +657,10 @@ static func model_of(plan: Dictionary, key: String, built: Dictionary, step := 1
 
 # Soft wisps at the mouth of each flue. The pot has a shorter, lighter plume.
 func steam(at: Vector3, pot: bool) -> void:
+	keep("steam|%s|%s" % [at, pot], func(): return new_steam(at, pot))
+
+
+func new_steam(at: Vector3, pot: bool) -> Node3D:
 	var puff := GPUParticles3D.new()
 	puff.layers = LAYER
 	puff.position = at
@@ -554,10 +705,15 @@ func steam(at: Vector3, pot: bool) -> void:
 	puff.emitting = !still_mode
 	puff.visible = !still_mode
 	add_child(puff)
+	return puff
 
 
 # Drops that leap up and fall back into the bowl.
 func splash(at: Vector3, kind: String, size: float) -> void:
+	keep("splash|%s|%s|%s" % [at, kind, size], func(): return new_splash(at, kind, size))
+
+
+func new_splash(at: Vector3, kind: String, size: float) -> Node3D:
 	if spray.is_empty():
 		var drops := ParticleProcessMaterial.new()
 		drops.direction = Vector3.UP
@@ -590,6 +746,7 @@ func splash(at: Vector3, kind: String, size: float) -> void:
 	jet.emitting = !still_mode
 	jet.visible = !still_mode
 	add_child(jet)
+	return jet
 
 
 func buildings(built: Dictionary, held: String, jobs: Array, clock: int, level: int) -> void:
@@ -698,18 +855,29 @@ func items(held: String) -> void:
 		var group: String = Ground.Data.CATALOG[it.kind].group
 		if group in ["dog", "play"] or it.kind == "slabs":
 			stroke(1, at.x, at.z, b.size.x, b.size.y, 1.0)
+		var spot_ := "%d,%d" % [it.x, it.z]
+		if raising.has(spot_) and sites[spot_].k == it.kind:
+			# A fenced work place with planks that pile up. The thing itself comes when it is finished.
+			var big := maxf(.26, maxf(b.size.x, b.size.y) / 4.3)
+			put("site", at, it.r * 90.0, big)
+			for n in int(raising[spot_]) + 1:
+				put("plank", at + Vector3(0, .30 * big + n * .24 * big, 0), it.r * 90.0, big)
+			continue
 		put(model_of(ground, key, {}), at, it.r * 90.0, FLAG_SCALE if group == "flag" else 1.0)
 		if it.kind == "fountain":
 			splash(at, "d_fountain", 1.0)
 		if group == "flag":
-			var hold := Node3D.new()
-			add_child(hold)
-			hold.position = at
-			hold.scale = Vector3.ONE * FLAG_SCALE
-			hold.rotation.y = it.r * PI / 2
-			var cloth := Kit.flag(it.kind, still_mode)
-			hold.add_child(cloth)
-			cloth.layers = LAYER
+			keep("flag|%s|%s|%s" % [it.kind, at, it.r], func():
+				var hold := Node3D.new()
+				add_child(hold)
+				hold.position = at
+				hold.scale = Vector3.ONE * FLAG_SCALE
+				hold.rotation.y = it.r * PI / 2
+				var cloth := Kit.flag(it.kind, still_mode)
+				hold.add_child(cloth)
+				cloth.layers = LAYER
+				return hold
+			)
 
 
 # Ground nobody has tidied yet.
@@ -834,40 +1002,79 @@ func forest(level: int) -> void:
 		put(kind, Vector3(x, 0, z), i * 77, tall, Color(shade, shade, shade))
 
 
+# One draw call for each model and zone. A group that looks like last time is left alone.
+# One drawing holds all things of a kind. This lends one of them out, so it can shake or fall by itself.
+func borrow(name: String, at: Vector3) -> Dictionary:
+	for key: String in drawn:
+		if key.get_slice(":", 0) != name:
+			continue
+		var many: MultiMesh = drawn[key].obj.multimesh
+		for i in many.instance_count:
+			var t := many.get_instance_transform(i)
+			if Vector2(t.origin.x - at.x, t.origin.z - at.z).length() < .3 and t.basis.x.length() > .01:
+				many.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * .0001), t.origin))
+				return {"key": key, "i": i, "at": t, "mesh": many.mesh, "paint": drawn[key].obj.material_override, "sum": drawn[key].sum}
+	return {}
+
+
+func give_back(loan: Dictionary) -> void:
+	# If the drawing has been made again since, everything is already in place.
+	if drawn.has(loan.key) and drawn[loan.key].sum == loan.sum:
+		drawn[loan.key].obj.multimesh.set_instance_transform(loan.i, loan.at)
+
+
 func batch() -> void:
-	for old in shades.get_children():
-		shades.remove_child(old)
-		old.queue_free()
-	var eye := Camera3D.new()
-	shades.add_child(eye)
-	eye.projection = Camera3D.PROJECTION_ORTHOGONAL
-	eye.size = 130
-	eye.far = 90
-	eye.position = Vector3(0, 60, -26)
-	eye.rotation_degrees.x = -90
+	if shades.get_child_count() == 0:
+		var eye := Camera3D.new()
+		shades.add_child(eye)
+		eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+		eye.size = 130
+		eye.far = 90
+		eye.position = Vector3(0, 60, -26)
+		eye.rotation_degrees.x = -90
+	var cast := false
+	for key: String in drawn.keys():
+		if !parts.has(key):
+			cast = cast or drawn[key].flat != null
+			for n: Variant in [drawn[key].obj, drawn[key].flat]:
+				if n:
+					n.queue_free()
+			drawn.erase(key)
 	for key: String in parts:
+		await breath()
+		var list: Array = parts[key]
+		var sum := hash(list)
+		if drawn.has(key) and drawn[key].sum == sum:
+			continue
 		var name := key.get_slice(":", 0)
-		var obj := MultiMeshInstance3D.new()
+		if !drawn.has(key):
+			var obj := MultiMeshInstance3D.new()
+			obj.layers = LAYER
+			obj.material_override = Kit.painted(name in TREES or name in ["grass", "fern", "flowers1", "flowers2", "d_lilactree", "d_mintmaple", "d_bubblegum"])
+			# Village shadows are painted into one texture; only the animals cast live ones.
+			obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(obj)
+			var flat: MultiMeshInstance3D = null
+			if name not in ["grass", "fern", "mark"]:
+				flat = MultiMeshInstance3D.new()
+				flat.material_override = Kit.flat()
+				shades.add_child(flat)
+			drawn[key] = {"obj": obj, "flat": flat, "sum": 0}
 		var group := MultiMesh.new()
 		group.transform_format = MultiMesh.TRANSFORM_3D
 		group.use_colors = true
 		group.use_custom_data = true
 		group.mesh = Kit.mesh(name)
-		group.instance_count = parts[key].size()
-		for j in parts[key].size():
-			group.set_instance_transform(j, parts[key][j][0])
-			group.set_instance_color(j, parts[key][j][1])
-			group.set_instance_custom_data(j, Color(parts[key][j][2].x, parts[key][j][2].y, 0, 0))
-		obj.multimesh = group
-		obj.layers = LAYER
-		obj.material_override = Kit.painted(name in TREES or name in ["grass", "fern", "flowers1", "flowers2", "d_lilactree", "d_mintmaple", "d_bubblegum"])
-		# Village shadows are painted into one texture; only the animals cast live ones.
-		obj.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(obj)
-		if name not in ["grass", "fern", "mark"]:
-			var flat := MultiMeshInstance3D.new()
-			flat.multimesh = group
-			flat.material_override = Kit.flat()
-			shades.add_child(flat)
-	shades.render_target_update_mode = SubViewport.UPDATE_ONCE
-	parts.clear()
+		group.instance_count = list.size()
+		for j in list.size():
+			group.set_instance_transform(j, list[j][0])
+			group.set_instance_color(j, list[j][1])
+			group.set_instance_custom_data(j, Color(list[j][2].x, list[j][2].y, 0, 0))
+		drawn[key].obj.multimesh = group
+		drawn[key].sum = sum
+		if drawn[key].flat:
+			drawn[key].flat.multimesh = group
+			cast = true
+	if cast:
+		shades.render_target_update_mode = SubViewport.UPDATE_ONCE
+	parts = {}

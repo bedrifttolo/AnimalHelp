@@ -16,7 +16,8 @@ const ASKS = {
 	"vaccine": ["u_vaccine", "vax", "skal ha vaksine", "is due for a vaccine"], "cold": ["u_cold", "warm", "fryser litt", "feels cold"],
 	"hot": ["u_hot", "cool", "er varm", "feels hot"], "dirty": ["u_dirty", "bath", "trenger et bad", "needs a bath"],
 	"hair": ["u_hair", "clip", "har fått lang pels", "has long, shaggy hair"], "nails": ["u_nails", "nails", "har lange klør", "has long nails"],
-	"zoom": ["u_zoom", "play", "har masse energi", "is full of energy"]
+	"zoom": ["u_zoom", "play", "har masse energi", "is full of energy"], "teeth": ["t_toothbrush", "teeth", "trenger tannpuss", "needs its teeth brushed"],
+	"ears": ["t_drops", "ears", "klør i ørene", "has itchy ears"], "hurt": ["t_bandage", "help", "trenger hjelp nå", "needs your help now"]
 }
 
 
@@ -47,8 +48,10 @@ static func house_for(id: int, tier: int) -> int:
 static func upgrade(s: Dictionary, id: int) -> Dictionary:
 	var tier := int(s.built.get(str(id), 0)) + 1
 	var it: Dictionary = Levels.ALL[id - 1]
-	if tier > 6:
-		return {"tier": tier, "cost": 0, "level": 0, "level_ok": true, "busy": false, "time": 0, "house": 1, "house_ok": true, "can": false}
+	# What costs nothing comes by itself with the level and has no better version.
+	var free := int(it.cost) == 0
+	if tier > 6 or free and (tier > 1 or level_of(int(s.xp)) >= tier_level(id, 1)):
+		return {"tier": 7, "cost": 0, "level": 0, "level_ok": true, "busy": false, "time": 0, "house": 1, "house_ok": true, "can": false}
 	var level := tier_level(id, tier)
 	var cost := roundi(int(it.cost) * TIER_COST[tier] / 10.0) * 10
 	var busy: bool = s.jobs.any(func(j): return int(j.id) == id)
@@ -167,6 +170,98 @@ static func at_hand(s: Dictionary, kinds: Array, cat: bool) -> String:
 		if int(s.farm.store.get(k, 0)) > 0:
 			return k
 	return ""
+
+
+# How full, thirsty or rested an animal is right now. The numbers are from the last answer; time has passed since.
+static func level_now(c: Dictionary, k: String, now: float) -> float:
+	var l: Dictionary = c.life
+	var hours := maxf(0, now - float(l.get("at", now))) / 3600.0
+	var rate: float = {"food": -7.0 * float(l.get("eats", 1)), "water": -9.0, "energy": 18.0}.get(k, 0.0)
+	return clampf(float(l[k]) + rate * hours, 0, 100)
+
+
+# Why an animal does not want this now, or "". The same rules as server/life.ts, so nobody eats a meal that is not served.
+static func refuses(c: Dictionary, what: String, item: String, now: float) -> String:
+	if !c.has("life"):
+		return ""
+	var l: Dictionary = c.life
+	match what:
+		"feed":
+			if !Data.MEALS.has(item):
+				return ""
+			var meal: Dictionary = Data.MEALS[item]
+			if meal.kind == "treat":
+				var had: Array = l.get("treats", [0, 0])
+				return "TREATS" if int(had[0]) == int(now / 86400) and int(had[1]) >= 3 else ""
+			var stat := "water" if meal.kind == "drink" else "food"
+			return "FULLUP" if level_now(c, stat, now) >= 85 and !(stat == "food" and "extra" in c.get("asks", [])) else ""
+		"drink":
+			return "FULLUP" if level_now(c, "water", now) >= 85 else ""
+		"bath":
+			return "CLEAN" if float(l.coat) >= (70 if item == "" else 85) and float(l.temp) >= 60 else ""
+		"comb":
+			return "CLEAN" if now - float(l.get("combed", 0)) < 14400 else ""
+		"clip":
+			return "SHORT" if float(l.hair) < 30 and l.get("style", "natural") == item else ""
+		"nails":
+			return "SHORT" if float(l.nails) < 30 else ""
+		"warm":
+			return "WARM" if float(l.temp) >= 60 else ""
+		"vax":
+			return "VAXED" if int(l.shots) >= 3 or float(l.vaxAt) > now else ""
+		"romp":
+			return "TIRED" if level_now(c, "energy", now) < 25 else ""
+		"teeth", "ears":
+			return "TEETHOK" if what == "teeth" and grime(c, "teeth", now) < 25 else "EARSOK" if what == "ears" and grime(c, "ears", now) < 25 else ""
+		"exam", "worm":
+			return {"exam": "CHECKED", "worm": "TABLET"}[what] if stamped(c, {"exam": 1, "worm": 4}[what]) else ""
+		"nip":
+			if now - float(l.get("nip", 0)) < 7200:
+				return "NIPPED"
+			return "KITTEN" if int(c.get("age", {}).get("months", 24)) < 6 else ""
+	return ""
+
+
+# Tartar and wax come slowly. The server has the exact number; this is the last one it sent.
+static func grime(c: Dictionary, k: String, _now: float) -> float:
+	return float(c.get("life", {}).get("health", {}).get(k, 0))
+
+
+# The six stamps of the health passport: vaccines, check-up, teeth, ears, tablet and claws.
+static func stamped(c: Dictionary, i: int) -> bool:
+	var list: Array = c.get("life", {}).get("stamps", [])
+	return i < list.size() and int(list[i]) == 1
+
+
+# What medicine and borrowed tools cost at a level. The server has the same rule in health.ts.
+static func cure_price(price: int, level: int) -> int:
+	return int(floor(price * (1 + clampi(level - 10, 0, 30) / 20.0) + .5))
+
+
+# One of something from the medicine cupboard.
+static func from_bag(k: String, level: int) -> int:
+	return cure_price(int(Data.CLINIC.stock[k].price), level)
+
+
+# Seconds until it wants the same thing again, or 0 when nobody can say.
+static func wants_again(c: Dictionary, what: String, item: String, now: float) -> int:
+	var l: Dictionary = c.life
+	match what:
+		"feed", "drink":
+			if what == "feed" and Data.MEALS[item].kind == "treat":
+				return int(86400 - fmod(now, 86400))
+			var drink: bool = what == "drink" or Data.MEALS[item].kind == "drink"
+			var over := level_now(c, "water" if drink else "food", now) - 85
+			return int(over / (9.0 if drink else 7.0 * float(l.get("eats", 1))) * 3600) + 60
+		"comb":
+			return int(float(l.get("combed", 0)) + 14400 - now)
+		"vax":
+			return int(float(l.vaxAt) - now) if int(l.shots) < 3 else 0
+		"nip":
+			return int(float(l.get("nip", 0)) + 7200 - now)
+		"romp":
+			return int((25 - level_now(c, "energy", now)) / 18.0 * 3600) + 60
+	return 0
 
 
 # Everyone asking for something, most urgent first.

@@ -129,6 +129,8 @@ function tripAction(s: Data, a: string, now: number): boolean {
     s.seq = nextInLine(s, id);
     s.trip = { who: p[1], id: id, start: now, end: now + tripTime(s) };
     if (s.farm) count(s, "trip");
+    // Somebody nobody else went out for.
+    hearts(s, 2, "trip", now);
     return true;
   }
   if (p[0] === "first") {

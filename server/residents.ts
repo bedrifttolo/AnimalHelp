@@ -1,5 +1,6 @@
 // Parallel cases. The case in hand keeps its flat fields; every other one waits in s.residents.
 const caseFields = [
+  "den",
   "animal",
   "caseNo",
   "step",
@@ -32,6 +33,7 @@ const caseFields = [
   "life",
   "asks",
   "well",
+  "mine",
   "kept",
   "since",
   "born",
@@ -39,6 +41,8 @@ const caseFields = [
   "rested",
   "woke",
   "tucked",
+  "suitors",
+  "again",
 ];
 function feline(caseNo: number) {
   return [1, 2, 5, 7, 9].indexOf(caseNo % 10) >= 0;
@@ -77,6 +81,8 @@ function kennels(s: Data) {
     if (h) own[h[0]] += sign * h[1];
   };
   for (const t of (s.ground || { decor: [] }).decor) add(t[0], 1);
+  // Nobody moves in before the roof is on.
+  for (const j of s.sites || []) add(j.k, -1);
   for (let i = 0; i < (s.areas || 0) && i < groundData.sets.length; i++)
     for (const t of groundData.sets[i]) add(t[0], -1);
   for (const who in own) own[who] = Math.max(0, own[who]);
@@ -132,7 +138,7 @@ function seats(s: Data, more: number[], pups?: Data, skip?: Data): boolean {
   for (const id of more) add(id, heads(id));
   if (pups) used[pups.cat ? "cat" : "dog"] += pups.n;
   for (const c of (s.residents || []).concat(s.step < 14 ? [s] : []))
-    if (!c.partner && c.caseNo && more.indexOf(c.caseNo) < 0)
+    if (!c.mine && !c.partner && c.caseNo && more.indexOf(c.caseNo) < 0)
       add(c.caseNo, heads(c.caseNo));
   for (const x of s.nests || [])
     if (x !== skip) used[x.cat ? "cat" : "dog"] += kept(x);
@@ -185,6 +191,7 @@ function intake(s: Data, now: number) {
   s.tended = s.evaluated = now;
   s.until = 0;
   s.step = 0;
+  delete s.den;
   delete s.wish;
   delete s.wishAt;
   delete s.wishes;
@@ -192,6 +199,7 @@ function intake(s: Data, now: number) {
   delete s.asks;
   delete s.well;
   for (const k of [
+    "mine",
     "kept",
     "since",
     "born",
@@ -199,6 +207,8 @@ function intake(s: Data, now: number) {
     "rested",
     "woke",
     "tucked",
+    "suitors",
+    "again",
   ])
     delete s[k];
   if (s.event && eventOf(s.event.id).how === "intake") closeEvent(s, now, true);
@@ -220,7 +230,7 @@ function park(s: Data) {
 function resume(s: Data, caseNo: number) {
   const list = s.residents || [];
   for (let i = 0; i < list.length; i++)
-    if (list[i].caseNo === caseNo) {
+    if (list[i].caseNo === caseNo && !list[i].mine) {
       const c = list.splice(i, 1)[0];
       s.seq = upcoming(s);
       for (const k of caseFields) {
@@ -278,25 +288,34 @@ function roomSoon(s: Data, now: number, used: number, total: number) {
 // Derived fields for the client. Runs on every request, also without a write.
 function refresh(s: Data, now: number) {
   // Existing residents, the album and the next animal already waiting on the pier keep their original models.
+  // Counted from the start for new shelters. Older ones begin with what the storehouse remembers.
+  if (s.gained === undefined) s.gained = (s.farm && s.farm.stats && s.farm.stats.earned) || 0;
   if (s.breedFrom === undefined) s.breedFrom = upcoming(s) + 1;
+  if (s.wideFrom === undefined) s.wideFrom = upcoming(s) + 1;
   for (const c of [s].concat(s.residents || [])) {
     attributes(c, now);
     evaluate(c, now);
   }
   s.seq = upcoming(s);
   grounds(s);
+  dressHouse(s, now);
   offers(s, now);
   farm(s, now);
+  sitesDone(s, now);
   life(s, now);
   nursery(s, now);
   eventDone(s, now);
   days(s, now);
   tourState(s);
   arrivals(s, now);
+  comeBack(s, now);
+  heartState(s, now);
+  priceOffers(s);
   const total = capacity(s);
   let used = s.step < 14 && !s.partner ? heads(s.caseNo) : 0;
-  for (const c of s.residents || []) if (!c.partner) used += heads(c.caseNo);
+  for (const c of s.residents || []) if (!c.partner && !c.mine) used += heads(c.caseNo);
   roomSoon(s, now, used, total.dog + total.cat + total.any);
+  s.pets = petBeds(s);
   s.places = {
     used: used,
     total: total.dog + total.cat + total.any,

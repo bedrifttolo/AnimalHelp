@@ -58,6 +58,8 @@ assert(!s.offered);
 draw(s, now + 3600, () => 1);
 assert(s.offered);
 change(s, "build:2", now);
+// After the guided start nothing is skipped for free.
+s.tour = 99;
 assert.throws(() => change(s, "finish:0", now));
 change(s, "finish:0", now + 60);
 assert.throws(() => change(s, "finish:0", now + 60));

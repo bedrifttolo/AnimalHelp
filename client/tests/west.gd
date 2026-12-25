@@ -21,14 +21,17 @@ func start() -> void:
 	Village.Kit.light(root, camera)
 	var plan := Ground.start(50)
 	var cases := [{"caseNo": 40}, {"caseNo": 41}]
-	residents.sync(cases, plan, 50, false, -1, null, {"breedFrom": 42})
+	residents.sync(cases, plan, 50, false, -1, null, {"breedFrom": 42, "wideFrom": 42})
 	assert(residents.pets[0].node.breed.id == "poodle")
 	assert(residents.pets[1].node.breed.id == "sphynx")
-	residents.sync(cases, plan, 50, false, -1, null, {"classicPets": [41]})
+	residents.sync(cases, plan, 50, false, -1, null, {"classicPets": [41], "wideFrom": 42})
 	assert(residents.pets[0].node.breed.id == "papillon")
 	assert(residents.pets[1].node.breed.id == "sphynx")
-	residents.sync(cases, plan, 50, false)
+	residents.sync(cases, plan, 50, false, -1, null, {"wideFrom": 42})
 	assert(residents.pets[1].node.breed.id == "snowshoe")
+	# Whoever comes now may be any of them, and an animal keeps its breed and colour for good.
+	residents.sync(cases, plan, 50, false)
+	assert(residents.pets[0].node.breed.id == Residents.Appearance.MORE_DOGS[0] and residents.pets[1].node.breed.id == Residents.Appearance.MORE_CATS[0])
 	residents.sync([], plan, 50, false)
 	for i in ITEMS.size():
 		var level := int(Ground.Data.ZONES[i + 5][0])

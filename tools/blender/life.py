@@ -465,3 +465,44 @@ def _(m):
  m.cyl('ffc53a',(0,0,.24),.05,.5,n=14);[m.box('ffc53a',(.1,0,z),(.16,.075,.075),b=.02) for z in(.06,.2)]
 # ------------------------------------------------------------------ the feasts of the year
 exec(open(os.path.join('tools/blender','feast.py')).read(),dict(globals()))
+# ------------------------------------------------------------------ tools for the finger: a worn wooden grip, a teal ring and a small heart
+def grip(m,a,b,r=.062,c='a9672f'):
+ a=Vector(a);b=Vector(b);d=b-a;e=d.to_track_quat('Z','Y').to_euler();m.cyl(c,(a+b)/2,r,d.length,r*.92,rot=e,n=12);m.ball(tone(c,.9),b,r*1.18,n=10);m.cyl('3f9ab0',a+d*.12,r*1.2,.07,rot=e,n=12);m.cyl(GOLD,a+d*.2,r*1.16,.025,rot=e,n=12)
+def crescent(m,c,o,r,wide,a0,a1,n=16,y=.03,edge='f7fbfc'):
+ # Thick in the middle, a point at the end, and a bright edge on the inside.
+ def at(q,a):return(o[0]+cos(a)*q,o[1]+sin(a)*q)
+ for i in range(n):
+  u,v=i/n,(i+1)/n;a,b=a0+(a1-a0)*u,a0+(a1-a0)*v;w,x=[wide*min(1,.45+k*2)*(1-k**2.6)+.004 for k in(u,v)]
+  m.prism(c,[at(r,a),at(r,b),at(r-x,b),at(r-w,a)],-y,y,jit=.01);m.prism(edge,[at(r-w*.68,a),at(r-x*.68,b),at(r-x*1.02,b),at(r-w*1.02,a)],-y*1.25,y*1.25,jit=.01)
+def charm(m,p,s_=.5):mark(m,'heart',p,s_,'e8505b')
+@u('sickle')
+def _(m):grip(m,(.1,0,.34),(.38,0,.02));crescent(m,'b9c9d0',(-.04,.68),.42,.17,-1.05,2.95);m.cyl('8fa3ac',(.13,0,.32),.05,.12,rot=(0,-.72,0),n=10);charm(m,(.245,-.075,.17),.34)
+@u('saw')
+def _(m):
+ m.push((0,0,.42),(0,-.42,0));m.prism('c3d1d7',[(-.62,-.03),(.36,-.13),(.36,.14),(-.62,.07)],-.02,.02,jit=.01);m.prism('f4f9fa',[(-.62,.045),(.36,.10),(.36,.14),(-.62,.07)],-.025,.025,jit=.01)
+ for i in range(13):x=-.60+i*.073;z=-.032-.1*(x+.62)/.98;m.prism('e6eef0',[(x,z+.012),(x+.07,z+.005),(x+.022,z-.062)],-.018,.018,jit=.01)
+ for p,q in(((.33,-.16),(.40,.17)),((.40,.17),(.62,.2)),((.62,.2),(.68,-.02)),((.68,-.02),(.58,-.2)),((.58,-.2),(.33,-.16))):
+  a=Vector((p[0],0,p[1]));b=Vector((q[0],0,q[1]));d=b-a;m.cyl('a9672f',(a+b)/2,.062,d.length,rot=d.to_track_quat('Z','Y').to_euler(),n=10);m.ball('a9672f',b,.066,n=9)
+ m.cyl('3f9ab0',(.355,0,-.03),.04,.1,rot=(pi/2,0,0),n=10);m.cyl('3f9ab0',(.375,0,.09),.04,.1,rot=(pi/2,0,0),n=10);charm(m,(.30,-.03,.02),.3);m.pop()
+@u('pick')
+def _(m):grip(m,(-.04,0,.66),(.34,0,.0),.055);crescent(m,'9fb0b8',(.3,.27),.62,.13,1.22,2.16,n=8,y=.05);crescent(m,'9fb0b8',(.3,.27),.62,.13,2.16,3.2,n=8,y=.05);crescent(m,'9fb0b8',(.3,.27),.62,.13,2.16,1.05,n=8,y=.05);m.box('6f848d',(-.07,0,.70),(.17,.15,.17),rot=(0,-.51,0),b=.03);charm(m,(-.07,-.09,.70),.36)
+@u('loppers')
+def _(m):
+ for s_ in(-1,1):
+  grip(m,(s_*.07,s_*.03,.36),(s_*.27,s_*.03,-.02),.055,'bf4433');m.prism('c3d1d7',[(-s_*.05,.34),(s_*.02,.46),(s_*.2,.86),(s_*.055,.80)],s_*.03-.02,s_*.03+.02,jit=.01);m.prism('f4f9fa',[(s_*.0,.5),(s_*.055,.80),(s_*.1,.80),(s_*.05,.52)],s_*.03-.024,s_*.03+.024,jit=.01)
+ m.cyl(GOLD,(0,0,.40),.065,.16,rot=(pi/2,0,0),n=14);m.cyl('8a6424',(0,-.085,.40),.025,.02,rot=(pi/2,0,0),n=8)
+@u('can')
+def _(m):
+ m.cyl('3f9ab0',(.1,0,.30),.29,.50,.25,n=22);m.cyl('5cb6ca',(.1,0,.555),.26,.035,n=22);m.cyl('2f7f93',(.1,0,.06),.30,.05,n=22);m.cyl('9fe0f0',(.1,0,.575),.2,.012,n=18)
+ a=Vector((-.12,0,.2));b=Vector((-.52,0,.66));d=b-a;m.cyl('3f9ab0',(a+b)/2,.075,d.length,.04,rot=d.to_track_quat('Z','Y').to_euler(),n=12);m.cyl(GOLD,(-.55,0,.69),.05,.09,.13,rot=(0,-.75,0),n=14)
+ for i in range(9):a,b=[pi*.5-(pi*1.02)*k/9 for k in(i,i+1)];p,q=[Vector((.33+cos(k)*.2,0,.36+sin(k)*.2)) for k in(a,b)];d=q-p;m.cyl(GOLD,(p+q)/2,.036,d.length*1.15,rot=d.to_track_quat('Z','Y').to_euler(),n=8)
+ charm(m,(.08,-.285,.31),.72)
+@u('shovel')
+def _(m):
+ m.push((0,0,.46),(0,.5,0));grip(m,(0,0,-.02),(0,0,.42),.05);m.cyl('a9672f',(0,0,.44),.045,.3,rot=(0,pi/2,0),n=10);m.box('4c8fb0',(0,0,-.27),(.5,.07,.44),b=.03);m.box('6db0d0',(0,-.045,-.25),(.4,.02,.32),b=.01);m.box('d5dfe3',(0,0,-.49),(.52,.075,.05),b=.01);m.pop()
+@u('rake')
+def _(m):
+ m.push((0,0,.46),(0,.5,0));grip(m,(0,0,-.05),(0,0,.46),.048);m.box('3f9ab0',(0,0,-.09),(.2,.09,.08),b=.02)
+ for i in range(7):
+  k=(i-3)/3;a=Vector((k*.07,0,-.1));b=Vector((k*.34,0,-.42));d=b-a;m.cyl(GOLD,(a+b)/2,.024,d.length,rot=d.to_track_quat('Z','Y').to_euler(),n=7);m.cyl(GOLD,(b.x,-.05,b.z-.01),.022,.12,rot=(1.2,0,0),n=7)
+ m.box(GOLD,(0,0,-.27),(.42,.035,.03),b=.008);m.pop()

@@ -1,4 +1,257 @@
-# Paw Rescue • 23.12.2026, økt 7
+# Paw Rescue • 25.12.2026, økt 19
+
+Godt hjerte, topplister, dyr som leker sammen, førstehjelp hos Daria og en mye enklere måte å flytte ting på. Alt ligger bare på denne maskinen: ikke lagret i git, ikke på testserveren og ikke i TestFlight. Byggene hos testerne er de samme som etter økt 15.
+
+**Rekkefølge når dette skal ut:** serveren først, så appen (appnummer 16). **Personvernteksten i appen og på nettsiden må oppdateres før topplistene når en spiller.** Hva som må stå der, er beskrevet i [PRIVACY](PRIVACY.md).
+
+## Godt hjerte og topplister (Claude)
+
+- **Godt hjerte** er en poengsum med 30 nivåer. Et hjem som passer, gir hjerter. Et dårlig hjem valgt for pengenes skyld tar noen bort. Det er tilfeldig om den som gir mest, også passer best, så kortene må leses ([bilde](../art/previews/good-heart.jpg)).
+- **Det lønner seg over tid:** familier som fikk rett venn, sender litt mynter hver dag i fire uker. Hvert nivå gir en gave, og et stort hjerte gir et bedre rykte. En gang om dagen kan spilleren dele mat med dyr som har lite.
+- **Topplister** for nivå, godt hjerte, tjent og hjem funnet. Hver liste kan vise alle eller bare venner, og har en Besøk-knapp. Andre ser «En dyrevenn» til spilleren sier ja til å vise navnet.
+
+## Dyrene (Claude)
+
+- **De leker sammen:** bryting, boksing, tautrekking, ballkast, jaging, kos og hilsing, to til fire om gangen. Trykk på ballgropa, bassenget, hinderløypa eller andre ting, og fløyt på alle eller på dem du velger. De som leker ofte sammen, blir bestevenner ([bilder](../art/previews/play-together.jpg)).
+- **Hopp** er laget om: sats, strekk, landing, og potene klarer bommen. Hunder hopper over gjerdet i løypa hver gang. Alle 72 dyr i prøven kom over. Bommen er 30 cm høy, og ingen pote var lavere enn 54 cm.
+- **Kattemynte** gjør kattene tussete: de ruller, snurrer og sover det av seg. Noen katter bryr seg ikke, og kattunger gjør det aldri.
+- **Folk og dyr går ikke i vegger lenger.** De stopper, går et skritt tilbake og finner en annen vei.
+
+## Helse hos Daria (Claude)
+
+- **Nytt å gjøre:** pusse tenner, rense ører, stor helsesjekk og ormekur, alt med fingeren. Helsepasset har seks stempler, og fullt pass gir hjerter når dyret flytter ([bilder](../art/previews/health.jpg)).
+- **Uhell** skjer av og til: torn i poten, skår, flått, vepsestikk, vond mage, feber, forstuing, rusk i øyet, snøklump og klo. Dyret halter eller ser slapt ut, og et skilt viser hvem som trenger hjelp. Ingen blir varig skadet.
+- **Utgifter:** vaksiner, salver, bandasjer og medisin brukes opp og må kjøpes. Ni redskaper kan kjøpes, fra 80 til 38 000 mynter. Lampa, røntgen og mikroskopet synes i rommet.
+- **Blir man rik for fort?** Nei. Etter 90 dager har en vanlig spiller tjent rundt 0,43 millioner mynter, og alt i spillet koster rundt 36 millioner. Med de nye utgiftene tjener alle gruppene litt mindre enn før økta, mellom én og åtte prosent, og kommer til samme nivåer. Å velge det beste hjemmet gir omtrent like mye som å velge mest penger. Se [BALANCE](BALANCE.md).
+
+## Enklere å flytte ting (Claude)
+
+- Hold inne på noe, dra det til et grønt sted, og trykk på haken. Krysset angrer. De store knapperadene er borte. Bare tre–fire små runde knapper følger tingen.
+
+## Rettet underveis
+
+- **Appen sa ikke hvilket nummer den hadde** når den hentet senteret. Serveren trodde derfor at nye apper var gamle, og byttet nye raser og klær mot eldre. Nå sier den det hver gang.
+- Et dyr på vei til hinderløypa kunne bli stående bak to som lekte. Nå flytter de som leker av seg selv, seg.
+- Tre av fire dyr kunne stå i veien for hverandre når de skulle ligge inntil hverandre. Nå tar alle den nærmeste plassen.
+- På store hunder dekket skiltet øynene mens man stelte poten.
+- Bandasjen glapp når beinet ble bøyd. Nå måles den rundt dyrets eget bein og følger det.
+- Hjelpeboka har fått tre nye sider med film: Førstehjelp, Lek sammen og Godt hjerte. Filmene for Helse, Innred og Familier er tatt opp på nytt ([ett bilde fra hver](../art/previews/help-films.jpg)).
+- Simuleringen laget aldri enkle varer når den kunne lage dyre, så mål sto stille i måneder. Det var en feil i målingen, ikke i spillet.
+- Se [beslutning 233–247](DECISIONS.md).
+
+**Testet:** Alle delene av `make test` er kjørt i små grupper, ikke som én kjøring: hele servertesten, spillet mot ekte lokal server, tilfeldig trykking på fem nivåer, 100 samtidige spillere uten feil, 30 simulerte spillere i 90 dager uten at noen satt fast, og `make lint`. Bandasjen kom til slutt, og etter den er testene for Daria, hjem, stell og figurer kjørt om igjen. Nye tester: server/tests/heart.cjs, health.cjs og boards.mjs, og client/tests/heart.gd, clinic.gd, pals.gd, course.gd og pier.gd. 701 gåturer på åtte nivåer kom alle fram, og ingen gikk gjennom noe. Bandasjen er sett på alle 120 raser, voksne og unger.
+
+**Ikke testet:** Ingen telefon har kjørt dette, bare Mac. Den polske teksten er ikke lest av noen som har polsk som morsmål. Ingenting er lagt på testserveren, i TestFlight eller i Google Play, så topplistene er bare prøvd med oppdiktede kontoer. Hvor morsomt det er, vet vi først når noen har spilt.
+
+# Historikk • Paw Rescue • 25.12.2026, økt 18
+
+Dyrene bruker tingene igjen, lekerommet er stort, åpningsbildet er spillerens eget, og hjelpefilmene er tatt opp på nytt. Alt ligger bare på denne maskinen: ikke lagret i git, ikke på testserveren og ikke i TestFlight. Byggene hos testerne er de samme som etter økt 15.
+
+**Rekkefølge når dette skal ut:** serveren først, så appen. Den nye appen sender handlinger den gamle serveren ikke kjenner (lek i lekerommet, og klipp, stjerner og maling betalt med diamanter).
+
+## Lek, rom og priser (Claude)
+
+- **Ute på øya** gjør dyrene noe med det som står der: hopper, klatrer, bader, løper gjennom tunneler, sover i hus og kurver. Før gikk de mest forbi. 108 måter å bruke 79 ting på. Ingen bader ute om vinteren.
+- **Løpegården, tunhusene, hyttene, hagepaviljongen, lekehagen og bestevennenes hus** er bygd om, med vei inn og plass til å være der. De to øverste trinnene av 19 utesteder ser nå finere ut; 18 av dem så helt like ut før ([bilder](../art/previews/yards.jpg)).
+- **Lekerommet** er større. Bassenget, ballbassenget, tunnelen og trampolina er der fra første dag, og ti ting til kommer med byggetrinnene. Trykk på en ting, så går dyret bort og bruker den. Dra i gulvet for å se deg rundt ([bilder](../art/previews/playroom.jpg)).
+- **Helse** foregår nå i Darias eget undersøkelsesrom ([bilde](../art/previews/vet-room.jpg)).
+- **Åpningsbildet** viser spillerens egen figur og egne dyr. De kommer gående inn, og linja rører på seg hele tiden mens spillet lastes. En ny spiller møter Daria og de andre ([bilder](../art/previews/start.jpg)).
+- **Priser:** ting i spesialklassen koster bare diamanter. Alt annet kan kjøpes med mynter eller diamanter, og begge prisene står på kortet ([bilder](../art/previews/prices.jpg)).
+- **Gamle figurer** er byttet ut på statuer, kaker, spilledåser og knapper. De frosne dyrene som satt i klatretrær og senger, er fjernet. Nå er det de ekte dyrene som ligger der.
+- **Hjelpefilmene:** alle 15 er tatt opp på nytt med de nye figurene, i sommerlys og uten høytid. De har 30 bilder hver, mot 16 før, og en finger som gjør hele oppgaven. De tar 12 MB i appen, mot rundt 40 før ([ett bilde fra hver](../art/previews/help-films.jpg)).
+- **Rettet underveis:** store hunder hadde hodet utenfor bildet på klippebordet og hos Daria. Siden med hudfarger viste 20 av 24 og ga en feil. Dyrekortet dekket hopperingen på smale skjermer. Badeleken fikk ekte vann. Uten nett sto det «20815 dager» på høytidsknappen. Dyr som ennå er forsiktige, klatrer og hopper ikke før de er trygge.
+- Se [beslutning 224–232](DECISIONS.md).
+
+**Testet:** alle prøvene i `make test` er kjørt og besto, men i små grupper og ikke som én kjøring, fordi maskinen har 8 GB minne. Med er 26 serverprøver, den lokale serveren med database og 100 samtidige innlastinger. Nytt: client/tests/outing.gd prøver alle måtene dyrene bruker ting på. client/tests/boot.gd åpner appen slik en spiller gjør, også uten nett, og erstatter start.gd. client/tests/prices.gd ser etter riktig betaling. client/tests/touch.gd `part=gym` trykker på alt i lekerommet, med hund og katt. Full øy med 48 dyr på M1: 4,3–6,3 ms per bilde i midten av målingene.
+**Ikke testet:** ingen telefon har kjørt dette. Bildene som viser hvem som kommer inn på åpningsbildet, krever et vindu og er ikke med i `make test`. De nye polske tekstene er ikke lest av en som har polsk som morsmål.
+
+# Historikk • Paw Rescue • 24.12.2026, økt 16 og 17
+
+Nye folk, nye dyr og en garderobe med 1294 deler. Alt ligger bare på denne maskinen: ikke lagret i git, ikke på testserveren og ikke i TestFlight. Byggene hos testerne er de samme som etter økt 15. Codex begynte i økt 16, Claude fortsatte i økt 17.
+
+## Folk, dyr og klær (Codex og Claude)
+
+- **Folk er laget om fra grunnen** i stil med Snapchats 3D-figurer: eget ansikt for kvinne, mann og barn, synlig hals, rolige farger og hår i hele flater. Ingenting er kopiert derfra ([før og nå](../art/previews/people-before-now.jpg), [hele figurer](../art/previews/people-before-now-2.jpg)). De 112 beboerne har fått hvert sitt utseende.
+- **Daria** er dyrlegen: platinablondt, langt hår, blå øyne og rosa lepper, i arbeidstøyet, legefrakken og stetoskopet fra før. Eieren har godkjent utseendet ([bilde](../art/previews/daria.jpg)).
+- **Egen figur:** mann eller kvinne kan velges, og alle former kan brukes av begge. Ansiktsform, øyne, bryn, nese, munn, hudfarge, høyde og kropp er gratis. 76 frisyrer ([alle](../art/previews/hair.jpg)), 17 skjegg og 56 hele antrekk ([32 av dem](../art/previews/outfits.jpg)).
+- **Garderoben:** 1294 deler. 1101 kjøpes med mynter, 153 med diamanter og 40 er gratis. 54 av dem hører til høytider.
+- **Dyr:** 120 raser og 27 blandinger med 558 pelsfarger som finnes hos rasen i virkeligheten. Synlig pels, krøller og mønster, nye bevegelser, og munnen er lukket når dyret ikke er varmt ([før og nå](../art/previews/animals-before-now.jpg), [hele dyr](../art/previews/animals-before-now-2.jpg)). Alder, unger, negler, lang pels, skitt, våt pels, klipp og klær virker på alle.
+- **Leker og skåler** har samme lys og myke kanter som dyrene.
+- **Startbildet,** guiden, alle portretter og klesikoner er tegnet på nytt ([bilde](../art/previews/start.jpg)).
+- **Rettet underveis:** klokker og hansker som svevde, hull i jakker, hud gjennom trøyer, øredobber ved siden av øret og en hvit strek i ansiktet på vorstehhunden.
+- **Avstand:** folk tegnes enklere langt unna. Full øy med 48 dyr og 21 folk på M1: 5,9–7,7 ms per bilde i midten av målingene, mot 4,0–5,8 ms før.
+- **Sikkerhetskopier:** `../AnimalHelp-before-figures-16` er spillet før alt dette, `../AnimalHelp-before-avatar-17` er slik Codex forlot det.
+- Se [beslutning 212–223](DECISIONS.md).
+
+**Testet:** 24 serverprøver uten database, blant dem 30 spillere i 90 dager. client/tests/figures.gd kler på og tegner alle 112 folk, 22 barn, 20 eldre, 1294 deler og 147 raser. client/tests/ages.gd lar alle 147 raser vokse opp og bli gamle. client/tests/solid.gd ser 23 scener der ingenting går gjennom noe. client/tests/rooms.gd, client/tests/start.gd, `tools/check.py`, TypeScript og GDScript besto også.
+**Ikke testet:** `make test` er ikke kjørt som helhet, fordi Docker på maskinen ikke svarer på kommandoer. Derfor har den lokale serveren en eldre utgave, og prøvene der en finger mater, leker, bader, steller og kjøper klær, er ikke kjørt etter ombyggingen. Filmsnuttene i hjelpen (client/art/guide) viser fortsatt de gamle figurene av samme grunn. Ingen telefon har kjørt dette. De nye polske tekstene er ikke lest av en som har polsk som morsmål.
+
+# Historikk • Paw Rescue • 24.12.2026, økt 15
+
+Ett vindu for alle nye hjem, og dyr som ser ut som alderen sin. Bygg 202612241505 er lastet opp til TestFlight 24.12.2026, lagt i gruppen External testers og sendt til Apples testkontroll. Bygg 202612241331 er godkjent og i bruk der. Serveren er ikke endret siden økt 14. Google Play har et eldre bygg. Spillets egen kode er ikke lagret i git siden 5de688f og ad70808.
+
+## Ett vindu for nye hjem, og små som er små (Claude)
+
+- **Samme vindu overalt.** «Finn et hjem» i stellerommet, familien på besøk, valget i historien, eieren som er funnet og varig omsorg viser de samme kortene: hvem det er, hvordan de bor, prosent, det som taler for, det som taler mot, mynter og valg. Den gamle tekstlinja med «Navn • 90» og «Adopter» er borte.
+- **Du står der også.** Å adoptere selv er et eget kort ved siden av familiene, målt med samme regel. Det sier at dyret blir for alltid, at det ikke gir mynter, og hvor mange plasser du har ([bilder](../art/previews/homes.jpg)).
+- **Når ingen spør:** kortet sier når neste besøk kan komme, og har «Følg historien» og «Pause besøk».
+- **Tilbake dit du var.** Krysset går til stellerommet når vinduet ble åpnet derfra. I historien åpner det seg av seg selv når familiene har vinket.
+- **Valper og kattunger** har stort hode, store øyne, korte bein, rund mage og myke ører. De vokser litt hver dag i tolv dager. Klær, halsbånd og leker følger med ([bilder](../art/previews/ages.jpg)).
+- **De eldste** blir grå om snuten og over øynene, blekere i pelsen, går litt saktere og holder hodet lavere.
+- **Småbildene** i menyene følger alderen: 190 nye bilder. Stellerommet sier «Valp • voksen om 10 dager».
+- **Rettet:** de minste forsvant nesten i badekaret. Nå står de høyere, så hodet er over kanten.
+- **Deling med testere** er et fast verktøy: `bash tools/share.sh <byggnummer>` ([drift](OPERATIONS.md)).
+- Se [beslutning 206–211](DECISIONS.md).
+
+**Testet:** `make test` besto ([testloggen](test-results.txt)). Appen inneholder ingen hemmelige verdier. Nytt i testene: client/tests/match.gd åpner vinduet fra alle steder, velger, angrer og adopterer, og sammenligner spillerens prosent med serveren for 400 dyr. client/tests/ages.gd lar alle 95 raser vokse opp og bli gamle. client/tests/fits.gd ser nå 648 vinduer, også tre kort ved siden av hverandre med stor polsk tekst.
+**Ikke testet:** ingen telefon har kjørt dette. Polsk tekst er ikke lest av en som har polsk som morsmål.
+
+# Historikk • Paw Rescue • 24.12.2026, økt 14
+
+Folk kommer seg av brygga, ingenting kan tas ubegrenset av, 146 nye ting, og en gjennomgang av alt man kan gjøre. Testserveren på nett og Tolo er oppdatert 24.12.2026, og bygg 202612241331 er lastet opp til TestFlight samme dag. Det er ikke lagt i gruppen External testers; de har fortsatt bygg 202612232200. Google Play har et eldre bygg. Spillets egen kode er ikke lagret i git siden 5de688f og ad70808.
+
+## Rettet, tettet og fylt på (Claude)
+
+- **Brygga.** Besøkende ble stående fast i bodene, rekkverket og hverandre der brygga møter øya. Bodene er flyttet, stien av er bredere, og de som venter, står langs kanten. Går det i stå, finner de en ny vei.
+- **Grenser.** Dyr som er mette, utørste, rene eller nettopp stelt, tar ikke imot mer. De snur hodet bort, spillet sier når de vil ha igjen, og verken varer eller mynter brukes. Tre godbiter om dagen per dyr. Serveren passer på det samme.
+- **146 nye ting:** 85 til øya, 18 leker, 22 til dyrene å ha på og 21 til spilleren. De er spredt på nivå 10 til 120, så hvert nivå har noe nytt. 37 av dem står også hos Tolo ([bilder](../art/previews/tolo-new-things.jpg)).
+- **Hull som ga noe gratis:** samme merke kunne hentes om og om igjen ved å skrive nummeret på en annen måte, og hovedhuset kunne kjøpes med diamanter og avbestilles for mynter. Begge er stengt på serveren. En vanlig app kunne ikke gjøre det første.
+- **Dyr som kom tilbake fra et hjem som ikke passet,** fikk aldri nye familier på besøk. Bodde ingen andre på senteret akkurat da, lot spillet seg ikke åpne igjen. Begge feilene ligger i serveren fra økt 13. De er rettet, og dyr som allerede sitter fast, løsner av seg selv.
+- **Knapper som ikke virket:** «Bygg» på Besøksstien (nivå 4) og Fosterkartet (nivå 17), som kommer av seg selv. Linja for å flytte ting kunne havne under skjermen. En knapp øverst kunne treffe øya bak når en verktøyrad var åpen. Et navn kunne havne på feil dyr. Grå knapper sier nå hva som mangler.
+- **Ting som forsvant:** hinderløypa og lekene ble borte når spilleren hadde grusvei. Boblene over øya sluttet å virke mens hovedhuset ble bygget ut.
+- **Eldre apper** ville sluttet å tegne øya på besøk hos noen med de nye tingene. Serveren utelater nå det appen ikke kjenner.
+- **Hatter** går ikke lenger gjennom frisyren, verken på dyr eller spiller.
+- Se [beslutning 194–205](DECISIONS.md).
+
+**Testet:** `make test` besto ([testloggen](test-results.txt)). 240 dyresentre fra den forrige serveren ble åpnet og spilt videre uten tap. På nett besto `tools/sandbox-check.mjs`, og en oppdiktet ny spiller besøkte Tolo både med denne appen og som en eldre app. Appen inneholder ingen hemmelige verdier. Nytt i testene: client/tests/monkey.gd trykker på alt den finner på fem nivåer og stopper på en knapp serveren sier nei til. client/tests/things.gd setter ut, navngir og når alle 333 ting. client/tests/fits.gd ser 630 vinduer på tre språk, med liten og stor tekst, på tre skjermer. client/tests/pier.gd følger 356 turer over brygga. server/tests/limits.cjs og odd.cjs prøver hver handling mange ganger og med tull. tools/simulation/weeks.cjs lar 30 oppdiktede spillere spille i 90 dager og stopper hvis noen blir sittende fast.
+**Ikke testet:** ingen telefon har kjørt dette. Polsk tekst er ikke lest av en som har polsk som morsmål. Den store simuleringen med 10 000 kontoer er ikke kjørt på nytt. 140 kontoer i 90 dager ga samme nivå, hjem og stjerner som tabellene i [BALANCE](BALANCE.md).
+
+# Historikk • Paw Rescue • 24.12.2026, økt 13
+
+Tolo (Owner): et ferdig dyresenter som alle kan besøke. Testserveren på nett er oppdatert 24.12.2026, og Tolo er laget der. Bygg 202612241141 er lastet opp til TestFlight samme dag. Det kan brukes av inviterte utenfor teamet, men er ikke lagt i gruppen External testers; de har bygg 202612232200, som Apple har godkjent. Google Play har fortsatt et eldre bygg. Spillets egen kode er ikke lagret i git siden 5de688f og ad70808.
+
+## Tolo (Owner) (Claude)
+
+- **Øverst hos alle.** En gullrad øverst i vennelisten med navn, flagg og «Besøk». Ingen trenger å være venner.
+- **Ferdig utbygd.** Nivå 120, alle 50 bygg på siste trinn, 28 verksteder og stasjoner med fem stjerner, åtte bed, rundt 40 dyr og 438 ting satt ut i ti områder med hvert sitt preg.
+- **Følger året.** 37 plasser pyntes om av seg selv til fire årstider og ti høytider.
+- **Egen konto,** helt atskilt fra eierens private. Innlogging og passord ligger i `.env.tolo`, som git ikke tar med. I spillet: Innstillinger, Konto, Logg inn med passord. «Tilbake til mitt dyresenter» går ut igjen.
+- **Besøk er blitt bedre, også hos venner.** Man kan gå rundt og zoome. «Neste sted» viser områdene ett for ett. Et trykk forteller hva noe heter og fra hvilket nivå man kan få det. Avlingene vises.
+- **Rettet:** på besøk kunne man bare se det første utsnittet, og «Legg igjen et hjerte» virket ikke. En tuklet app kunne vist seg for andre under et hvilket som helst navn; den veien er stengt på serveren.
+- Se bildene [sommer](../art/previews/tolo-summer.png), [jul](../art/previews/tolo-christmas.png) og [flere årstider](../art/previews/tolo-seasons.png), [beslutning 187–193](DECISIONS.md) og [hvordan Tolo stelles](OPERATIONS.md).
+
+**Testet:** `make test` besto med 82 PASS ([testloggen](test-results.txt)), også varslene fra økt 12. Nye tester: server/tests/showcase.cjs går gjennom et helt år dag for dag og passer på at ingen dør blir stengt, og at fremmede bare kan se. client/tests/tolo.gd er en helt ny spiller som besøker Tolo, går rundt, logger inn med passord og går tilbake til sitt eget. Vår, sommer, høst, jul, vennedagene, midtsommer og halloween er sett på i vindu.
+**På nett:** 240 dyresentre laget og spilt med den forrige serveren ble åpnet og spilt videre på den nye uten tap, og alt den forrige appen sender, virker fortsatt. `tools/sandbox-check.mjs` besto. En oppdiktet ny spiller fant Tolo øverst, besøkte senteret på 0,2 sekunder og ble slettet etterpå. Appen inneholder ingen hemmelige verdier.
+**Ikke testet:** ingen telefon har kjørt dette, og det gjelder også varslene fra økt 12. Polsk tekst er ikke lest av en som har polsk som morsmål.
+
+# Historikk • Paw Rescue • 24.12.2026, økt 12
+
+Varsler på iPhone og Android. Alt ligger bare på denne maskinen. Ingenting er lastet opp. Serveren er ikke endret i denne økten.
+
+## Varsler når spilleren er borte (Claude)
+
+- **Hva det sies fra om:** hagen er moden, et bygg er ferdig, noen venter på brygga, redningsbilen er tilbake, små er født, postkort, ny stjerne, ferja og høytider.
+- **Ikke mas.** Høyst to om dagen, minst fem timer mellom, bare mellom 9 og 20, og hver type én gang per fravær. Det hyggeligste går først.
+- **Lenge borte:** en rolig hilsen etter 1, 3, 7 og 14 dager. Så er det stille til spilleren kommer tilbake.
+- **Spilleren blir spurt** når noe på øya trenger tid. Ja og nei er like store. Nei betyr nei. Lukkes vinduet, spør spillet én gang til etter tre dager. Bryteren ligger i innstillingene, som også sier fra hvis telefonen stopper varslene.
+- **Logoen:** hjertet med poten er ikonet i statuslinja på Android, med Tilly ved siden av teksten. iPhone viser app-ikonet selv. `python3 tools/note_art.py` lager bildene.
+- **Rettet:** Android glemte varselet når telefonen ble startet på nytt. På iPhone kunne planen bli lest før den var skrevet ferdig.
+- Se [beslutning 183–186](DECISIONS.md).
+
+**Testet:** client/tests/remind.gd besto uten vindu: reglene time for time i 30 dager i sju tidssoner, spørsmålet i spillet og bryteren. Android-delen, iPhone-delen og bildene er kompilert hver for seg, og manifestet er kontrollert for begge Android-byggene.
+**Ikke testet:** hele `make test`, bilder av det nye vinduet, ferdige bygg, og om et varsel faktisk kommer på en telefon eller i en simulator. Maskinen hadde 125 MB ledig disk og fullt minne. Polsk tekst er ikke lest av en som har polsk som morsmål.
+
+# Historikk • Paw Rescue • 24.12.2026, økt 11
+
+Dyrene får egne hjem, og øya blir et sted de faktisk bruker. Alt ligger bare på denne maskinen. Ingenting er lastet opp til TestFlight, Google Play eller testserveren på nett. Serverreglene er endret (egne hus og gaver ved nivå), så app og testserver må sendes ut samtidig. Runden ble startet av Codex, som stoppet på bruksgrensen sin, og gjort ferdig og prøvd av Claude.
+
+## Hjem, fløyte og hint (Codex)
+
+- **Eget hus.** På dyrets kort kan spilleren velge hvilket hus det skal bo i. Fløyta sender våkne dyr hjem, eller til tunet hvis de ikke har hus.
+- **Dyrene på bryggen** kan trykkes på og leder til mottaket.
+- **Med fingeren.** Høsting og rydding skjer bare når man drar. Et trykk gjør ikke lenger jobben alene.
+- **Drahint** viser hva som kan dras, blir borte etter litt og kan slås av i innstillingene.
+- **Bedene** treffes riktig, også alle fire i et felt på 2 × 2.
+- **Oppskrifter** står i kjøkkenet og i guiden: to gulrøtter blir én porsjon gulrotmos.
+- **Jevnere nivåer.** 23 gaver er lagt på nivåer som manglet noe nytt. Butikken viser det som kan kjøpes, og de tre neste.
+- **Navn:** «Run fence» heter nå Dog yard fence, og hundehuset med blått tak heter Blue-roof kennel.
+- **Lekerommet** er et eget, større rom, og tilbakeknappen er rød og tydelig.
+
+## Øya og rommene (Claude)
+
+- **Ingen vandrer i ring.** To dyr som møttes i en trang passasje, kunne gå rundt et hus i det uendelige. Nå venter det ene, og det andre går utenom eller stiller seg til side.
+- **Trange steder holdes åpne.** Ingen stopper i porter eller smale passasjer. De besøkende står på rekke langs gjerdet, ikke foran porten.
+- **Hinderløype** ved bekken fra første dag: flagg, tre kjegler og et lavt hinder. «Run course» på kortet, eller et trykk på løypa, sender et dyr gjennom. Den flytter seg hvis man bygger der, og legges bare der kameraet ser den. Et dyr som må vike på veien, husker oppgaven og prøver igjen.
+- **Leker på bakken** er større, ligger ved kanten av veien og aldri gjemt bak et hus. Leker spilleren har kjøpt, legges også ut.
+- **Rommene følger huset.** Når klinikken, salongen eller lekerommet bygges ut, får rommet inne nye møbler, gulv, messing og til slutt marmor.
+- **Butikken** sorterer låste bygg etter nivå. Et siste kort viser hvor mange som kommer senere. Det samme gjelder leker og klær i stellet.
+- **Hjelpeteksten** sier sigd, ikke kurv, og forteller om lekene og løypa.
+- **Innstillingene** får plass på skjermen på alle tre språk.
+- Se [hinderløypa](../art/previews/course.png) og [beslutning 174–182](DECISIONS.md).
+
+**Testet:** `make test` besto med 80 PASS ([testloggen](test-results.txt)). Nye tester: client/tests/meet.gd spiller 60 tun med trange passasjer. Med den gamle logikken gikk dyr i ring i 18 av dem, nå i ingen, og alle kom hjem på fløyta. Samme test sender 120 dyr til hinderløypa, og alle kom over hinderet. client/tests/fittings.gd åpner alle rom med og uten utbygging. Oppstart på Mac tar rundt 1,7 sekunder, og deretter er det jevnt 60 bilder i sekundet. Bilder av kartet, butikken, stellet og innstillingene er sett på i vindu.
+**Ikke testet:** ingen telefon har kjørt dette. Drahintene, treffpunktene og farten må prøves med finger på en ekte skjerm. Polsk tekst er ikke lest av en som har polsk som morsmål. Lagrede spill fra testserveren på nett er ikke prøvd mot de nye serverreglene; det må gjøres før utsending (beslutning 172).
+
+# Historikk • Paw Rescue • 23.12.2026, økt 10
+
+Nyeste utgave ligger i TestFlight, bygg 202612232200. Det kan også brukes av inviterte utenfor teamet når Apple har godkjent det for betatest. Én tester utenfor teamet er lagt til i gruppen External testers. Bygget ble sendt til Apples betagjennomgang 23.12.2026 og venter på svar. Invitasjonen går av seg selv når det er godkjent. Testserveren må være oppe imens. Testserveren på nett er oppdatert samtidig. Google Play har fortsatt det forrige bygget. Runden ble startet av Codex, som stoppet på bruksgrensen sin, og prøvd og sendt av Claude.
+
+## Egne dyr for alltid, og finpuss (Codex)
+
+- **Adopter selv.** Spilleren kan beholde dyr for godt. Tre plasser fra start, flere på nivå 10, 25 og 50. De tar ikke plass fra dyr som trenger hjelp, og ingen familie kan hente dem.
+- **Samme familie hele veien.** De som står på bryggen, er de samme som i valget.
+- **Samme dyr i leken.** Fri lek bruker dyret man valgte. Ada ber ikke om å vaske et dyr som er rent.
+- **Snusesøk** er laget om: følg sporet, vent på dyret, og gni frem premien.
+- **Rettet:** transportburet har åpning, ører stikker ikke gjennom hatter, og fremgang forsvinner ikke når fingeren løftes midt i vask eller bandasje.
+- **Ikke ferdig:** nytt app-ikon. Skissen ligger i art/brand/tilly.svg og brukes ikke. Resten av planen til Codex er ukjent.
+
+**Testet:** alle testene besto med 74 PASS, og i tillegg companions og homes på serveren ([testloggen](test-results.txt)). Én test feilet først: den laget et tilfelle som ikke finnes i spillet, med to familier i en sak som aldri får dem. Testen er rettet, ikke spillet. 85 lagrede spill laget med den gamle serveren ble åpnet og spilt videre på den nye uten tap. `tools/sandbox-check.mjs` besto mot serveren på nett.
+**Ikke testet:** ingen telefon har kjørt dette bygget.
+
+# Historikk • Paw Rescue • 23.12.2026, økt 9
+
+Verktøy å velge mellom, og ting som beveger seg når de brukes. Alt ligger bare på denne maskinen. Ingenting er lastet opp til TestFlight, Google Play eller testserveren på nett.
+
+## Trykk, velg, sveip (Claude)
+
+- **Bedene.** Et modent bed gir valget mellom sigd og frø. Sigden høster. Frø over et modent bed høster og planter på nytt i samme sveip. Alle frø kan nås med piler; før stoppet lista på ti.
+- **Hver plante for seg.** Planten kuttes der fingeren er, vipper over og faller. Frø drysser, jorda spretter, og spirene kommer opp én etter én.
+- **Vannkanne.** Et bed som vokser kan vannes én gang per avling. Da går det en tidel av tiden fortere.
+- **Rydding.** Sag til stubber, stokker og døde trær, hakke til stein, saks til kratt og sigd til høyt gress. Man drar frem og tilbake til ringen er full. Spon flyr, treet velter, steinen sprekker. Ingenting betales før ringen er full.
+- **Ting på øya** har valg: rist treet, vann blomstene, plask i vannet, lokk på et dyr, eller flytt.
+- **Mat og vann** helles når det holdes over skålen. **Gjester** får varene dratt bort til seg.
+- **Hendelser** som løv, snø og egg samles i ett sveip med rive, spade eller kurv.
+- **Sju nye verktøy** i spillets egen stil og fire nye lyder: sag, graving, vann og fall.
+- Et vanlig trykk virker fortsatt overalt. Da gjør verktøyet jobben selv.
+- Rettet: det døde treet het «Steinrøys».
+- Se [høstingen](../art/previews/harvest.png), [ryddingen](../art/previews/clearing.png) og [beslutning 164–170](DECISIONS.md).
+
+**Testet:** `make test` besto med 74 PASS ([testloggen](test-results.txt)). Ny test: client/tests/field.gd gjør alt med ekte fingerbevegelser mot serveren og feiler hvis en plante eller et tre hopper. Skjermbilder på norsk og engelsk er sett gjennom på Mac. Testen room.gd feilet av og til fordi en hendelse på øya kan gi sin egen belønning i samme øyeblikk. Spillet gjorde rett, og testen er rettet (40 av 40 kjøringer).
+**Ikke testet:** ingen telefon har kjørt dette. Fingeren, vibrasjonen og farten må prøves der. Ingen har lyttet til de nye lydene. Polsk tekst er ikke lest av en som har polsk som morsmål.
+
+# Historikk • Paw Rescue • 23.12.2026, økt 8
+
+Endringer etter at eieren prøvde appen. Alt ligger bare på denne maskinen. Ingenting er lastet opp til TestFlight, Google Play eller testserveren på nett.
+
+## Med fingeren, ikke med knapper (Claude)
+
+- **Mindre hakking.** Kartet tegner bare det som endres. En skål som fylles tok 74 ms før, nå 8. Et bygg som startes: 75 til 9. Butikken: 72 til 40. Målt på Mac M1 uten skjerm, nivå 30 med 16 dyr. En telefon som ikke henger med, tegner verden litt mindre skarpt.
+- **Første dyr henger sammen.** Teppet ligger der det legges. Hunden er skitten til spilleren har vasket den med såpe, vann og håndkle. Det er samme dyr hele veien.
+- **Fingeren gjør jobben** hos veterinæren, i badet og med lekene. En hånd viser hvor. «La Ada gjøre det» kommer bare frem når man står fast, eller med rolige bevegelser på.
+- **Dyrene biter, drar, jager og bringer tilbake leker.** Snusesøk, fjær, foto og løype spilles med fingeren på gulvet.
+- **Ett sveip over modne bed** høster dem rett fra kartet.
+- **Familiene** har navn, ansikt, jobb, hjem, hverdag og prosent for hvor godt de passer, med grunner. Man kan be om litt mer. Av og til gir den som passer dårligst mest. Da kan dyret komme tilbake.
+- **56 personer** med hvert sitt ansikt, 120 fornavn og 50 etternavn. Håret og luene er laget på nytt.
+- **Under bygging.** Alt som settes ut, får byggeplass og tid. Gaver og de første ventetidene gjøres ferdig gratis.
+- **Adas omvisning har 20 stopp**, opp fra 13, og viser hvor langt man er kommet.
+- **Julepynten** henger over vinduene og dekker ikke innholdet lenger.
+- **Ingen går gjennom hverandre.** Dyr, folk, vegger og bilen holder avstand.
+- Se [familiene](../art/previews/families.png), [byggeplassen](../art/previews/site.png), [personene](../art/previews/people.png), [badet](../art/previews/bath.png) og [beslutning 152–163](DECISIONS.md).
+
+**Testet:** `make test` besto med 71 PASS ([testloggen](test-results.txt)). Nye tester: server/tests/homes.cjs og client/tests/homes.gd, solid.gd, crowd.gd, games.gd og touch.gd. Skjermbilder av hele første historie, omvisningen, familiene og butikken er sett gjennom på Mac.
+**Ikke testet:** ingen telefon har kjørt dette. Hakking, varme og hvordan fingeren treffer må prøves der. Automatisk skarphet er aldri utløst. Ingen vet ennå om det er morsommere. Polsk tekst er ikke lest av en som har polsk som morsmål. På kartet kan et dyr fortsatt streife en person i et øyeblikk, høyst 19 cm i siste måling.
+
+# Historikk • Paw Rescue • 23.12.2026, økt 7
 
 Lukket test for eieren. Appen er ikke lansert, og ingen ekte kjøp er gjort. Startet av Codex, fullført av Claude.
 
@@ -171,7 +424,7 @@ Kilden er tools/ground.py. Dyrene går over hele den åpne øya og bruker det sp
 - Den enkle tegneren (OpenGL, brukes av simulatoren og eldre telefoner) har ikke levende skygger. Dyrene får en myk flekk under seg. Simulatoren tegner alt på prosessoren, så farten der sier ingenting om en ekte telefon.
 - Spillet er låst til liggende visning begge veier på iPhone, iPad og Android. Holdes en iPad på høykant, viser iPadOS 26 spillet liggende med svarte felt over og under. Vi dreide simulatorene til venstre, høyre og opp igjen: på iPad og iPhone snur bildet og fyller hele skjermen begge veier. Gjenta med `bash tools/turn.sh iPad=<simulator-id> iPhone=<simulator-id>`. Fysiske enheter er ikke prøvd.
 - Dra og slipp er prøvd med musehendelser, ikke med fingre på en ekte skjerm.
-- Påminnelser: iOS-simulatoren viser spørsmålet om lov. At varselet faktisk kommer, er ikke prøvd på noen telefon. Android-delen er bare kompilert. Planlagte varsler på Android forsvinner hvis telefonen startes på nytt.
+- Varsler: ingen har sett et komme på en telefon ennå. Android-delen er bare kompilert.
 - Balansen er simulert med spillere som aldri nøler. Ekte spillere er ikke prøvd.
 - Pakker sendes, varer lages og dyr stelles på serveren. Uten nett virker bare øving.
 - Ada og verktøyene er spill, ikke veterinærråd. Ingen fagperson har sett på dem.

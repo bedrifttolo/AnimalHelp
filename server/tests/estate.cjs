@@ -148,7 +148,7 @@ function shelter(lvl, coins = 1e7) {
 }
 // What it all costs. A steady player with three visits a day earns less than 9,500 coins a day at the top.
 {
-  const income = (l) => Math.min(10200, 1200 + 130 * l),
+  const income = (l) => Math.min(9000, 1200 + 130 * l),
     tiers = [1, 1.6, 2.5, 7, 16, 34];
   let all = 0;
   for (const k in P) {
@@ -169,10 +169,10 @@ function shelter(lvl, coins = 1e7) {
   }
   for (const h of lifeData.house) all += h.cost;
   for (const l of levels) for (const t of tiers) all += l.cost * t;
-  assert.ok(all / 10200 > 3 * 365, "years for a steady player");
-  assert.ok(all / 23900 > 365, "more than a year for eight visits a day");
+  assert.ok(all / 9000 > 3 * 365, "years for a steady player");
+  assert.ok(all / 25000 > 365, "more than a year for eight visits a day");
   console.log(
-    `everything costs ${Math.round(all / 1e6)} million coins: ${Math.round(all / 10200 / 36.5) / 10} years with three visits a day, ${Math.round(all / 23900 / 36.5) / 10} with eight`,
+    `everything costs ${Math.round(all / 1e6)} million coins: ${Math.round(all / 9000 / 36.5) / 10} years with three visits a day, ${Math.round(all / 25000 / 36.5) / 10} with eight`,
   );
 }
 // Our own numbers have to make sense beside each other.

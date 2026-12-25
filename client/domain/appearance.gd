@@ -16,13 +16,27 @@ const CATS = [
 	"british", "russian", "scottish", "mainecoon", "burmese", "forestcat", "abyssinian", "birman", "somali", "turkish",
 	"sphynx", "munchkin", "manx", "devon", "snowshoe", "chartreux", "siberian", "oriental"
 ]
+# Round 15 brought these. They mix with the others after the forty stories, for everybody who arrives from then on.
+const MORE_DOGS = [
+	"havanese", "staffie", "vizsla", "afghan", "jackrussell", "basenji", "shihtzu", "cairn", "boston", "leonberger",
+	"bobtail", "sharpei", "pekingese", "bullterrier", "malinois", "weimaraner", "malamute", "lagotto", "pointer", "lapphund",
+	"ridgeback", "springer", "basset", "scottie", "icelandic", "tatra", "bulldog", "sheltie", "greatdane", "airedale",
+	"roughcollie", "wolfhound", "chowchow", "bloodhound", "dunker", "bichon"
+]
+const MORE_CATS = [
+	"pixiebob", "laperm", "selkirk", "bombay", "american", "singapura", "savannah", "cornish", "mau", "van",
+	"curl", "lykoi", "exotic", "bobtail_cat", "korat", "cymric"
+]
 const DOG_SLOTS = [0, 3, 4, 6, 8]
 const CAT_SLOTS = [1, 2, 5, 7, 9]
 # Ordinary cats have kittens in all colours; the others look like their parent.
 const LITTER = {"housecat": "orange", "tuxedo": "orange", "calico": "housecat", "tortie": "black", "orange": "tortie", "black": "tuxedo"}
 static var known: Dictionary = {}
+static var lines: Dictionary = {}
 # How big a young one is beside a grown animal, by months.
-const GROWTH = [[0, .34], [2, .46], [4, .58], [7, .74], [10, .9], [12, 1.0]]
+const GROWTH = [[0, .36], [2, .50], [4, .62], [7, .78], [10, .90], [12, .95], [18, 1.0]]
+# From the first grey hairs to a venerable age, in months.
+const GREY = {"dog": [66, 156], "cat": [96, 204]}
 # Everyone the player can see now: number -> {"m": months, "kid": months of the little one, "b", "mix", "coat"}.
 static var folk: Dictionary = {}
 
@@ -45,25 +59,50 @@ static func by_id(id: String) -> Dictionary:
 	return known[id]
 
 
-static func breed(index: int, feline: bool, twin := false, classic := false) -> Dictionary:
+# Which list of breeds was in use when this one came.
+static func era(id: int, around: Dictionary) -> int:
+	if id < int(around.get("breedFrom", 0)) or id in around.get("classicPets", []).map(func(n): return int(n)):
+		return 0
+	return 1 if id < int(around.get("wideFrom", 0)) or id in around.get("earlierPets", []).map(func(n): return int(n)) else 2
+
+
+# Who comes, in order. An animal keeps the list that was in use when it came: era 0 is the first one, 1 has eight more
+# breeds and 2 has all of them. The forty stories always start the same way.
+static func line(feline: bool, era: int) -> Array:
+	var key := "%s%d" % [feline, era]
+	if !lines.has(key):
+		var all: Array = CATS if feline else DOGS
+		var old := all.slice(0, -4)
+		var order := old
+		if era > 0:
+			order = all.slice(0, 20) + all.slice(-4) + all.slice(20, -4)
+		if era > 1:
+			var rest := order.slice(20)
+			order = order.slice(0, 20)
+			var more: Array = MORE_CATS if feline else MORE_DOGS
+			for i in more.size():
+				order.append(more[i])
+				if i % 2 and !rest.is_empty():
+					order.append(rest.pop_front())
+			order += rest
+		lines[key] = order
+	return lines[key]
+
+
+static func breed(index: int, feline: bool, twin := false, era := 2) -> Dictionary:
 	if !twin and folk.get(index, {}).has("b"):
 		return by_id(folk[index].b)
-	var list: Array = CATS if feline else DOGS
+	var list := line(feline, era)
 	var slots := CAT_SLOTS if feline else DOG_SLOTS
-	# Preserve the first forty stories. Introduce the new arrivals just after them.
-	var count := list.size() - (4 if classic else 0)
-	var slot := (int(index / 10.0) * 5 + maxi(0, slots.find(index % 10))) % count
-	if !classic and slot >= 20:
-		slot = count - 4 + slot - 20 if slot < 24 else slot - 4
-	var id: String = list[slot]
+	var id: String = list[(int(index / 10.0) * 5 + maxi(0, slots.find(index % 10))) % list.size()]
 	return by_id(LITTER.get(id, id) if twin else id)
 
 
-static func label(index: int, feline: bool, classic := false) -> String:
+static func label(index: int, feline: bool, era := 2) -> String:
 	var mix: Array = folk.get(index, {}).get("mix", [])
 	if mix.size() == 2:
 		return "%s × %s" % [Lang.of(by_id(mix[0])), Lang.of(by_id(mix[1]))]
-	return Lang.of(breed(index, feline, false, classic))
+	return Lang.of(breed(index, feline, false, era))
 
 
 # How far someone has grown, .34 to 1.
@@ -71,6 +110,12 @@ static func grown(index: int, twin := false) -> float:
 	if folk.has(index):
 		return share(folk[index].kid if twin and index % 10 == 7 else folk[index].m)
 	return .74 if young(index, twin) else 1.0
+
+
+# How grey, 0 to 1.
+static func old(index: int, cat: bool) -> float:
+	var g: Array = GREY.cat if cat else GREY.dog
+	return snappedf(clampf(inverse_lerp(g[0], g[1], float(folk.get(index, {}).get("m", 24))), 0, 1), .05)
 
 
 # Kittens come in pairs, a mother brings one, and some dogs are puppies.
@@ -89,23 +134,34 @@ static func collar(choice: int) -> Color:
 	return Color("d8483c") if choice < 0 else Color(COLLARS[choice])
 
 
-static func apply(pet: Node3D, index: int, feline: bool, twin := false, classic := false) -> void:
+# What that colour is called.
+static func colour_name(index: int, feline: bool, era := 2) -> String:
+	var coats: Array = breed(index, feline, false, era).coats
+	return Lang.of(Breeds.COLOURS[coats[posmod(shade(index, feline, false, era), coats.size())][0]])
+
+
+# Which of its breed's real colours this one has. Always the same for the same animal, and never told by anybody else.
+static func shade(index: int, feline: bool, twin := false, era := 2) -> int:
+	var born: Dictionary = folk.get(index, {})
+	if born.has("coat") and !twin:
+		return int(born.coat) + 5 * int(born.get("tint", 0))
+	if era == 0:
+		return 0
+	if era == 1:
+		return posmod(int(index / (56.0 if feline else 80.0)) + (1 if twin else 0), 5)
+	# The stories were written for the first colour. After them it is up to chance.
+	if index < 40 and !twin:
+		return 0
+	return ((index + 1 + (50021 if twin else 0)) * 2654435761 >> 13) & 1023
+
+
+static func apply(pet: Node3D, index: int, feline: bool, twin := false, era := 2) -> void:
 	var grown_ := grown(index, twin)
-	var key := [index, feline, twin, classic, grown_, folk.get(index, {}).get("b", "")]
+	var kid := twin and index % 10 in [2, 7]
+	var grey := 0.0 if kid else old(index, feline)
+	var tint := shade(index, feline, twin, era)
+	var key := [index, feline, twin, era, grown_, grey, folk.get(index, {}).get("b", ""), tint]
 	if pet.get_meta("coat", []) != key:
 		pet.set_meta("coat", key)
-		pet.setup(breed(index, feline, twin, classic), feline, young(index, twin), true, grown_)
-		# Keep the original markings. Subsequent litters and siblings have stable individual colouring.
-		var cycle := int(index / (56.0 if feline else 80.0))
-		var variant := 0 if classic else posmod(cycle + (1 if twin else 0), 5)
-		if folk.get(index, {}).has("coat"):
-			variant = int(folk[index].coat)
-		tone(pet, feline, variant)
-
-
-static func tone(pet: Node3D, feline: bool, variant: int) -> void:
-	var tones := [Vector3.ONE, Vector3(1.09,.88,.72), Vector3(.78,.92,1.08), Vector3(.77,.68,.62), Vector3(1.12,1.06,.94)]
-	pet.fur.set_shader_parameter("coat_tone", tones[variant])
-	if variant:
-		var iris := ["90b767", "d39b46", "71a7bd", "a78d58"] if feline else ["915a32", "c58b42", "684635", "80512e"]
-		pet.eye.set_shader_parameter("iris", Color(iris[variant - 1]))
+		pet.setup(breed(index, feline, twin, era), feline, young(index, twin), true, grown_, grey)
+		pet.colour(tint)

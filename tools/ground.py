@@ -41,7 +41,7 @@ CATALOG={
  'sunseat':I('Solkroken','Sunset Seat','people',3,2,38000,100,'any:sit'),
  'westlight':I('Fyret på Vestpynten','West Point Light','people',3,3,65000,120),
 
- 'doghouse':I('Rødt hundehus','Red doghouse','dog',2,2,60,1,'dog:rest'),
+ 'doghouse':I('Hundehus med blått tak','Blue-roof kennel','dog',2,2,60,1,'dog:rest'),
  'doghouse2':I('Gult hundehus','Yellow doghouse','dog',2,2,60,2,'dog:rest'),
  'doghouse3':I('Blått hundehus','Blue doghouse','dog',2,2,60,3,'dog:rest'),
  'kennels':I('Hunderekke','Kennel row','dog',6,3,240,5,'dog:rest'),
@@ -85,7 +85,7 @@ CATALOG={
  'pond':I('Dam','Pond','green',4,4,180,8,'any:sit'),
  'fountain':I('Fontene','Fountain','green',2,2,150,15,'any:sit'),
  'rock2':I('Mosestein','Mossy rock','green',2,2,25,1,'cat:sit'),
- 'mesh':I('Luftegårdsgjerde','Run fence','path',2,1,12,1),
+ 'mesh':I('Luftegårdsgjerde','Dog yard fence','path',2,1,12,1),
  'meshgate':I('Port','Run gate','path',2,1,20,1,'',1),
  'fence':I('Hvitt stakitt','White fence','path',2,1,10,1),
  'rail':I('Tregjerde','Wooden fence','path',2,1,10,1),
@@ -328,8 +328,21 @@ def dear(p,l):
  return int(round(q/k)*k)
 for _i in CATALOG.values():
  if _i.get('price') and not _i.get('gems') and _i['group']!='flag' and _i['price']<2000 and _i['level']>5:_i['price']=dear(_i['price'],_i['level'])
+# The big collection: prices are set there, from the same curve.
+import more as MORE
+for _k,_l,_nb,_en,_pl,_g,_w,_d,_s,_u,*_x in MORE.DECOR:
+ assert _k not in CATALOG,_k
+ CATALOG[_k]=dict(I(_nb,_en,_g,_w,_d,MORE.cost(_l,_s),_l,_u,*_x),since=MORE.SINCE)
+for _k,_l,_gem,_nb,_en,_pl,_w,_d,_u in MORE.RARE:
+ assert _k not in CATALOG,_k
+ CATALOG[_k]=dict(I(_nb,_en,'rare',_w,_d,0,_l,_u),gems=_gem,since=MORE.SINCE)
+# Late levels without a new recipe, station, toy or outfit get pieces for a complete yard.
+GIFTS={59:'dogbed',60:'cushion',64:'snuffle',83:'catbridge',84:'cattree2',91:'dogpool',93:'ballpit',
+ 101:'agilitystart',102:'hurdle',103:'weave',105:'tube',106:'seesaw',107:'aframe',108:'tires',109:'podium',
+ 111:'rosearch',112:'whiteroses',114:'pinkhydrangea',115:'willow',116:'wishwell',117:'fairylights',118:'gazebo',119:'goldroses'}
+assert all(CATALOG[k]['level']<=n and not CATALOG[k].get('gems') for n,k in GIFTS.items())
 if __name__=="__main__":
- data=dict(coast=COAST,zones=ZONES,roads=ROADS,plots={str(k):v for k,v in PLOTS.items()},docks=DOCKS,wide=WIDE,homes=HOMES,garden=GARDEN,areaof={str(i):area(i) for i in PLOTS},stand=STAND,beds=BEDS,islands=ISLANDS,seasons=SEASONS,wild=WILD,origin=[X0,Z0],map=MAP,catalog=CATALOG,sets=[[list(t) for t in s] for s in SETS])
+ data=dict(gifts={str(k):v for k,v in GIFTS.items()},coast=COAST,zones=ZONES,roads=ROADS,plots={str(k):v for k,v in PLOTS.items()},docks=DOCKS,wide=WIDE,homes=HOMES,garden=GARDEN,areaof={str(i):area(i) for i in PLOTS},stand=STAND,beds=BEDS,islands=ISLANDS,seasons=SEASONS,wild=WILD,origin=[X0,Z0],map=MAP,catalog=CATALOG,sets=[[list(t) for t in s] for s in SETS])
  lines='{\n'+',\n'.join(json.dumps(k)+': '+json.dumps(v,ensure_ascii=False) for k,v in data.items())+'\n}'
  Path('content/ground.json').write_text(lines+'\n')
  Path('server/ground_data.ts').write_text('const groundData: any = '+json.dumps({k:v for k,v in data.items() if k not in('coast','roads')},ensure_ascii=False)+'\n')

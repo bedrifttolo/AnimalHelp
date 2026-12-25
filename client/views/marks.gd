@@ -1,5 +1,6 @@
 extends Control
 # Bubbles over whatever is ready or wanted. They keep the same size at every zoom and can be tapped.
+const Lang = preload("res://domain/lang.gd")
 const Look = preload("res://views/theme.gd")
 const Farm = preload("res://domain/farm.gd")
 const Ground = preload("res://domain/ground.gd")
@@ -41,6 +42,14 @@ func gather() -> void:
 	var now: int = game.api.now()
 	var f: Dictionary = s.farm
 	var plan: Dictionary = game.ground_of(s)
+	if game.picking_den >= 0:
+		var c: Dictionary = game.resident(game.picking_den)
+		if c.has("den"):
+			note(Vector3(c.den[1], 2.9, c.den[2]), "u_cross", "release", 0, true, Lang.say("Frigi", "Release"))
+		for i: int in game.available_homes(game.picking_den):
+			var key := "d%d" % i
+			note(Ground.middle(Ground.info(plan, key)) + Vector3.UP * 1.5, "u_paw", key, 0, true)
+		return
 	for k: String in f.posts:
 		var post: Dictionary = f.posts[k]
 		var at := Ground.middle(Ground.info(plan, "w_" + k)) + Vector3(0, 2.3, 0)
@@ -67,10 +76,15 @@ func gather() -> void:
 		var some: int = open.filter(func(c): return Farm.have(s, c.g) >= int(c.n)).size()
 		note(Vector3(4.6, 1.9, 11.4), "u_check" if open.is_empty() else "u_ferry", "ferry", some, some > 0 or open.is_empty())
 	if s.get("places", {}).get("open", false) and int(s.get("pier", {}).get("n", 1)):
-		note(Vector3(.2, 2.0, 9.6), "u_paw", "pier", int(s.get("pier", {}).get("n", 1)) if int(s.get("pier", {}).get("n", 1)) > 1 else 0, true)
+		note(Vector3(-.1, 1.7, 11.75), "u_paw", "pier", int(s.get("pier", {}).get("n", 1)) if int(s.get("pier", {}).get("n", 1)) > 1 else 0, true)
 	for job: Dictionary in s.get("jobs", []):
 		if int(job.start) <= now:
-			note(game.village.slot(int(job.id)) + Vector3(0, 2.7, 0), "u_build", str(int(job.id)), 0, false, Look.clock(int(job.end) - now, game.en))
+			note(game.village.slot(int(job.id)) + Vector3(0, 2.7, 0), "u_build", str(int(job.id)) if int(job.id) else "h0", 0, false, Look.clock(int(job.end) - now, game.en))
+	for j: Dictionary in s.get("sites", []):
+		if int(j.end) > now:
+			var free: bool = int(j.free) == 1 or game.free_rush()
+			var size: Vector2i = Ground.size_of(j.k) if Ground.Data.CATALOG.has(j.k) else Vector2i.ONE
+			note(Vector3(float(j.x) + size.x / 2.0, 1.9, float(j.z) + size.y / 2.0), "u_bolt" if free else "u_build", "site:%d:%d" % [int(j.x), int(j.z)], 0, free, Lang.say("GRATIS", "FREE") if free else Look.clock(int(j.end) - now, game.en))
 	for k: String in s.get("bowls", {}):
 		if plan.spots.has(k) and int(s.bowls[k].n) <= 0:
 			note(Ground.middle(Ground.info(plan, k)) + Vector3(0, .7, 0), "u_hungry" if s.bowls[k].k == "food" else "u_thirst", k, 0, false, "!")
@@ -83,7 +97,9 @@ func gather() -> void:
 				note(game.work.sights[i].at + Vector3(0, 1.15, 0), "u_paw" if e.id == "escape" else "u_event", "catch:%d" % i, 0, true)
 			else:
 				note(game.work.sights[i].at + Vector3(0, 1.2, 0), "u_event", "event", 0, true)
-	if s.has("find"):
+	var ill := int(s.get("clinic", {}).get("hurt", {}).get("who", -1))
+	# Somebody who is hurt shows that, and not what it has dug up.
+	if s.has("find") and int(s.find.who) != ill:
 		note(int(s.find.who), "u_gift", "dig", 0, true)
 	for x: Dictionary in s.get("nests", []):
 		if x.has("pups") and (!x.get("seen", false) or int(x.out) <= now):
@@ -98,14 +114,14 @@ func gather() -> void:
 		if c.get("partner", false):
 			continue
 		var id := int(c.caseNo)
-		if s.has("find") and int(s.find.who) == id:
+		if s.has("find") and int(s.find.who) == id and id != ill:
 			continue
 		var asks: Array = c.get("asks", [])
-		if game.waiting(c) and int(c.step) != 10:
+		if game.waiting(c) and int(c.step) != 10 and id != ill:
 			pets.append([2, [id, "u_book", "pet:%d" % id, 0, true, "!"]])
 		elif !asks.is_empty() and asks[0] not in ["zoom", "extra"]:
-			var urgent: bool = asks[0] in ["thirsty", "hungry"]
-			pets.append([0 if urgent else 3, [id, Life.ASKS[asks[0]][0], "pet:%d" % id, 0, false, "!" if urgent else ""]])
+			var urgent: bool = asks[0] in ["thirsty", "hungry", "hurt"]
+			pets.append([-1 if asks[0] == "hurt" else 0 if urgent else 3, [id, Life.ASKS[asks[0]][0], "pet:%d" % id, 0, false, "!" if urgent else ""]])
 		elif c.has("wish") and int(c.wish.at) <= now:
 			var w: Dictionary = c.wish
 			var ok: bool = w.g == "" or Farm.have(s, w.g) > 0

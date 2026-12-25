@@ -1,6 +1,7 @@
 extends Control
-# The first thing anyone sees: the shelter crew in front of the houses, the logo, and a bar with good advice while
-# the island is made ready. New players press Play, everyone else walks straight in.
+# The first thing anyone sees: the player's own character and animals in front of the houses, the logo, and a bar with
+# good advice while the island is made ready. New players press Play, everyone else walks straight in.
+# It is up before the game itself has been fetched, see views/boot.gd, so until then there is no game to ask.
 const Lang = preload("res://domain/lang.gd")
 const Look = preload("res://views/theme.gd")
 const TIPS = [
@@ -11,12 +12,18 @@ const TIPS = [
 	["Om sommeren er et bad det beste mot varmen.", "A dip in the tub feels good on a hot day."],
 	["Et stort hovedhus gir plass til flere dyr og flere bygg.", "A bigger main house makes room for more animals and buildings."],
 	["Hold inne og dra for å flytte et hus.", "Press and hold a building, then drag it into place."],
-	["Nye valper og kattunger trenger vaksine hos Ada.", "New puppies and kittens need a vaccine from Ada."],
+	["Nye valper og kattunger trenger vaksine hos Daria.", "New puppies and kittens need a vaccine from Daria."],
 	["Noen dyr vil bli for alltid. Du velger selv hvem.", "You can give an animal a permanent home on the island."],
 	["Fra nivå 55 kan du bygge vest på øya.", "At level 55, you can start building on the west coast."],
 	["Rydd stubber og steiner for å få mer plass.", "Clear stumps and rocks to make more room."]
 ]
+const Ahead = preload("res://services/ahead.gd")
 var game: Node
+# The shelter as it was the last time, and whether the player wants things to keep still.
+var kept: Dictionary = {}
+var quiet := false
+var crew: TextureRect
+var stage := Control.new()
 var art := TextureRect.new()
 var sky := ColorRect.new()
 var logo := TextureRect.new()
@@ -27,6 +34,7 @@ var tip: Label
 var choices := VBoxContainer.new()
 var corner := HBoxContainer.new()
 var clock := 0.0
+var tips_at := 0.0
 var share := 0.0
 var goal := .35
 var waiting := false
@@ -42,8 +50,16 @@ func setup() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	var month: int = Time.get_datetime_dict_from_system().month
 	var cold := month in [12, 1, 2]
-	for c: Control in [sky, art, shade]:
-		add_child(c)
+	if game:
+		quiet = game.reduced
+		kept = game.api.cached()
+	add_child(sky)
+	sky.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	sky.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(stage)
+	add_child(shade)
+	stage.add_child(art)
+	for c: Control in [stage, art, shade]:
 		c.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 	sky.material = ShaderMaterial.new()
@@ -51,25 +67,25 @@ func setup() -> void:
 	if cold:
 		sky.material.set_shader_parameter("high", Color("6fa9cf"))
 		sky.material.set_shader_parameter("low", Color("e9f1f4"))
-	if game.reduced:
+	if quiet:
 		sky.material.set_shader_parameter("pace", 0.0)
 	art.texture = load("res://art/start-%s.webp" % ("winter" if cold else "summer"))
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var g := Gradient.new()
-	g.colors = [Color(.05, .12, .16, 0), Color(.05, .12, .16, .72)]
+	g.colors = [Color(.05, .12, .16, 0), Color(.05, .12, .16, .60)]
 	var t := GradientTexture2D.new()
 	t.gradient = g
-	t.fill_from = Vector2(0, .62)
+	t.fill_from = Vector2(0, .80)
 	t.fill_to = Vector2(0, 1)
 	shade.texture = t
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(snow)
 	snow.kind = "w" if cold else "s" if month < 6 else "u" if month < 9 else "a"
-	snow.visible = !game.reduced
+	snow.visible = !quiet
 	add_child(garland)
 	garland.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	garland.still = game.reduced
+	garland.still = quiet
 	add_child(logo)
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -87,6 +103,20 @@ func setup() -> void:
 	add_child(bar)
 	bar.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	say()
+	if DisplayServer.get_name() != "headless":
+		invite()
+
+
+# Everybody comes walking in as soon as they have been fetched.
+func invite() -> void:
+	const FILE = "res://views/crew.gd"
+	await Ahead.all([FILE], get_tree())
+	if leaving or !is_inside_tree():
+		return
+	crew = load(FILE).new()
+	stage.add_child(crew)
+	crew.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	crew.setup(kept, quiet)
 
 
 func words(nb: String, en: String) -> String:
@@ -122,6 +152,8 @@ func button(parent: Node, text: String, color: Color, act: Callable, big := fals
 func done() -> void:
 	loaded = true
 	goal = 1.0
+	if crew:
+		crew.hurrah()
 
 
 func clear() -> void:
@@ -190,7 +222,9 @@ func leave() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clear()
 	game.cover = null
-	if game.reduced or DisplayServer.get_name() == "headless":
+	if crew:
+		crew.leaving = true
+	if quiet or DisplayServer.get_name() == "headless":
 		queue_free()
 		return
 	pivot_offset = size / 2
@@ -207,31 +241,36 @@ func _process(dt: float) -> void:
 	last = tick
 	passed = minf(passed, 1.0)
 	clock += passed
-	share = move_toward(share, goal, passed * (.75 if loaded else .22))
-	if loaded and share >= 1 and !waiting and !leaving and clock > 1.6:
+	# Never quite still: it creeps on while it waits, and runs when something has come.
+	share = move_toward(share, goal, passed * (.9 if loaded else .30 if share < goal - .06 else .03))
+	if tips_at < clock and !waiting and !loaded:
+		tips_at = clock + 4.5
+		if clock > 1:
+			say()
+	if loaded and game and share >= 1 and !waiting and !leaving and clock > 1.6:
 		if game.s.is_empty() or int(game.s.step) == 0 and int(game.s.caseNo) == 0:
 			offer()
 		else:
 			leave()
-	var edge: Rect2 = game.edge
+	var edge := rim()
 	# The logo falls in and swings to rest.
 	var wide := minf(size.x * .44, 560)
 	var tall := wide * .512
-	var fall := 1.0 if game.reduced else 1 - exp(-clock * 5.5) * cos(clock * 11)
+	var fall := 1.0 if quiet else 1 - exp(-clock * 5.5) * cos(clock * 11)
 	logo.size = Vector2(wide, tall)
 	logo.pivot_offset = logo.size / 2
 	if garland.feast == "":
-		var plan: Dictionary = game.api.cached().get("fest", {})
+		var plan: Dictionary = kept.get("fest", {})
 		if plan.get("now", "") != "" and int(plan.until) > Time.get_unix_time_from_system() and size.x > 0:
 			garland.hang(plan.now, Rect2(-20, -8, size.x + 40, 10))
 		else:
 			garland.feast = "-"
 			garland.visible = false
 	logo.position = Vector2((size.x - wide) / 2, lerpf(-tall, 14 + edge.position.y, fall))
-	logo.rotation = 0.0 if game.reduced else sin(clock * 1.3) * .010
-	if !game.reduced:
-		art.pivot_offset = Vector2(size.x / 2, size.y)
-		art.scale = Vector2.ONE * (1.03 + .012 * sin(clock * .45))
+	logo.rotation = 0.0 if quiet else sin(clock * 1.3) * .010
+	if !quiet:
+		stage.pivot_offset = Vector2(size.x / 2, size.y)
+		stage.scale = Vector2.ONE * (1.03 + .012 * sin(clock * .45))
 	sky.material.set_shader_parameter("wide", size.x / maxf(1, size.y))
 	tip.size = Vector2(size.x - 80, 30)
 	tip.position = Vector2(40, size.y - 48 - edge.size.y)
@@ -239,6 +278,17 @@ func _process(dt: float) -> void:
 	choices.position = Vector2((size.x - choices.size.x) / 2, size.y - choices.size.y - (62 if tip.text != "" else 26) - edge.size.y)
 	corner.reset_size()
 	corner.position = Vector2(size.x - corner.size.x - 20 - edge.size.x, 18 + edge.position.y)
+
+
+# What the camera cutout and the home bar take, also before the game can tell.
+func rim() -> Rect2:
+	if game:
+		return game.edge
+	if !OS.has_feature("mobile"):
+		return Rect2()
+	var safe := Rect2(DisplayServer.get_display_safe_area())
+	var by := size / Vector2(DisplayServer.window_get_size()).max(Vector2.ONE)
+	return Rect2(safe.position * by, (size - safe.end * by).max(Vector2.ZERO)) if safe.has_area() else Rect2()
 
 
 # The bar lies on top of the picture, so it is drawn by a child.
@@ -253,10 +303,10 @@ class Bar:
 
 
 	func _draw() -> void:
-		var r := Rect2(size.x / 2 - 220, size.y - 98 - home.game.edge.size.y, 440, 38)
+		var r := Rect2(size.x / 2 - 220, size.y - 98 - home.rim().size.y, 440, 38)
 		draw_style_box(home.well, r)
 		var w: float = (r.size.x - 10) * home.share
 		if w > 26:
 			draw_style_box(home.fill, Rect2(r.position + Vector2(5, 5), Vector2(w, r.size.y - 10)))
-		var hop := absf(sin(home.clock * 7)) * 5 if !home.game.reduced else 0.0
+		var hop := absf(sin(home.clock * 7)) * 5 if !home.quiet else 0.0
 		draw_texture_rect(Look.icon("u_paw"), Rect2(r.position + Vector2(maxf(4, w - 24), -11 - hop), Vector2(54, 54)), false)

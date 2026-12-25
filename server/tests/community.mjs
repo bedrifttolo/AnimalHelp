@@ -48,8 +48,10 @@ const visit = await a.act("visit", b);
 assert.equal(visit.code, "OK");
 assert.deepEqual(Object.keys(visit.snapshot).sort(), [
   "at",
+  "beds",
   "built",
   "classicPets",
+  "earlierPets",
   "folk",
   "ground",
   "house",
@@ -65,8 +67,12 @@ assert.deepEqual(Object.keys(visit.snapshot).sort(), [
 // Only how the houses look: nothing about money or what is being made.
 assert(Object.values(visit.snapshot.stars).every((n) => n >= 1 && n <= 5));
 assert.equal(visit.snapshot.map, "fjord");
+// Which crop and how tall, not what is in the storage.
+assert(visit.snapshot.beds.every((b) => b === "" || /^c_[a-z]+_[123]$/.test(b)));
 assert(
-  visit.snapshot.classicPets.every((n) => visit.snapshot.pets.includes(n)),
+  visit.snapshot.classicPets
+    .concat(visit.snapshot.earlierPets)
+    .every((n) => visit.snapshot.pets.includes(n)),
 );
 assert.equal((await a.act("heart", b)).code, "OK");
 assert.equal((await a.act("heart", b)).code, "LIMIT");

@@ -189,6 +189,7 @@ function asks(s: Data, c: Data, now: number, season: string): string[] {
   if (l.hair > 75) list.push("hair");
   if (l.nails > 75) list.push("nails");
   if (l.energy > 92) list.push("zoom");
+  healthAsks(s, c, list, now);
   return list;
 }
 // How well an animal is looked after, from 0 to 100. Families look at this, never at money spent.
@@ -297,7 +298,7 @@ function familyVisit(s: Data, now: number) {
       c.caseNo % 10 !== 3 &&
       c.vet &&
       c.owner &&
-      !c.kept,
+      !c.kept && !c.mine,
   );
   if (!ready.length) {
     s.familyAt = now + HOUR;
@@ -317,6 +318,12 @@ function familyVisit(s: Data, now: number) {
     who: Math.floor(dice(s, "face2", no) * 60),
     picks: picks,
     until: now + 8 * HOUR,
+    offers: offersFor(
+      s,
+      housemates(s).filter((c) => picks.indexOf(c.caseNo) >= 0),
+      "visit",
+      no,
+    ),
   };
 }
 function life(s: Data, now: number) {
@@ -341,16 +348,21 @@ function life(s: Data, now: number) {
     s.house = h;
   }
   for (const c of [s].concat(s.residents || []))
-    if (!c.life && c.caseNo > 0 && c.step < 14 && !(c === s && s.step === 15))
+    if (!c.life && c.caseNo > 0 && c.step < 14) {
       c.life = newLife(s, c.caseNo, now);
+      // Intake, the yard and the care room share one coat even before the first bath.
+      if (c.step <= 5) c.life.coat = 12;
+    }
   helpersWork(s, now, cal.season);
   dine(s, now, cal.season);
+  health(s, now);
   const many = housemates(s).length;
   for (const c of [s].concat(s.residents || []))
     if (c.life) {
       drift(c.life, now, cal.season, many);
       c.asks = c.partner || c === s ? [] : asks(s, c, now, cal.season);
       c.well = welfare(c.life);
+      if (c.life.health) c.life.stamps = stamps(s, c, now);
     }
   if (s.caseNo < 1) return;
   if (s.event && s.event.until <= now) closeEvent(s, s.event.until, false);
@@ -384,9 +396,8 @@ function life(s: Data, now: number) {
     }
   }
   if (s.family) {
-    const here = housemates(s).map((c) => c.caseNo);
-    s.family.picks = s.family.picks.filter((n: number) => here.indexOf(n) >= 0);
-    if (s.family.until <= now || !s.family.picks.length) {
+    const here = housemates(s).filter(c => !c.kept && !c.mine).map(c => c.caseNo);
+    if (s.family.until <= now || !s.family.picks.length || s.family.picks.some((n: number) => here.indexOf(n) < 0)) {
       delete s.family;
       s.familyAt = now + HOUR;
     }
@@ -428,7 +439,7 @@ function shop(s: Data, it: Data, key: string, confirmed: string, now: number) {
   else credit(s, key + ":" + s.revision, -cost, now);
 }
 // Moves one animal's case into the hand, so the ordinary story rules decide, and puts the old one back.
-function adopt(s: Data, no: number, now: number): number {
+function adopt(s: Data, no: number, now: number, o?: Data): number {
   const kept: Data = {},
     before = s.coins;
   for (const k of caseFields) kept[k] = s[k];
@@ -438,9 +449,14 @@ function adopt(s: Data, no: number, now: number): number {
   // Nobody becomes a memory page because a family came by.
   if (kindOf(no, s.home) === "memory") s.home = 0;
   s.needs = s.needs.map((v: number, i: number) => Math.max(v, i ? 70 : 84));
-  const well = s.life.well || welfare(s.life);
+  const well = s.life.well || s.well || welfare(s.life);
+  delete s.suitors;
+  const c: Data = {};
+  for (const k of caseFields) if (s[k] !== undefined) c[k] = s[k];
   settle(s, now);
-  s.album[s.album.length - 1].name = s.life.name;
+  const page = s.album[s.album.length - 1];
+  page.name = s.life.name;
+  if (o) moved(s, o, page, c, now);
   for (const k of caseFields)
     if (kept[k] === undefined) delete s[k];
     else s[k] = kept[k];
@@ -448,8 +464,16 @@ function adopt(s: Data, no: number, now: number): number {
     (s.coins - before) * (well / 100) * (0.2 + level(s.xp) / 30),
   );
 }
+// Filling a bowl counts when it was needed, or once in a while. Swapping the food back and forth earns nothing.
+function filled(s: Data, b: Data, low: boolean, now: number) {
+  if (now - (b.paid || 0) < (low ? 600 : 2 * HOUR)) return;
+  b.paid = now;
+  count(s, "fill");
+  award(s, 2);
+}
 function lifeAction(s: Data, a: string, now: number): boolean {
   if (a.indexOf(":") < 0 && a !== "waterall" && a !== "greet") return false;
+  if (healthAction(s, a, now)) return true;
   const p = a.split(":"),
     lvl = level(s.xp),
     small = (c: Data, stat: string, xp: number) => {
@@ -480,7 +504,8 @@ function lifeAction(s: Data, a: string, now: number): boolean {
       return true;
     }
     case "fill": {
-      const b = spare(s.bowls, p[1]);
+      const b = spare(s.bowls, p[1]),
+        low = b.n <= lifeData.bowls[b.k].cap / 2;
       if (b.k === "water") {
         if (b.n >= lifeData.bowls.water.cap) throw Error("FULLUP");
         b.n = lifeData.bowls.water.cap;
@@ -499,22 +524,21 @@ function lifeAction(s: Data, a: string, now: number): boolean {
         b.n += n;
       }
       b.at = now;
-      count(s, "fill");
-      award(s, 2);
+      filled(s, b, low, now);
       return true;
     }
     case "waterall": {
       let some = 0;
       for (const k in s.bowls) {
-        const b = s.bowls[k];
+        const b = s.bowls[k],
+          low = b.n <= lifeData.bowls.water.cap / 2;
         if (b.k !== "water" || b.n >= lifeData.bowls.water.cap) continue;
         b.n = lifeData.bowls.water.cap;
         b.at = now;
+        filled(s, b, low, now);
         some++;
       }
       if (!some) throw Error("FULLUP");
-      count(s, "fill", some);
-      award(s, 2);
       return true;
     }
     case "newbowl": {
@@ -587,8 +611,9 @@ function lifeAction(s: Data, a: string, now: number): boolean {
     case "bath": {
       const c = resident(s, p[1]),
         l = c.life;
-      if (l.coat >= 85 && l.temp >= 60) throw Error("CLEAN");
-      // Plain water always works. Shampoo makes the coat shine and smells good.
+      // Plain water takes the dirt off, and a coat that is only rinsed is not washed again before it needs it. Shampoo
+      // makes it shine and smells good.
+      if (l.coat >= (p[2] ? 85 : 70) && l.temp >= 60) throw Error("CLEAN");
       let shine = 78;
       if (p[2]) {
         const soap = spare(lifeData.meals, p[2]);
@@ -597,6 +622,7 @@ function lifeAction(s: Data, a: string, now: number): boolean {
         shine = 100;
       }
       l.coat = Math.max(l.coat, shine);
+      l.washed = now;
       if (s.season === "u") l.temp = 100;
       c.needs[2] = Math.max(c.needs[2], shine);
       small(c, "bath", p[2] ? 7 : 4);
@@ -619,10 +645,11 @@ function lifeAction(s: Data, a: string, now: number): boolean {
       if (c.life.hair < 30 && c.life.style === p[2]) throw Error("CLEAN");
       if (cut.price)
         credit(s, "style:" + p[2] + ":" + s.revision, -cut.price, now);
-      const due = c.life.hair >= 50;
+      const hair = c.life.hair;
       c.life.hair = 0;
       c.life.style = p[2];
-      small(c, "clip", due ? 7 : 1);
+      // A new look on short hair is only for fun.
+      if (hair >= 30) small(c, "clip", hair >= 50 ? 7 : 1);
       eventCheck(s, now);
       return true;
     }
@@ -643,10 +670,11 @@ function lifeAction(s: Data, a: string, now: number): boolean {
       return true;
     }
     case "vax": {
-      // Always free. Three visits, three days and then a month apart.
+      // Three visits, three days and then a month apart. Free for a new shelter, later one dose from the cupboard each time.
       const c = resident(s, p[1]),
         l = c.life;
       if (l.shots >= 3 || l.vaxAt > now) throw Error("WAIT");
+      if (clinicOf(s, now).first) useUp(s, "dose", now);
       l.shots++;
       l.vaxAt = now + [0, 3, 30, 0][l.shots] * 86400;
       c.needs[0] = Math.min(100, c.needs[0] + 5);
@@ -661,11 +689,24 @@ function lifeAction(s: Data, a: string, now: number): boolean {
         throw Error("TASTE");
       if (c.life.energy < 25) throw Error("TIRED");
       const zoom = c.life.energy > 92;
+      c.life.favoriteToy = p[2];
       c.life.energy = Math.max(0, c.life.energy - 60);
       c.life.coat = Math.max(floorAt, c.life.coat - 4);
       if (toy.how === "splash") c.life.temp = 100;
       c.needs[5] = Math.min(100, c.needs[5] + 14);
       small(c, "play", zoom ? 6 : 3);
+      eventCheck(s, now);
+      return true;
+    }
+    case "frolic": {
+      // Three things in the playroom: free play, a little less tiring and a little less worth than a game with a toy.
+      const c = resident(s, p[1]);
+      if (c.life.energy < 25) throw Error("TIRED");
+      const zoom = c.life.energy > 92;
+      c.life.energy = Math.max(0, c.life.energy - 45);
+      c.life.coat = Math.max(floorAt, c.life.coat - 3);
+      c.needs[5] = Math.min(100, c.needs[5] + 10);
+      small(c, "play", zoom ? 5 : 2);
       eventCheck(s, now);
       return true;
     }
@@ -678,10 +719,17 @@ function lifeAction(s: Data, a: string, now: number): boolean {
         let used = 0;
         for (const r of s.residents)
           if (r !== c && r.life && r.life.wear[p[2]] === p[3]) used++;
+        if (s.step < 14 && s.life && s.life.wear[p[2]] === p[3]) used++;
         if (used >= (s.closet[p[3]] || 0)) throw Error("STOCK");
+        const day = Math.floor(now / 86400);
+        // Neck, head and body count once a day each. Trying on everything in the cupboard is allowed, but only for fun.
+        if (!c.life.dressed || c.life.dressed[0] !== day) c.life.dressed = [day];
+        if (c.life.wear[p[2]] !== p[3] && c.life.dressed.indexOf(p[2]) < 0) {
+          c.life.dressed.push(p[2]);
+          count(s, "dress");
+        }
         c.life.wear[p[2]] = p[3];
         if (w.warm && s.season === "w") c.life.temp = 100;
-        count(s, "dress");
       } else delete c.life.wear[p[2]];
       eventCheck(s, now);
       return true;
@@ -696,8 +744,12 @@ function lifeAction(s: Data, a: string, now: number): boolean {
         /[0-9!-&(-,.\/:-@\[-`{-\u00bf\u2000-\u2fff]/.test(text)
       )
         throw Error("NAME");
+      // One animal is one name day, however often it changes.
+      if (c.life.name !== text && !c.life.named) {
+        c.life.named = 1;
+        count(s, "named");
+      }
       c.life.name = text;
-      count(s, "named");
       return true;
     }
     case "buytoy": {
@@ -755,7 +807,8 @@ function lifeAction(s: Data, a: string, now: number): boolean {
       s.jobs.push({
         id: 0,
         tier: s.house + 1,
-        cost: h.cost,
+        // Paid with diamonds, like any other building: nothing comes back in coins.
+        cost: s.swap === undefined ? h.cost : 0,
         start: now,
         end: now + h.time,
         version: 2,
@@ -808,15 +861,29 @@ function lifeAction(s: Data, a: string, now: number): boolean {
       if (!f || Number(p[1]) !== f.no) throw Error("ACTION");
       if (p[0] === "adopt") {
         for (const n of f.picks)
-          if (!groomed(resident(s, n))) throw Error("CARE");
+          if (resident(s, n).kept || resident(s, n).mine || !groomed(resident(s, n))) throw Error("CARE");
+        // adopt:<visit>[:<which family>]
+        const o = f.offers ? f.offers[Number(p[2] || 0)] : null,
+          start = s.coins,
+          rate = o ? rateOf(s, o) : 1,
+          friends = f.picks.map((n: number) => JSON.parse(JSON.stringify(resident(s, String(n))))),
+          base = gifts(s, friends);
+        if (f.offers && !o) throw Error("ACTION");
         let extra = 0;
-        for (const n of f.picks) extra += adopt(s, n, now);
+        for (const n of f.picks) extra += adopt(s, n, now, o);
         if (themed(s, 4)) extra = Math.round(extra * 1.25);
-        if (extra > 0) credit(s, "family:" + f.no, extra, now);
+        // Their own offer, to the coin, as it stood on the screen.
+        if (o)
+          extra =
+            Math.round((s.coins - start + extra) * rate) - (s.coins - start);
+        if (extra) credit(s, "family:" + f.no, extra, now);
+        if (o) homeHeart(s, o, f.offers, friends, base, now);
         count(s, "adopted", f.picks.length);
         transfer(s);
         luck(s, "family");
       }
+      // Saying no when nobody was right takes some heart too.
+      else if (f.offers && f.offers.every((o: Data) => o.fit < 58)) hearts(s, 2, "wait", now, f.picks[0]);
       delete s.family;
       s.familyAt = now + Math.round((1.5 + 2.5 * dice(s, "next", f.no)) * HOUR);
       return true;
@@ -832,7 +899,9 @@ function lifeAction(s: Data, a: string, now: number): boolean {
     case "keep": {
       // A favourite can be kept back from visiting families.
       const c = resident(s, p[1]);
+      if (c.mine) throw Error("ACTION");
       c.kept = !c.kept;
+      if (c.kept) withdrawVisit(s, c.caseNo, now);
       return true;
     }
   }

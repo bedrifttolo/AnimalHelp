@@ -35,7 +35,7 @@ EVENTS=[
 ('toysgift','En kasse med leker','A box of toys','Barnehagen har samlet inn leker til oss.','The kindergarten has collected toys for us.',6,'wsua','pick',0,0,'',
  pick('Del med nabosenteret','Share with the shelter next door','De sendte et kort med poteavtrykk som takk.','They sent a thank-you card with paw prints.',70,34),
  pick('La alle leke nå','Let everyone play now','Full fest på tunet. En ball mangler fortsatt.','A party in the yard. One ball is still missing.',0,24,'','play')),
-('vetstudent','Ada har fått en lærling','Ada has an apprentice','En student vil lære. Hvor skal vi begynne?','A student wants to learn. Where do we begin?',7,'wsua','pick',0,0,'',
+('vetstudent','Daria har fått en lærling','Daria has an apprentice','En student vil lære. Hvor skal vi begynne?','A student wants to learn. Where do we begin?',7,'wsua','pick',0,0,'',
  pick('Å roe et nervøst dyr','Calming a nervous animal','Rolig stemme, god tid. Det klarte de fint sammen.','A soft voice and plenty of time. They did beautifully together.',0,36,'','trust'),
  pick('Å legge en myk bandasje','Wrapping a soft bandage','Den første ble litt stor. Den andre satt perfekt.','The first one was a little big. The second was perfect.',50,28)),
 ('ducklings','Andunger på vei','Ducklings crossing','Åtte dunballer vil over veien akkurat når varebilen skal ut.','Eight balls of fluff want to cross just as the van is leaving.',5,'su','pick',0,0,'',
@@ -59,7 +59,7 @@ EVENTS=[
 ('firstwarm','Første varme dag','First warm day','Sola er tilbake. Hva finner vi på?','The sun is back. What shall we do?',4,'s','pick',0,0,'',
  pick('Tur på stranda','A trip to the beach','Sand i pelsen og glade ører hele veien hjem.','Sand in every coat and happy ears all the way home.',0,28,'','play'),
  pick('Piknik på tunet','Picnic in the yard','Pleddet varte i fire minutter. Så satt alle på det.','The blanket lasted four minutes. Then everyone sat on it.',0,28,'','trust')),
-('secret','Noen har en hemmelighet','Someone has a secret','To av vennene våre har holdt tett sammen i det siste. Ada tror det kommer små!','Two of our friends have been very close lately. Ada thinks little ones are on the way!',8,'wsua','litter',0,40,''),
+('secret','Noen har en hemmelighet','Someone has a secret','To av vennene våre har holdt tett sammen i det siste. Daria tror det kommer små!','Two of our friends have been very close lately. Daria thinks little ones are on the way!',8,'wsua','litter',0,40,''),
 ('mother','En rund mage på trappa','A round belly at the door','Noen snart-mor trenger et trygt sted, og det haster litt.','A mother-to-be needs a safe place, and rather soon.',8,'wsua','stray',0,45,''),
 ]
 # Tasks of the day. stat, nb, en (with %d), level, how many at that level, one more for every so many levels, most, where to look, picture
@@ -71,7 +71,9 @@ TODAY=[('groom:comb','Gre %d dyr','Brush %d animals',2,2,14,6,'pet','u_comb'),('
 ('fill','Fyll %d fellesskåler','Refill %d shared bowls',2,2,40,4,'w_dish0','w_dish'),('crate','Fyll %d fergekasser','Fill %d ferry crates',10,2,20,6,'ferry','u_ferry'),
 ('take','Hent %d ting fra garn, kasser og kuber','Collect %d things from nets, boxes and hives',4,3,6,20,'w_net','w_net'),('dress','Kle på %d dyr','Dress %d animals',10,1,30,3,'shop:wear','u_hanger'),
 ('event','Ordne opp i %d hendelse','Sort out %d surprise',3,1,200,1,'event','u_event'),('groom:tuck','Bre pledd over %d som sover','Tuck in %d sleeping animals',5,1,20,4,'sleeper','g_blanket'),
-('groom:nails','Klipp klørne på %d dyr','Trim the nails of %d animals',8,1,40,3,'pet','u_nails')]
+('groom:nails','Klipp klørne på %d dyr','Trim the nails of %d animals',8,1,40,3,'pet','u_nails'),
+('groom:teeth','Børst tennene på %d dyr','Brush the teeth of %d animals',9,1,40,3,'teeth','t_toothbrush'),('groom:exam','Ta helsesjekk av %d dyr','Give %d animals a check-up',12,1,50,2,'exam','t_stetho'),
+('groom:pals','La %d dyr leke sammen','Let %d animals play together',4,2,30,8,'pals','u_paw')]
 # One theme for each weekday, Monday first. The bonus itself is in the rules.
 THEMES=[('Pakkemandag','Parcel Monday','Pakker gir 25 % flere mynter','Parcels pay 25% more coins','w_orders'),
 ('Spatirsdag','Spa Tuesday','Dobbel erfaring for bad, børsting og klipp','Double experience for baths, brushing and trims','u_soap'),
@@ -84,12 +86,14 @@ THEMES=[('Pakkemandag','Parcel Monday','Pakker gir 25 % flere mynter','Parcels p
 NEST=dict(level=8,needs=dict(wool=2,oats=4),carry=172800,nurse=172800,rest=1209600,youngest=12,oldest=dict(f=96,m=144),built=16,house=8)
 # f, m or - for the two who came together, by story.
 SEX='fm-fmfmfmf'+'mf-mffmfmf'+'fm-mmfffmf'+'mf-mffmfmf'
+# An app from before round 15 has no drawing of the newest breeds and shows the one that is most like it.
+LIKE={'bulldog':'frenchie','boston':'frenchie','greatdane':'doberman','malinois':'shepherd','weimaraner':'labrador','vizsla':'labrador','springer':'spaniel','basset':'beagle','bloodhound':'beagle','jackrussell':'beagle','bullterrier':'boxer','staffie':'boxer','malamute':'husky','shihtzu':'maltese','havanese':'maltese','bichon':'poodle','cairn':'westie','scottie':'schnauzer','airedale':'schnauzer','sheltie':'collie','roughcollie':'collie','bobtail':'newfoundland','afghan':'setter','chowchow':'samoyed','sharpei':'pug','ridgeback':'labrador','leonberger':'golden','pointer':'dalmatian','pekingese':'pomeranian','basenji':'shiba','wolfhound':'greyhound','lagotto':'poodle','lapphund':'buhund','icelandic':'buhund','dunker':'elkhound','tatra':'samoyed','singapura':'abyssinian','bombay':'black','cornish':'devon','selkirk':'british','laperm':'somali','american':'housecat','exotic':'british','mau':'bengal','savannah':'bengal','korat':'russian','van':'turkish','bobtail_cat':'calico','curl':'housecat','lykoi':'black','pixiebob':'housecat','cymric':'manx'}
 def roster():
  '''Who the pier brings, in order, and the crosses. The lists live with the pictures; the rules only read them.'''
  look=Path('client/domain/appearance.gd').read_text();made=Path('client/domain/breeds.gd').read_text()
  import json
  names=lambda c:re.findall(r'"(\w+)"',re.search(r'const '+c+r' = \[\n(.*?)\n\]',look,re.S).group(1))
- return dict(dogs=names('DOGS'),cats=names('CATS'),recipes=json.loads(re.search(r'const RECIPES = (.*)',made).group(1)))
+ return dict(dogs=names('DOGS'),cats=names('CATS'),more=dict(dogs=names('MORE_DOGS'),cats=names('MORE_CATS')),like=LIKE,recipes=json.loads(re.search(r'const RECIPES = (.*)',made).group(1)))
 def data():
  assert len(SEX)==40 and len(THEMES)==7
  for t in TODAY:assert '%d' in t[1] and '%d' in t[2]

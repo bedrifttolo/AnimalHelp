@@ -53,4 +53,14 @@ assert.equal(
   "OK",
 );
 assert.equal((await enter(false)).status, 404);
+// Passwords are only for accounts made on the owner's side. Nobody can sign up with an e-mail address, or add one.
+const mail = { email: device + "@example.invalid", password: "a long password" };
+assert.equal((await post("account/authenticate/email?create=true", key, mail)).status, 404);
+const other = "Bearer " + (await enter(true)).body.token;
+assert((await post("account/link/email", other, mail)).status >= 400);
+// The name others see can only be set by the game's own rules.
+const renamed = await fetch(root + "account", { method: "PUT", headers: { Authorization: other, "Content-Type": "application/json" }, body: JSON.stringify({ display_name: "Tolo (Owner)" }) });
+assert(renamed.status >= 400, "a shown name past the rules");
+await post("rpc/harbor?unwrap=true", other, { protocol: 1, action: "load", revision: 0, command_id: device });
+assert.equal((await post("rpc/online?unwrap=true", other, { protocol: 1, action: "erase", sure: "erase" })).body.code, "OK");
 console.log("PASS accounts");

@@ -70,6 +70,8 @@ func start() -> void:
 	for tick in 12000:
 		if tick == 6000:
 			early = poses.duplicate()
+			# On the way into a kennel everybody stands for a moment.
+			early.erase("stand")
 			for pet in game.residents.pets:
 				pet.data.needs[3] = 88.0
 		game.residents.stamp = 0
@@ -78,9 +80,14 @@ func start() -> void:
 			var p: Vector3 = pet.node.position
 			var cell := Vector2i(floori(p.x), floori(p.z))
 			check(game.residents.grid.is_in_boundsv(cell), "inside yard")
-			check(!game.residents.grid.is_point_solid(cell), "outside houses")
+			# Whoever uses a thing is on it or in it, and no further away than its own ground and one step.
+			if pet.visit.is_empty():
+				check(!game.residents.grid.is_point_solid(cell), "outside houses")
+			else:
+				check(p.distance_to(pet.visit.spot.at) < 4.6, "by the thing it uses")
 			walked[str(pet.id) + str(cell)] = true
 			poses[pet.node.pose] = true
+	print("%d cells, %d cautious poses %s, %d in all" % [walked.size(), early.size(), early.keys(), poses.size()])
 	check(walked.size() > 30 and early.size() <= 5 and poses.size() >= 9, "trust changes behaviour")
 	print("PASS yard • residents, tap, resume, full center, ", walked.size(), " cells, ", early.size(), " cautious and ", poses.size(), " total poses")
 	game.sound.hush()

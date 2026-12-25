@@ -54,7 +54,6 @@ func start() -> void:
 		check(game.error_text == "" and game.planner.held != "", "take " + k)
 		if k == "f_no":
 			await shot("hold")
-		await game.act("done")
 	await game.act("save")
 	check(game.error_text == "" and game.menu == "", "saved")
 	var up: Array = game.s.ground.decor.filter(func(t): return String(t[0]).begins_with("f_"))

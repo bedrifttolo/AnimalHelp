@@ -62,6 +62,13 @@ func parent_name(p: Dictionary) -> String:
 	return p.name if p.name != "" else words("Ukjent", "Unknown") if p.id is String and p.id == "unknown" else breed(p.b)
 
 
+# Somebody who lives here has a face of their own. Guests from the village wear one of the colours of their breed.
+func likeness(p: Dictionary) -> String:
+	if !p.id is String and !game.resident(int(p.id)).is_empty():
+		return game.portrait(int(p.id))
+	return "pet_%s.%d" % [p.b, absi(hash(p.name)) % 60]
+
+
 # A picture that stays dark until the cross has been met.
 func shadow(parent: Node, id: String, size: float) -> void:
 	var picture := Look.picture(parent, "pet_" + id, size)
@@ -80,12 +87,12 @@ func nests() -> void:
 		v.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var h: HBoxContainer = w.line(v, 10)
 		h.alignment = BoxContainer.ALIGNMENT_BEGIN
-		Look.picture(h, "pet_" + x.mom.b, 58)
+		Look.picture(h, likeness(x.mom), 58)
 		Look.picture(h, "u_heart", 22)
 		if x.dad.id is String and x.dad.id == "unknown":
-			Look.picture(h, "pet_" + x.dad.b, 58).modulate = Color(.16, .10, .06, .55)
+			Look.picture(h, likeness(x.dad), 58).modulate = Color(.16, .10, .06, .55)
 		else:
-			Look.picture(h, "pet_" + x.dad.b, 58)
+			Look.picture(h, likeness(x.dad), 58)
 		var text := VBoxContainer.new()
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -110,7 +117,7 @@ func nests() -> void:
 		row.alignment = BoxContainer.ALIGNMENT_BEGIN
 		for p: Dictionary in x.pups:
 			var one: HBoxContainer = w.line(row, 6)
-			Look.picture(one, "pet_" + p.b, 44)
+			Look.picture(one, "pup_%s.%d" % [p.b, int(p.coat) + 5 * int(p.get("tint", 0))], 44)
 			Look.words(one, "%s\n%s, %s" % [p.name, looks(p), sex(p.sex)], 15)
 	for i in maxi(0, room - s.get("nests", []).size()):
 		var free: HBoxContainer = w.entry(list, "g_blanket", words("Et ledig rede", "An empty nest"), 0, 0, Color("fff3c4"))
@@ -130,7 +137,7 @@ func nests() -> void:
 	var calm: bool = s.get("calm", false)
 	var switch_: HBoxContainer = w.entry(list, "u_event", words("Overraskelseskull", "Surprise litters"), 0, 0)
 	w.button(switch_, words("Av", "Off") if calm else words("På", "On"), "do:calmly", Look.STONE if calm else Look.GREEN)
-	w.entry(list, "u_vaccine", words("Ada passer på at begge er voksne, friske og ikke i slekt. Etterpå hviler mor i to uker.", "Dr. Ada makes sure both are grown up, healthy and unrelated. Afterwards the mother rests for two weeks."), 0, 0, Color("ece2ca"))
+	w.entry(list, "u_vaccine", words("Daria passer på at begge er voksne, friske og ikke i slekt. Etterpå hviler mor i to uker.", "Dr. Daria makes sure both are grown up, healthy and unrelated. Afterwards the mother rests for two weeks."), 0, 0, Color("ece2ca"))
 
 
 # The little ones need places of their own later, so a litter is only planned when there is one free.
@@ -151,7 +158,7 @@ func reason(code: String) -> String:
 		"CARE": words("Trenger vaksine og godt stell først", "Needs a vaccine and good care first"), "PAIR": words("Kom hit sammen med familien", "Came here with family"),
 		"OWNER": words("Eieren leter etter denne vennen", "The owner is looking for this friend"), "KIN": words("I slekt", "Related"),
 		"CRIBS": words("De små trenger en ledig plass først", "Little ones need a free place first"),
-		"ADVICE": words("Ada fraråder det. De små kunne blitt syke.", "Dr. Ada advises against it. The little ones could be ill.")
+		"ADVICE": words("Daria fraråder det. De små kunne blitt syke.", "Dr. Daria advises against it. The little ones could be ill.")
 	}.get(code, "")
 
 
@@ -187,7 +194,7 @@ func partner() -> void:
 		nests()
 		return
 	var cat: bool = game.feline(chosen)
-	var mine: String = Appearance.breed(chosen, cat, false, game.classic_pet(chosen)).id
+	var mine: String = Appearance.breed(chosen, cat, false, game.era_of(chosen)).id
 	w.board_title(words("Hvem passer til %s?", "Who suits %s?") % game.title_for(chosen))
 	var list: VBoxContainer = w.downwards(392)
 	var head: HBoxContainer = w.line(list, 10)
@@ -206,7 +213,7 @@ func partner() -> void:
 		if o.get("partner", false) or !o.has("life") or game.feline(id) != cat or o.get("sex", "f") == c.get("sex", "f") or o.get("bar", "") in ["PAIR", "OWNER", "YOUNG", "OLD"]:
 			continue
 		some = true
-		var b: String = Appearance.breed(id, cat, false, game.classic_pet(id)).id
+		var b: String = Appearance.breed(id, cat, false, game.era_of(id)).id
 		var bar: String = o.get("bar", "")
 		if bar == "" and related(c, o):
 			bar = "KIN"
@@ -217,7 +224,7 @@ func partner() -> void:
 		if m.cat != cat or m.sex == c.get("sex", "f"):
 			continue
 		some = true
-		match_row(list, "pet_" + m.b, "%s  •  %s\n%s" % [m.name, breed(m.b), words("På besøk fra bygda i dag", "Visiting from the village today")], mine, m.b, "do:pair:%d:m%d" % [chosen, i], enough, "")
+		match_row(list, likeness({"id": "m", "b": m.b, "name": m.name}), "%s  •  %s\n%s" % [m.name, breed(m.b), words("På besøk fra bygda i dag", "Visiting from the village today")], mine, m.b, "do:pair:%d:m%d" % [chosen, i], enough, "")
 	if !some:
 		w.centred(Look.words(list, words("Ingen passer i dag. Nye gjester kommer i morgen.", "No match today. New guests come by tomorrow."), 19))
 

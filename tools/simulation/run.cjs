@@ -17,7 +17,7 @@ function reachable(s, lvl) {
   const k = lvl + Object.keys(s.farm.posts).join();
   return (known[k] = known[k] || listGoods(s, lvl)).slice();
 }` +
-    "\nreturn {levels,begin,steps,change,price,testReceipt,evaluate,fits,upcoming,level,offers,effect,refresh,stored,barnRoom,goalNow,goalStat,clearCost,bedPrice,bedLimit,groundData,slotsOf,givesOf,handsBusy,starOf,goodsData,lifeData,tierLevel,houseFor,buildCost,groomed,feline,sexOf,kin,advised,breedOf,nestRoom,recipe,capacity,roomFor,homePrice,arrivals,tripCost,whoComes,cribs,wageOf}",
+    "\nreturn {levels,begin,steps,change,price,testReceipt,evaluate,fits,upcoming,level,offers,effect,refresh,stored,barnRoom,goalNow,goalStat,clearCost,bedPrice,bedLimit,groundData,slotsOf,givesOf,handsBusy,starOf,goodsData,lifeData,tierLevel,houseFor,buildCost,groomed,feline,sexOf,kin,advised,breedOf,nestRoom,recipe,capacity,roomFor,homePrice,arrivals,tripCost,whoComes,cribs,wageOf,stamps,curePrice}",
 );
 const ctx = load(Object.assign(Object.create(Math), { random }));
 const G = ctx.goodsData.goods,
@@ -25,6 +25,13 @@ const G = ctx.goodsData.goods,
   ITEMS = Object.entries(ctx.groundData.catalog),
   MAPS = Object.entries(ctx.groundData.islands),
   L = ctx.lifeData;
+// Which home these players choose: CHOOSE=match always the best one for the animal, CHOOSE=money always the most coins.
+// Otherwise whoever stands first, which is by chance.
+function chosenHome(list, usual) {
+  const by = { match: (o) => o.fit * 1e4 + o.coins, money: (o) => o.coins * 1e3 + o.fit }[process.env.CHOOSE];
+  if (!by || !list || !list.length) return usual;
+  return list.reduce((best, o, i) => (by(o) > by(list[best]) ? i : best), 0);
+}
 // Looking after everyone: bowls, baths, coats, nails, vaccines, play, small events and families.
 function looking(s, now, end) {
   const f = s.farm;
@@ -61,6 +68,7 @@ function looking(s, now, end) {
     if (food) act("fill:" + k + ":" + food, 4);
   }
   ctx.refresh(s, now);
+  clinic(s, now, end, act);
   for (const c of (s.residents || []).slice()) {
     if (c.partner || !c.life || now >= end) continue;
     for (const a of (c.asks || []).slice()) {
@@ -71,6 +79,8 @@ function looking(s, now, end) {
         if (a === "hot") act("bath" + id, 12);
         if (a === "hair") act("clip" + id + ":natural", 10);
         if (a === "nails") act("nails" + id, 8);
+        if (a === "teeth") act("teeth" + id, 14);
+        if (a === "ears") act("ears" + id, 14);
         if (a === "vaccine") act("vax" + id, 4);
         if (a === "cold") act("warm" + id, 3);
         // A game with somebody full of energy is nice, not a duty: three in a visit.
@@ -110,9 +120,43 @@ function looking(s, now, end) {
       s.family.picks.includes(c.caseNo),
     );
     if (mine.length === s.family.picks.length && mine.every(ctx.groomed))
-      act("adopt:" + s.family.no, 6);
+      act("adopt:" + s.family.no + ":" + chosenHome(s.family.offers, 0), 6);
   }
+  // Thanks from happy families, once there is a day of them, and the gift for a new level.
+  if (s.heart && now < end) {
+    if (s.heart.jar >= 1 && s.heart.jar >= s.heart.day * 0.9) act("thanks:", 3);
+    if (s.heart.paid < s.heart.top) act("heartgift:", 4);
+  }
+  if (now < end) passport(s, now, end, act);
   return [now, did];
+}
+// The vet's corner: things that last when there is plenty of money, a few of what is used up, and whoever is hurt.
+function clinic(s, now, end, act) {
+  const v = s.clinic,
+    lvl = ctx.level(s.xp),
+    K = L.clinic;
+  if (!v || !v.first) return;
+  for (const k in K.gear)
+    if (!v.gear[k] && K.gear[k].level <= lvl && s.coins >= K.gear[k].price * (K.gear[k].price < 500 ? 1.5 : 2.5)) act(`buygear:${k}:${K.gear[k].price}`, 5);
+  for (const k in K.stock)
+    if (K.stock[k].level <= lvl && !v.stock[k] && s.coins >= ctx.curePrice(s, K.stock[k].price) * 12) act(`buycure:${k}:5:${ctx.curePrice(s, K.stock[k].price) * 5}`, 4);
+  if (v.hurt && now < end) act("treat:" + v.hurt.no, 20);
+}
+// The health passport is something extra, for when there is time left.
+function passport(s, now, end, act) {
+  const v = s.clinic,
+    lvl = ctx.level(s.xp),
+    K = L.clinic;
+  if (!v || !v.first) return;
+  for (const c of s.residents || []) {
+    if (c.partner || !c.life || !c.life.health || now >= end) continue;
+    // Some players see to the passport, and only now and then.
+    // Bought a microscope a moment ago: the stamps are different now.
+    const st = ctx.stamps(s, c, now);
+    if (random() > 0.25) continue;
+    if (!st[1] && v.gear.stetho && v.gear.thermo) act("exam:" + c.caseNo, 25);
+    if (!st[4] && K.stock.wormtab.level <= lvl) act("worm:" + c.caseNo, 6);
+  }
 }
 // What each day brings: small jobs with the animals, finished tasks, the find of the day and the nursery.
 function dayWork(s, now, end, act) {
@@ -146,9 +190,16 @@ function dayWork(s, now, end, act) {
         );
       try {
         if (kind === "comb") take("comb" + id, 6);
-        else if (kind === "bath" && c.life.coat < 85) take("bath" + id, 12);
+        else if (kind === "bath" && c.life.coat < 70) take("bath" + id, 12);
         else if (kind === "nails" && c.life.nails >= 30) take("nails" + id, 8);
-        else if (kind === "tuck" && c.nap) take("tuck" + id, 3);
+        else if (kind === "teeth" && c.life.health.teeth >= 30) take("teeth" + id, 14);
+        else if (kind === "exam") take("exam" + id, 25);
+        else if (kind === "pals") {
+          const two = s.residents.filter((r) => !r.partner && r.life && r.life.energy >= 25);
+          if (two.length < 2) continue;
+          take("playdate:" + two[0].caseNo + "," + two[1].caseNo, 6);
+          left--;
+        } else if (kind === "tuck" && c.nap) take("tuck" + id, 3);
         else if (kind === "play" && toy) take("romp" + id + ":" + toy, 6);
         else if (kind === "feed" && food) take("feed" + id + ":" + food, 4);
         else continue;
@@ -243,6 +294,8 @@ function chores(s, now, end) {
       act("care:" + c.caseNo, 5);
   for (const g of f.guests.slice())
     if (have(g.want[0]) >= g.want[1] && now < end) act("guest:" + g.no, 3);
+    // Whoever asks for something that never gets made hears no in the end, so that somebody else can come.
+    else if (f.guestNo - g.no > 6 && now < end) act("sorry:" + g.no, 2);
   f.tickets.forEach((t, i) => {
     if (t.want && t.want.every((w) => have(w[0]) >= w[1]) && now < end)
       act("parcel:" + i, 4);
@@ -298,9 +351,15 @@ function chores(s, now, end) {
     [stat, thing] = aim ? aim.stat.split(":") : [];
   if (stat === "make" && G[thing].level <= lvl) ask(thing, have(thing) + 1);
   if (stat === "reap" && thing) ask(thing, have(thing) + 4);
+  // What the goal asks for comes first, then what somebody in the yard is waiting for, and then the most advanced goods.
+  // Without this the simple goods never got a turn, and both the goal and the three visitors stood still for months.
+  const rank = {},
+    first = (k) => rank[k] || 0;
+  for (const g of f.guests) rank[g.want[0]] = 1;
+  if (stat === "make" || stat === "reap") rank[thing] = 2;
   const made = Object.keys(want)
     .filter((k) => G[k].kind === "made")
-    .sort((a, b) => G[b].level - G[a].level);
+    .sort((a, b) => first(b) - first(a) || G[b].level - G[a].level);
   for (let i = 0; i < made.length; i++) {
     const k = made[i],
       g = G[k];
@@ -324,7 +383,8 @@ function chores(s, now, end) {
       else
         for (const r in g.needs) {
           ask(r, g.needs[r]);
-          if (G[r].kind === "made" && !made.includes(r)) made.push(r);
+          rank[r] = Math.max(first(r), first(k));
+          if (G[r].kind === "made" && !made.includes(r)) made.splice(first(r) ? i + 1 : made.length, 0, r);
         }
     }
   }
@@ -336,7 +396,7 @@ function chores(s, now, end) {
       .filter((k) => G[k].kind === "crop")
       .map((k) => [k, want[k] - have(k) - (growing[k] || 0)])
       .filter((c) => c[1] > 0)
-      .sort((a, b) => G[a[0]].time - G[b[0]].time);
+      .sort((a, b) => first(b[0]) - first(a[0]) || G[a[0]].time - G[b[0]].time);
     const plan = {};
     for (const [k, n] of crops)
       for (let i = 0; i < n && empty.length; i += 2)
@@ -393,7 +453,7 @@ function chores(s, now, end) {
   }
   if (thing_ === "groom:comb" && pet && !(now - pet.life.combed < 4 * 3600))
     act("comb:" + pet.caseNo, 6);
-  if (thing_ === "groom:bath" && pet && pet.life.coat < 85)
+  if (thing_ === "groom:bath" && pet && (pet.life.coat < 70 || pet.life.temp < 60))
     act("bath:" + pet.caseNo, 12);
   // The main house is saved for first; small things may still be bought on the way.
   const hq_ = L.house[s.house],
@@ -720,7 +780,9 @@ for (const [scenario, cost, income, time] of [
             which =
               s.caseNo % 10 === 3 && s.step === 12
                 ? 0
-                : Math.floor(random() * options.length);
+                : s.step === 12
+                  ? chosenHome(s.suitors, Math.floor(random() * options.length))
+                  : Math.floor(random() * options.length);
           const before = s.coins,
             step = s.step;
           ctx.change(s, options[which], now);
@@ -777,6 +839,10 @@ for (const [scenario, cost, income, time] of [
     metric("islands", (s.maps || []).length);
     metric("placements", s.album.length);
     metric("house", s.house);
+    metric("heart_level", s.heart.level);
+    metric("hearts", s.heart.n);
+    metric("thanks_coins", s.heart.sum);
+    metric("happy_homes_percent", Math.round((100 * s.heart.good) / Math.max(1, s.heart.homes)));
     metric("adopted_by_families", s.farm.stats.adopted || 0);
     metric("events_solved", s.farm.stats.event || 0);
     metric("poor_days", poor);

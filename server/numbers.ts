@@ -103,6 +103,7 @@ function office(ctx: Data, logger: any, nk: any, body: string) {
   const req = JSON.parse(body);
   if (req.action === "reconcile")
     return JSON.stringify({code: settleProceeds(nk, req)});
+  if (req.action === "open") return JSON.stringify(openDoors(nk, req));
   if (req.action === "ad") return JSON.stringify({ code: adNews(nk, req) });
   if (req.action === "list" && officeBooks.indexOf(req.book) >= 0) {
     // Reports lie with the one they are about, the rest belongs to nobody.
@@ -161,6 +162,8 @@ function office(ctx: Data, logger: any, nk: any, body: string) {
       delete s.user;
       delete s.userAt;
       saveMain(nk, req.about, s, row.version);
+      // The name also leaves the lists now, not the next time that player plays.
+      boardGone(nk, req.about);
     }
     const got = nk.storageList(req.about, "reports", 100, "");
     if ((got.objects || []).length)
@@ -172,6 +175,19 @@ function office(ctx: Data, logger: any, nk: any, body: string) {
         })),
       );
     return JSON.stringify({ code: "OK", gone: (got.objects || []).length });
+  }
+  if (req.action === "unlist" || req.action === "relist") {
+    // Somebody has written that they want no place on the leaderboards, not even without a name. The player name or the id.
+    const hit = typeof req.about === "string" && !nameError(req.about) ? nk.usersGetUsername([req.about.toLowerCase()])[0] : null,
+      id = hit ? hit.userId || hit.id : req.about,
+      row = /^[a-f0-9-]{36}$/.test(String(id)) ? nk.storageRead([mainKey(id)])[0] : null;
+    if (!row) return '{"code":"NOBODY"}';
+    const s = JSON.parse(JSON.stringify(row.value));
+    if (req.action === "unlist") s.unlisted = 1;
+    else delete s.unlisted;
+    saveMain(nk, id, s, row.version);
+    boardGone(nk, id);
+    return '{"code":"OK","gone":1}';
   }
   return '{"code":"INVALID"}';
 }

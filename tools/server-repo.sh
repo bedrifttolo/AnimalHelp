@@ -17,7 +17,7 @@ python3 - "$out" <<'P'
 import sys
 from pathlib import Path
 secrets=set()
-for name in ('.env','.env.sandbox'):
+for name in ('.env','.env.sandbox','.env.tolo'):
     p=Path(name)
     if p.exists():
         for line in p.read_text().splitlines():

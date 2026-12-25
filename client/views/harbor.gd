@@ -5,6 +5,7 @@ const Training = preload("res://domain/training.gd")
 const Clues = preload("res://domain/clues.gd")
 const Appearance = preload("res://domain/appearance.gd")
 const Families = preload("res://domain/families.gd")
+const Homes = preload("res://domain/homes.gd")
 const Stories = preload("res://domain/stories.gd")
 const Buildings = preload("res://domain/buildings.gd")
 var offering := -1
@@ -31,6 +32,9 @@ var films := preload("res://services/films.gd").new()
 var phone := preload("res://services/native.gd").new()
 var silent := false
 var planner := preload("res://views/planner.gd").new()
+var carry := preload("res://views/carry.gd").new()
+# The grounds as the server knows them, while a move is on its way there.
+var sure_ground: Dictionary = {}
 var work := preload("res://views/work.gd").new()
 var host := preload("res://views/hero.gd").new()
 var marks := preload("res://views/marks.gd").new()
@@ -40,18 +44,24 @@ var windows := preload("res://views/windows.gd").new()
 var fx := preload("res://views/fx.gd").new()
 var card := PanelContainer.new()
 var plank := PanelContainer.new()
+# On a visit: where the player looked at home, and which area comes next.
+var came_from: Array = []
+var stroll := 0
 # Left, top, right and bottom margins of the screen, in game units.
 var edge := Rect2()
 var line_up: Array = []
 var sending := false
 var level_news := 0
 var hush := false
-# Tests set this to see the question about counting.
+# Tests set these to see the question about counting and the one about notes from the phone.
 var asks := false
+var asks_notes := false
 var press_time := -1.0
 var glide: Tween
 var last_load := 0
 var cover: Control
+# Opened from the first scene, with a living picture in front: the work is done in small bites until the island stands.
+var patient := false
 var remind := false
 var shelf := "dog"
 var page_no := 0
@@ -63,7 +73,6 @@ var rehearsal := false
 var peer := ""
 var snapshot: Dictionary = {}
 var feedback := ""
-var last_phase := 0
 var api := Session.new()
 var s: Dictionary = {}
 var busy := false
@@ -80,7 +89,7 @@ var side := VBoxContainer.new()
 const HOME_LETTERS = [
 	["Så stor nå! Men teppet fra barnestua må fortsatt være med overalt.", "So big now! But the blanket from the nursery still goes everywhere."],
 	["Første bilturen gikk fint. Alle som ville hilse, fikk hilse.", "The first car ride went well. Everyone who wanted to say hello got to."],
-	["Vi leste rådene fra Ada to ganger. Det gikk mye lettere enn vi trodde.", "We read Dr. Ada’s advice twice. It was much easier than we feared."],
+	["Vi leste rådene fra Daria to ganger. Det gikk mye lettere enn vi trodde.", "We read Dr. Daria’s advice twice. It was much easier than we feared."],
 	["Alle skoene våre er flyttet opp på hylla. Vi angrer ikke et sekund.", "All our shoes have moved to the top shelf. We don’t regret a thing."],
 	["Hver kveld klokka åtte blir det stille. Da sover noen på føttene mine.", "Every night at eight it goes quiet. That is when someone falls asleep on my feet."],
 	["Naboens gamle hund har fått en liten venn som aldri går tom for krefter.", "The neighbor’s old dog has a small friend who never runs out of energy."],
@@ -88,7 +97,18 @@ const HOME_LETTERS = [
 	["Takk for at dere tok dere så god tid. Det merkes hver dag.", "Thank you for taking your time. We notice it every day."]
 ]
 var residents := preload("res://views/residents.gd").new()
+var bodies := preload("res://views/bodies.gd").new()
 var chosen := -1
+# Whether the window with homes was opened from the care room, so it leads back there.
+var from_care := false
+var playmate := -1
+# A finger that went down on a ripe bed, and the swipe that may follow.
+var ripe := ""
+var sweeping := false
+var warmed := false
+var pace_sum := 0.0
+var pace_count := 0
+var pace_slow := 0
 var tap := Vector2.INF
 var drag_at := Vector2.INF
 var village := preload("res://views/village.gd").new()
@@ -102,6 +122,8 @@ var care := preload("res://views/care.gd").new()
 var sound := preload("res://views/sound.gd").new()
 var prefs := ConfigFile.new()
 var quiet := false
+var drag_hints := true
+var picking_den := -1
 var reduced := false
 var menu := ""
 var elapsed := 0.0
@@ -120,7 +142,15 @@ func tr2(nb: String, eng: String) -> String:
 	return Lang.say(nb, eng)
 
 
+# A bite of work is done. The picture in front gets its turn.
+func breath() -> void:
+	if patient:
+		await get_tree().process_frame
+
+
 func _ready() -> void:
+	set_process(!patient)
+	ui.visible = !patient
 	# The simple renderer adds a light with live shadows on top of finished colours, so everything
 	# turns too bright. There the animals get a soft spot under them instead.
 	var simple := RenderingServer.get_current_rendering_method() == "gl_compatibility"
@@ -131,6 +161,8 @@ func _ready() -> void:
 	add_child(api)
 	add_child(phone)
 	shop_counter.delivered.connect(paid)
+	residents.cue.connect(animal_sound)
+	residents.played.connect(played_together)
 	for part: Node in [accounts, shop_counter, films]:
 		part.phone = phone
 		part.api = api
@@ -138,11 +170,14 @@ func _ready() -> void:
 	add_child(village)
 	add_child(planner)
 	add_child(work)
+	await breath()
 	add_child(host)
 	host.visible = false
 	village.visible = false
 	work.visible = false
 	add_child(residents)
+	bodies.game = self
+	add_child(bodies)
 	residents.visible = false
 	prefs.load("user://" + api.profile + ".cfg")
 	# English until the player chooses. Older versions only remembered whether it was English or Norwegian.
@@ -155,8 +190,10 @@ func _ready() -> void:
 	legal.queue_free()
 	quiet = prefs.get_value("prefs", "quiet", false)
 	silent = prefs.get_value("prefs", "silent", false)
+	drag_hints = prefs.get_value("prefs", "drag_hints", true)
 	reduced = prefs.get_value("prefs", "reduced", false)
-	remind = prefs.get_value("prefs", "remind", false)
+	# The phone only tells about the player's own shelter.
+	remind = prefs.get_value("prefs", "remind", false) and !api.second
 	buzz = prefs.get_value("prefs", "buzz", true)
 	fx.buzz = buzz
 	Look.large = prefs.get_value("prefs", "large", false)
@@ -166,6 +203,8 @@ func _ready() -> void:
 	tracker.api = api
 	add_child(tracker)
 	tracker.open()
+	if remind and Reminders.native():
+		clear_notes()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_canvas_max_layer = -1
@@ -182,6 +221,7 @@ func _ready() -> void:
 		sun.light_energy = .74 if i == 0 else 1.05
 		sun.light_color = Color("ffebce") if i else Color.WHITE
 		suns.append(sun)
+	await breath()
 	add_child(room)
 	for i in 2:
 		var pet := preload("res://views/animal.gd").new()
@@ -190,9 +230,11 @@ func _ready() -> void:
 		room.pets.append(pet)
 	actor = room.pets[0]
 	twin = room.pets[1]
+	await breath()
 	add_child(ui)
 	ui.add_child(play_overlay)
 	play_overlay.activity = activity
+	play_overlay.game = self
 	play_overlay.visible = false
 	ui.add_child(rain)
 	rain.visible = false
@@ -201,6 +243,7 @@ func _ready() -> void:
 	for part: Control in [marks, hud]:
 		part.game = self
 		ui.add_child(part)
+	await breath()
 	hud.setup()
 	ui.add_child(top)
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -211,6 +254,7 @@ func _ready() -> void:
 	ui.add_child(side)
 	side.position = Vector2(56, 142)
 	side.add_theme_constant_override("separation", 10)
+	await breath()
 	care.game = self
 	ui.add_child(care)
 	care_room.game = self
@@ -224,6 +268,7 @@ func _ready() -> void:
 	card.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	card.add_child(panel)
 	panel.add_theme_constant_override("separation", 9)
+	await breath()
 	ui.add_child(plank)
 	plank.add_theme_stylebox_override("panel", Look.board())
 	plank.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -231,17 +276,23 @@ func _ready() -> void:
 	for part: Control in [trays, windows]:
 		part.game = self
 		ui.add_child(part)
+	await breath()
 	guide.game = self
+	carry.game = self
+	ui.add_child(carry)
 	ui.add_child(guide)
 	ui.add_child(fx)
+	fx.modal = windows
 	get_viewport().size_changed.connect(fit_screen)
 	fit_screen()
 	add_child(sound)
 	fx.sound = sound
 	sound.switches(quiet, silent)
-	cover = curtain()
+	if !cover:
+		cover = curtain()
 	await get_tree().process_frame
 	await act("load")
+	set_process(true)
 	if OS.is_debug_build() and OS.get_name() == "iOS":
 		await RenderingServer.frame_post_draw
 		await RenderingServer.frame_post_draw
@@ -334,6 +385,9 @@ func row() -> HBoxContainer:
 
 
 func act(action: String) -> void:
+	if picking_den >= 0:
+		picking_den = -1
+		marks.gather()
 	if action.begins_with("legal:"):
 		var legal := preload("res://views/legal.gd").new()
 		legal.open_page(action.get_slice(":", 1))
@@ -348,7 +402,7 @@ func act(action: String) -> void:
 	error_text = ""
 	if (
 		action == "practice"
-		or rehearsal and action not in ["lang", "sound", "settings", "motion", "close", "book"]
+		or rehearsal and action not in ["drag_hints", "lang", "sound", "settings", "motion", "close", "book", "suitors"]
 	):
 		rehearse(action)
 		return
@@ -370,6 +424,7 @@ func act(action: String) -> void:
 			menu = "edit"
 			plan_open()
 			planner.take(key)
+			planner.single = true
 			focus = Ground.middle(Ground.info(planner.plan, key)) + Vector3(0, .2, 1)
 			zoom = clampf(zoom, 9, 18)
 		"goto":
@@ -382,21 +437,40 @@ func act(action: String) -> void:
 			menu = "edit"
 		_ when action.begins_with("take:"):
 			var kind := action.get_slice(":", 1)
+			var what_: Dictionary = Ground.Data.CATALOG[kind]
+			# A thing with a price in coins can be paid with diamonds as well: take:<thing>:gem.
+			var swap: bool = action.get_slice(":", 2) == "gem" and !int(what_.get("gems", 0))
+			var due: int = Life.in_gems(Life.shop_price(s, kind)) if swap else Life.shop_price(s, kind)
+			var in_gems: bool = swap or int(what_.get("gems", 0)) > 0
+			if stored(kind) < 1 and int(s.gems if in_gems else s.coins) < due:
+				# Not enough for one more. Whatever is being arranged stays as it is.
+				fx.play("nope")
+				say(problem("PRICE" if in_gems else "FUNDS"))
+				return
 			if !planner.active:
 				plan_open()
 				zoom = clampf(zoom, 9, 18)
+			var turned: int = planner.last[3] if !planner.last.is_empty() and planner.last[0] == kind else 0
+			if planner.held.begins_with("d"):
+				turned = int(planner.plan.decor[int(planner.held.substr(1))][3])
+			if planner.held != "":
+				# The next one: what is in the hand stays where it is, if it can.
+				if planner.state.code == "":
+					if planner.keep():
+						keep_ground()
+				else:
+					planner.put_back()
+				while sending:
+					await get_tree().process_frame
 			if in_storage(kind) < 1:
 				var draft: Dictionary = planner.plan.duplicate(true)
 				var thing: Dictionary = Ground.Data.CATALOG[kind]
-				await act("get:%s:%d" % [kind, Life.shop_price(s, kind)])
+				await act(("gem:%d:" % due if swap else "") + "get:%s:%d" % [kind, Life.shop_price(s, kind)])
 				planner.plan = draft
 				planner.active = true
 				planner.visible = true
 			menu = "edit"
 			if error_text == "":
-				var turned := 0
-				if planner.held.begins_with("d"):
-					turned = int(planner.plan.decor[int(planner.held.substr(1))][3])
 				planner.add(kind, Vector2i(roundi(focus.x), roundi(focus.z) - 1), turned)
 		_ when action.begins_with("put:"):
 			# A new workshop, bed or bowl: find the place first, then pay.
@@ -408,7 +482,15 @@ func act(action: String) -> void:
 			zoom = clampf(zoom, 9, 14)
 		# Only while decorating. In a story the same word means goodbye and goes to the server.
 		"confirm" when planner.active:
-			if planner.state.code == "" and !planner.fresh.is_empty():
+			if planner.state.code != "":
+				# Not here. It stays in the hand.
+				fx.play("nope")
+				carry.refuse()
+				return
+			if planner.fresh.is_empty():
+				put_down()
+				return
+			if !planner.fresh.is_empty():
 				var key: String = planner.fresh.key
 				var spot: Array = planner.plan.decor[int(key.substr(1))].slice(1) if key.begins_with("d") and !planner.plan.spots.has(key) else planner.plan.spots[key]
 				var what := "%s:%d:%d:%d" % [planner.fresh.act, int(spot[0]), int(spot[1]), int(spot[2])]
@@ -423,7 +505,7 @@ func act(action: String) -> void:
 			return
 		"whistle":
 			whistle()
-		"event", "families", "gems":
+		"event", "families", "suitors", "gems":
 			menu = action
 		"goto_event":
 			show_event()
@@ -436,35 +518,56 @@ func act(action: String) -> void:
 			return
 		"another":
 			# Handy for fences and paths: the next one continues in the same direction.
-			var it := Ground.info(planner.plan, planner.held)
-			var b := Ground.box(it)
-			var cell := Vector2i(it.x, it.z) + (Vector2i(0, b.size.y) if b.size.y > b.size.x else Vector2i(b.size.x, 0))
+			var one: Array = planner.plan.decor[int(planner.held.substr(1))] if planner.held.begins_with("d") else planner.last
+			if one.is_empty():
+				return
+			var kind_: Dictionary = Ground.Data.CATALOG[one[0]]
+			var b := Ground.box({"x": int(one[1]), "z": int(one[2]), "r": int(one[3]), "w": int(kind_.w), "d": int(kind_.d)})
+			var cell := Vector2i(int(one[1]), int(one[2])) + (Vector2i(0, b.size.y) if b.size.y > b.size.x else Vector2i(b.size.x, 0))
 			focus = Vector3(cell.x, .2, cell.y + 1)
-			await act("take:" + it.kind)
-		"store":
+			await act("take:" + one[0])
+			return
+		"store" when planner.held.begins_with("d"):
+			fx.play("pop")
 			planner.store()
-		"undo":
-			planner.step(planner.undo, planner.redo)
-		"redo":
-			planner.step(planner.redo, planner.undo)
+			keep_ground()
+			leave_plan(planner.single)
+			return
+		"undo", "redo" when planner.active:
+			planner.step(planner.undo if action == "undo" else planner.redo, planner.redo if action == "undo" else planner.undo)
+			if planner.state.code == "":
+				keep_ground()
+		"undo", "redo", "putback", "rotate", "store", "done", "save" when !planner.active:
+			# The drawing board is put away already. A second quick tap on its buttons does nothing.
+			return
+		"putback":
+			# Back to where it was. A new thing that is not paid for is simply dropped.
+			fx.play("leaf")
+			if !planner.fresh.is_empty():
+				await act("close")
+				return
+			planner.put_back()
+			leave_plan(planner.single)
+			return
 		"rotate":
 			if planner.held != "":
 				planner.turn()
-		"done":
-			planner.take("")
-		"save":
-			await act("ground:" + planner.save_text())
-			planner.active = error_text != ""
-			if error_text != "":
-				menu = "edit"
-			else:
-				fx.play("done")
+		"done", "save" when planner.active:
+			if planner.held != "" and planner.state.code != "":
+				fx.play("nope")
+				carry.refuse()
+				return
+			if planner.keep():
+				keep_ground()
+			fx.play("done")
+			leave_plan(true)
+			return
 		"goals":
 			menu = "tasks"
 		"build":
 			menu = "shop"
 			windows.tab = "build"
-		"peek", "games", "friends", "shop", "tasks", "orders", "barn", "ferry", "badges", "crowd", "house", "arrivals":
+		"peek", "games", "friends", "shop", "tasks", "orders", "barn", "ferry", "badges", "crowd", "house", "arrivals", "heart", "boards":
 			menu = action
 		"nursery":
 			windows.nursery.page = ""
@@ -500,9 +603,14 @@ func act(action: String) -> void:
 			busy = false
 			windows.social.note = social_note(verb, response.get("code", ""))
 			if response.has("snapshot"):
+				if menu != "visit":
+					came_from = [focus, zoom]
 				snapshot = response.snapshot
 				windows.social.note = ""
 				menu = "visit"
+				stroll = 0
+				focus = Vector3(2, .2, 1.5)
+				zoom = 15.0
 			else:
 				if response.get("code", "") == "OK":
 					windows.social.found = {}
@@ -535,6 +643,17 @@ func act(action: String) -> void:
 				fx.fly("g_" + g.good, int(g.n), get_viewport().get_visible_rect().size / 2, hud.right.friends.get_global_rect().get_center())
 			await act("load")
 			menu = "friends"
+		"shown:yes", "shown:no":
+			busy = true
+			var told := await api.online("shown", {"yes": action == "shown:yes"})
+			busy = false
+			if told.get("code", "") == "OK":
+				fx.play("done")
+			else:
+				say(tr2("Prøv igjen om litt.", "Please try again shortly."))
+			await act("load")
+			windows.heart.boards.clear()
+			menu = "boards"
 		"savename":
 			busy = true
 			var got := await api.online("name", {"name": windows.social.typed_name.strip_edges()})
@@ -569,6 +688,43 @@ func act(action: String) -> void:
 				return
 			windows.social.note = tr2("Det gikk ikke. Prøv igjen.", "That did not work. Please try again.")
 			menu = "account"
+		"withpassword":
+			windows.social.note = ""
+			windows.social.with_password = true
+			menu = "account"
+		"enter":
+			var people_page: RefCounted = windows.social
+			if people_page.login == "" or people_page.secret == "":
+				return
+			busy = true
+			if remind:
+				plan_notes()
+			var entered := await api.enter(people_page.login, people_page.secret)
+			busy = false
+			people_page.secret = ""
+			if entered == "OK":
+				get_tree().reload_current_scene()
+				return
+			people_page.note = tr2("Innloggingen eller passordet stemmer ikke.", "That login or password is not right.") if entered == "NO" else tr2("Det gikk ikke. Prøv igjen.", "That did not work. Please try again.")
+			menu = "account"
+		"second", "leavesecond":
+			if action == "second":
+				if remind:
+					plan_notes()
+				api.open_second()
+			else:
+				api.leave_second()
+			get_tree().reload_current_scene()
+			return
+		"stroll":
+			var open_: Array = Ground.Data.ZONES.filter(func(z): return int(z[0]) <= int(snapshot.level))
+			stroll = (stroll + 1) % open_.size()
+			var to: Array = open_[stroll][6]
+			# The middle of the area, a little nearer the camera than its true centre.
+			glide_to(Vector3(to[0] + to[2] / 2.0, .2, to[1] + to[3] / 2.0) if stroll else Vector3(2, .2, 1.5), 15.0 if to[2] < 25 else 19.0, 1.1)
+			fx.play("pop")
+			fx.say(Lang.at(open_[stroll], 1))
+			return
 		"keepthis":
 			accounts.other = {}
 			menu = "account"
@@ -583,7 +739,7 @@ func act(action: String) -> void:
 			windows.social.note = tr2("Det gikk ikke. Prøv igjen.", "That did not work. Please try again.")
 			menu = "account"
 		_ when action.begins_with("gift:"):
-			# One of Ada's free things: placed first, handed over when the check is tapped.
+			# One of Daria's free things: placed first, handed over when the check is tapped.
 			var part := action.split(":")
 			guide.talking = false
 			plan_open()
@@ -600,13 +756,19 @@ func act(action: String) -> void:
 					offering = int(offer.hour)
 					activity.begin(int(task_of(int(offer.id)).game))
 					menu = "practice"
+		_ when action.begins_with("adopthere:"):
+			chosen = int(action.get_slice(":", 1))
+			from_care = menu == "salon"
+			menu = "adopthere"
+		_ when action.begins_with("together:"):
+			playmate = int(action.get_slice(":", 1))
+			chosen = playmate
+			menu = "games"
 		"game0", "game1", "game2", "game3":
 			offering = -1
 			activity.begin(int(action.right(1)))
 			menu = "practice"
 		"pick0", "pick1", "pick2", "pick3":
-			if activity.game == 2 and action == "pick0" and activity.phase() == 1:
-				get_viewport().get_texture().get_image().save_png("user://portrait.png")
 			activity.play(int(action.right(1)))
 		_ when action.begins_with("open_house:"):
 			windows.building = action.get_slice(":", 1)
@@ -659,11 +821,18 @@ func act(action: String) -> void:
 			silent = !silent
 			prefs.set_value("prefs", "silent", silent)
 			tune()
-		"remind":
-			remind = !remind
+		"remind", "remind:yes", "remind:no":
+			remind = !remind if action == "remind" else action == "remind:yes"
+			prefs.set_value("prefs", "notes_asked", 9)
 			if remind and OS.get_name() == "Android":
 				OS.request_permission("android.permission.POST_NOTIFICATIONS")
-			plan_reminder()
+			if action != "remind":
+				menu = ""
+			# This is when an iPhone asks for its own yes.
+			clear_notes()
+		"drag_hints":
+			drag_hints = !drag_hints
+			prefs.set_value("prefs", "drag_hints", drag_hints)
 		"motion":
 			reduced = !reduced
 		"buzz":
@@ -681,9 +850,17 @@ func act(action: String) -> void:
 			await grown.act(action)
 		"close" when menu == "shop" and planner.active:
 			menu = "edit"
+		"close" when menu == "adopthere" and from_care and resident(chosen).has("life"):
+			# Back to where the question was asked.
+			salon(chosen, care_room.tab)
+			return
 		"close":
 			if menu == "me":
 				guide.dressed = true
+			if menu == "visit" and came_from.size():
+				focus = came_from[0]
+				zoom = came_from[1]
+				came_from = []
 			menu = ""
 			planner.active = false
 			snapshot = {}
@@ -735,7 +912,9 @@ func act(action: String) -> void:
 					s = result.state
 					last_load = api.now()
 					celebrate(before, get_viewport().get_visible_rect().size / 2)
-				if action.begins_with("map:") and error_text == "":
+					if error_text == "" and int(s.step) == 12 and int(before.get("step", 12)) in [11, 13]:
+						meet_homes()
+				if (action.begins_with("map:") or action.begins_with("gem:") and ":map:" in action) and error_text == "":
 					# A whole new nature: step back and look at it.
 					glide_to(Vector3(-1, .2, 1), 25)
 					fx.play("goal")
@@ -746,7 +925,25 @@ func act(action: String) -> void:
 	prefs.set_value("prefs", "reduced", reduced)
 	prefs.set_value("prefs", "remind", remind)
 	prefs.save("user://" + api.profile + ".cfg")
-	draw_ui()
+	await draw_ui()
+	if patient:
+		remember_models()
+
+
+# Which models the island was made of, so that they can be fetched ahead the next time.
+func remember_models() -> void:
+	patient = false
+	ui.visible = true
+	village.patient = false
+	residents.patient = false
+	if s.is_empty():
+		return
+	var list: Array = village.Kit.meshes.keys().map(func(k): return "res://art/village/%s.glb" % k)
+	for k: String in actor.scenes:
+		list.append_array(["res://art/pets/%s.glb" % k, "res://art/pets/%s.png" % k])
+	var f := FileAccess.open("user://" + api.profile + ".drawn", FileAccess.WRITE)
+	if f:
+		f.store_var(list)
 
 
 # Another language, from now on and at once.
@@ -778,6 +975,8 @@ func tune() -> void:
 
 
 func lift_curtain() -> void:
+	while patient:
+		await get_tree().process_frame
 	if !cover:
 		return
 	if DisplayServer.get_name() == "headless" or hush:
@@ -807,6 +1006,7 @@ func learn() -> void:
 func draw_ui() -> void:
 	learn()
 	lift_curtain.call_deferred()
+	await breath()
 	trays.close()
 	play_overlay.visible = menu == "practice"
 	play_overlay.reduced = reduced
@@ -846,18 +1046,32 @@ func draw_ui() -> void:
 		button(retry, tr2("Øv uten nett", "Practice offline"), "practice", SUN)
 		return
 	var step := int(s.step)
+	# Another shelter on the same phone may have a thinner book.
+	page_index = clampi(page_index, 0, maxi(0, s.album.size() - 1))
+	if menu == "album" and s.album.is_empty():
+		menu = ""
 	var idx := int(s.album[page_index].index) if menu == "album" else int(s.caseNo)
 	if (step == 15 and menu != "album") or menu == "peek":
 		idx = next_case() if menu != "peek" else 1
 	var feline: bool = Stories.CASES[idx % 40][2]
 	var tint: Color = Appearance.collar(int(s.get("collar", -1)))
-	if menu == "salon":
+	if menu in ["salon", "adopthere"]:
 		idx = chosen
-		feline = Stories.CASES[idx % 40][2]
-	Appearance.apply(actor, idx, feline, false, classic_pet(idx))
+	elif step == 15 and menu in ["games", "practice"]:
+		if resident(playmate).is_empty() or resident(playmate).get("partner", false):
+			playmate = -1
+			for friend: Dictionary in s.get("residents", []):
+				if !friend.get("partner", false) and (playmate < 0 or friend.has("mine") or int(friend.caseNo) == chosen):
+					playmate = int(friend.caseNo)
+					if chosen == playmate:
+						break
+		if playmate >= 0:
+			idx = playmate
+	feline = Stories.CASES[idx % 40][2]
+	Appearance.apply(actor, idx, feline, false, era_of(idx))
 	twin.visible = Appearance.pair(idx) and menu != "visit"
 	if twin.visible:
-		Appearance.apply(twin, idx, feline, true, classic_pet(idx))
+		Appearance.apply(twin, idx, feline, true, era_of(idx))
 	actor.visible = menu != "visit"
 	for pet: Node3D in [actor, twin]:
 		if pet.visible:
@@ -865,22 +1079,25 @@ func draw_ui() -> void:
 			pet.wear_collar(tint)
 	actor.wear_bow(s.get("wearing", false) and menu != "salon")
 	village.nature = village.Nature.now(str(snapshot.get("map", "fjord") if menu == "visit" else s.get("map", "fjord")), Life.season(s))
-	village.visible = step == 15 and menu not in ["album", "games", "practice", "salon"]
+	village.visible = step == 15 and menu not in ["album", "games", "practice", "salon", "adopthere"]
 	room.visible = !village.visible
 	care.visible = room.visible and menu == ""
-	groom_actor(step)
+	groom_actor(step, idx)
 	residents.visible = village.visible
 	village.point_at(int(windows.building) if menu == "house" and windows.building.is_valid_int() else 0)
 	set_light(village.visible)
 	var planning: bool = village.visible and planner.active and menu in ["edit", "shop"]
 	planner.visible = planning
+	carry.refresh()
 	work.visible = village.visible and menu != "visit"
+	work.put_away()
 	hud.rooms = room.visible and menu != "salon" and !start and !rehearsal
 	hud.visible = village.visible and !planning and menu != "visit" or menu == "salon" or hud.rooms
 	hud.bare = menu == "salon" or hud.rooms
 	if menu != "salon":
 		care_room.shut()
 	sky.kind = Life.season(s)
+	residents.outing.frost = village.nature == "winter"
 	sound.scene(s.get("feast", ""), Life.season(s) == "w", !village.visible)
 	sky.visible = village.visible and !reduced and village.nature in ["winter", "spring", "autumn"]
 	marks.visible = village.visible and menu == ""
@@ -898,19 +1115,23 @@ func draw_ui() -> void:
 			village.bowls = {}
 			village.feast = s.get("feast", "")
 			village.generate(snapshot.built, ground_of(snapshot), "", [], 0, int(snapshot.level))
+			work.show_beds(snapshot.get("beds", []), ground_of(snapshot))
 		elif planning:
 			dress_village()
 			village.generate(s.built, planner.plan, planner.held, s.jobs, api.now(), current_level())
 		else:
-			draw_ground()
+			village.patient = patient
+			residents.patient = patient
+			await draw_ground()
 		# The next arrival waits on the pier until there is a place. Some hours nobody is there.
 		if menu != "visit" and int(s.get("pier", {}).get("n", 1)) < 1:
 			actor.visible = false
 			twin.visible = false
 		# The animals stand on the map now, so the next room starts anew instead of walking them in from here.
 		room.stage = ""
-		actor.position = Vector3(-.35, .1, 9.3)
-		twin.position = Vector3(.5, .1, 9.5)
+		# At the far end, where nobody who comes or goes has to walk through them.
+		actor.position = Vector3(-.14, .1, 11.75)
+		twin.position = Vector3(.66, .1, 11.7)
 		for pet: Node3D in [actor, twin]:
 			pet.rotation.y = -.3
 			pet.scale = Vector3.ONE * pet.size * residents.BIG
@@ -918,9 +1139,9 @@ func draw_ui() -> void:
 			pet.pose = "sit"
 		if menu == "visit":
 			var guests: Array = snapshot.get("pets", []).map(func(n): return {"caseNo": int(n)})
-			residents.sync(guests, ground_of(snapshot), int(snapshot.level), reduced, -1, null, {"built": snapshot.get("built", {}), "classicPets": snapshot.get("classicPets", snapshot.get("pets", []))})
+			residents.sync(guests, ground_of(snapshot), int(snapshot.level), reduced, -1, null, {"built": snapshot.get("built", {}), "classicPets": snapshot.get("classicPets", snapshot.get("pets", [])), "earlierPets": snapshot.get("earlierPets", snapshot.get("pets", []))})
 		else:
-			residents.sync(s.get("residents", []), ground_of(s), current_level(), reduced, int(s.get("collar", -1)), s.get("cleared"), {"toys": s.get("toys", {}), "bowls": s.get("bowls", {}), "breedFrom": s.get("breedFrom", 2147483647), "nests": s.get("nests", []), "built": s.get("built", {}), "now": api.now()})
+			await residents.sync(s.get("residents", []), ground_of(s), current_level(), reduced, int(s.get("collar", -1)), s.get("cleared"), {"sites": s.get("sites", []), "toys": s.get("toys", {}), "bowls": s.get("bowls", {}), "breedFrom": s.get("breedFrom", 2147483647), "wideFrom": s.get("wideFrom", 2147483647), "nests": s.get("nests", []), "built": s.get("built", {}), "pals": s.get("pals", {}), "now": api.now()})
 		residents.visible = !planning
 		host.visible = menu == "visit"
 		if host.visible:
@@ -936,7 +1157,15 @@ func draw_ui() -> void:
 			marks.gather()
 		set_view()
 	else:
-		room.update(step, menu, s, idx, reduced)
+		var page: Dictionary = {}
+		if s.get("album", []).size() and (menu == "album" or step == 14):
+			page = s.album[page_index] if menu == "album" else s.album.back()
+		room.fam = page.get("fam", {})
+		room.own_home = page.get("kind", "") == "mine"
+		if menu != "practice" or play_overlay.mode == "":
+			room.playroom = (menu == "salon" or menu == "adopthere" and from_care) and care_room.tab == "play"
+			room.update(step, "" if menu == "suitors" or menu == "adopthere" and step < 15 else "salon" if menu == "adopthere" and from_care else menu, s, idx, reduced)
+			care_room.gym.dress(room.stage == "play")
 		room.aim(camera, 0)
 	rain.visible = step < 2 and !reduced and menu == ""
 	card.visible = true
@@ -972,6 +1201,9 @@ func draw_ui() -> void:
 	if village.visible and menu == "":
 		card.visible = false
 		return
+	if village.visible and menu == "edit" and planner.active:
+		card.visible = false
+		return
 	show_story(step)
 	card.visible = panel.get_child_count() > 0
 	fit_card()
@@ -990,6 +1222,16 @@ func fit_card() -> void:
 	wide = minf(956, wide + 70)
 	card.offset_left = -wide / 2
 	card.offset_right = wide / 2
+	stand_card()
+	stand_card.call_deferred()
+
+
+# As tall as its contents, and always up from the bottom edge. When two cards in a row are equally tall, Godot sees no
+# change and keeps the height of the empty card in between, and then the buttons end up below the screen.
+func stand_card() -> void:
+	var high := card.get_combined_minimum_size().y
+	if card.visible and card.offset_bottom - card.offset_top < high:
+		card.offset_top = card.offset_bottom - high
 
 
 func feline(index: int) -> bool:
@@ -1009,21 +1251,24 @@ func salon(id: int, at := "") -> void:
 
 
 # Coat, clothes and water for the animal on stage. The first story starts in the rain.
-func groom_actor(step: int) -> void:
+func groom_actor(step: int, idx: int) -> void:
 	if !room.visible or menu == "salon":
 		return
-	var c: Dictionary = s if menu == "" else {}
+	var story := step < 14 and idx == int(s.caseNo) and menu != "album"
+	var c: Dictionary = s if story else resident(idx)
 	var live: Dictionary = c.get("life", {}).duplicate()
+	# Muddy until the player has washed it, and clean from then on.
 	if live.is_empty():
-		live = {"coat": 24 if step < 5 and menu == "" else 95, "hair": 38, "style": "natural"}
-	elif step < 5:
-		live.coat = minf(float(live.coat), 30)
+		live = {"coat": 95, "hair": 38, "style": "natural"}
+	if story and step <= 5 and !c.get("life", {}).has("washed"):
+		live.coat = 12
 	for pet: Node3D in [actor, twin]:
 		if pet.visible:
-			pet.state.wet = .85 if step < 5 and menu == "" else 0.0
-			pet.state.foam = 0.0
 			pet.look_after(live, true)
+			care.coat_now(pet, step if story and !live.has("washed") else 15)
+			pet.paint()
 			pet.dress(live.get("wear", {}))
+	care.keep_bandage(step)
 
 
 func price_of(pack: Dictionary) -> String:
@@ -1122,14 +1367,74 @@ func social_note(verb: String, code: String) -> String:
 
 
 # Everyone comes running to the yard.
+func available_homes(id: int) -> Array:
+	var result := []
+	var plan := ground_of(s)
+	for i in plan.decor.size():
+		var t: Array = plan.decor[i]
+		var h: Array = Life.Data.HOMES.get(t[0], [])
+		if h.is_empty() or h[0] not in ["any", "cat" if feline(id) else "dog"]:
+			continue
+		if s.get("sites", []).any(func(j): return j.x == t[1] and j.z == t[2]):
+			continue
+		if !residents.spots.any(func(o): return o.kind == t[0] and o.x == t[1] and o.z == t[2]):
+			continue
+		var free := int(h[1])
+		for c: Dictionary in s.residents:
+			if c.caseNo != id and c.has("den") and c.den[1] == t[1] and c.den[2] == t[2]:
+				free -= 2 if Appearance.pair(int(c.caseNo)) else 1
+		if free >= (2 if Appearance.pair(id) else 1):
+			result.append(i)
+	return result
+
+
 func whistle() -> void:
 	menu = ""
 	fx.play("whistle")
-	glide_to(Vector3(0, .2, 4), 13)
+	if actor.visible:
+		actor.greet = 2.0
+		actor.joy = 1.5
+		if twin.visible:
+			twin.greet = 2.0
+	if residents.pets.is_empty():
+		glide_to(Vector3(0, .2, 8), 12)
+		if actor.visible:
+			say(tr2("Trykk på %s for å ta imot først", "Tap %s to welcome them first") % title_for(next_case()))
+	else:
+		glide_to(residents.rally(), 15)
 	residents.call_home()
 	work.blow()
 	if s.has("event") and s.event.id == "escape":
 		say(tr2("Hør! Noe rasler bak en busk.", "Listen! Something rustles behind a bush."))
+
+
+# The check under the thing: here it stands. The server is told at once, and the player goes on with the next thing.
+func put_down() -> void:
+	if planner.held == "":
+		return
+	var at := camera.unproject_position(Ground.middle(Ground.info(planner.plan, planner.held)))
+	if planner.keep():
+		keep_ground(at)
+	fx.play("done")
+	fx.burst(at, Look.GREEN, 12)
+	leave_plan(planner.single)
+
+
+func keep_ground(at := Vector2.INF) -> void:
+	if sure_ground.is_empty():
+		sure_ground = ground_of(s)
+	s.ground = planner.plan.duplicate(true)
+	village.ground = planner.plan
+	work_on("ground:" + planner.save_text(), at if at != Vector2.INF else get_viewport().get_visible_rect().size / 2)
+
+
+# out: back to the map. Otherwise the hand is empty and the next thing can be tapped.
+func leave_plan(out: bool) -> void:
+	if out:
+		planner.active = false
+		planner.visible = false
+		menu = ""
+	draw_ui()
 
 
 func plan_open() -> void:
@@ -1150,6 +1455,10 @@ func dress_village() -> void:
 	village.stars = {}
 	for k: String in posts:
 		village.stars[k] = int(posts[k].get("star", 1))
+	village.sites = {}
+	for j: Dictionary in s.get("sites", []):
+		if int(j.end) > api.now():
+			village.sites["%d,%d" % [int(j.x), int(j.z)]] = j
 	village.improving = posts.keys().filter(func(k): return posts[k].has("up"))
 
 
@@ -1175,6 +1484,8 @@ func show_story(step: int) -> void:
 	var first: Array = Families.ALL[(i * 2) % 60]
 	var second: Array = Families.ALL[(i * 2 + 1) % 60]
 	var people := [Lang.at(first), Lang.at(second)]
+	if s.has("suitors"):
+		people = s.suitors.map(func(o): return Homes.whole(o.p))
 	if i % 10 == 3:
 		people = [tr2("Eier • Ida", "Owner • Ivy")]
 	elif i % 10 == 9:
@@ -1184,7 +1495,6 @@ func show_story(step: int) -> void:
 	var choices := []
 	var extra := []
 	var remaining := int(s.get("until", 0)) - api.now()
-	var placing := false
 	if menu == "" and step >= 10 and step < 14 and needs_care(s):
 		extra.append(["tend", tr2("Kort stell • gratis", "Quick care • free")])
 	match menu:
@@ -1199,42 +1509,6 @@ func show_story(step: int) -> void:
 			if !known.is_empty():
 				line += "\n" + "   •   ".join(known)
 			choices = [["close", tr2("Tilbake", "Back")]]
-		"edit":
-			var key: String = planner.held
-			var code: String = planner.state.code
-			heading = ""
-			line = (
-				tr2("Dra et hus eller en ting dit du vil. Dra i bakken for å se deg rundt.", "Drag a building or item to move it. Drag the ground to look around.")
-				if key == ""
-				else tr2("Dra den dit du vil ha den.", "Drag it to where you want it.")
-			)
-			if !planner.fresh.is_empty():
-				line = tr2("Dra den dit du vil ha den, og trykk på haken.", "Drag it to where you want it, then tap the check.")
-			if code != "":
-				line = plan_problem(code)
-			if key != "":
-				line = name_of(key) + "   •   " + line
-			if !planner.fresh.is_empty():
-				choices = [["rotate", "↻"]]
-				extra = [["confirm", tr2("✓ Sett den her", "✓ Place it here")]] if code == "" else []
-				extra.append(["close", tr2("Avbryt", "Cancel")])
-				heading = ""
-				placing = true
-			else:
-				choices = [["add", tr2("+ Ny ting", "+ Add item")]]
-			if key != "" and !placing:
-				choices.append_array([["rotate", "↻"]])
-				if key.begins_with("d"):
-					choices.append_array([["another", tr2("Én til", "Another")], ["store", tr2("Til boden", "Store")]])
-				choices.append(["done", tr2("Slipp", "Drop")])
-			if !planner.undo.is_empty() and !placing:
-				extra.append(["undo", tr2("Angre", "Undo")])
-			if !planner.redo.is_empty() and !placing:
-				extra.append(["redo", tr2("Gjør om", "Redo")])
-			if code == "" and !placing:
-				extra.append(["save", tr2("Lagre", "Save")])
-			if !placing:
-				extra.append(["close", tr2("Avbryt", "Cancel")])
 		"peek":
 			heading = title_for(1)
 			line = tr2(
@@ -1244,13 +1518,8 @@ func show_story(step: int) -> void:
 			choices = [["close", tr2("Tilbake", "Back")]]
 		"practice":
 			heading = activity.prompt()
-			last_phase = activity.phase()
-			line = activity.hint + "  •  %d / 3" % activity.score
-			if !activity.done:
-				var names := activity.names()
-				for idx in names.size():
-					choices.append(["pick" + str(idx), names[idx]])
-				choices.append(["pick3", tr2("Hjelp", "Assist")])
+			line = ("" if activity.done else play_overlay.said) + "\n" + "★".repeat(activity.score) + "☆".repeat(3 - activity.score)
+			line = line.strip_edges()
 			if offering >= 0:
 				if activity.done:
 					choices.append(["offer:%d" % offering, tr2("Fullfør oppdraget", "Finish task")])
@@ -1261,8 +1530,12 @@ func show_story(step: int) -> void:
 				choices.append(["close", tr2("Tilbake", "Back")])
 			else:
 				choices.append(["games", tr2("Avslutt", "Exit")])
+			if !activity.done and (play_overlay.lost or !play_overlay.by_hand):
+				choices.append(["pick3", tr2("Hjelp meg", "Help me")])
 		"games":
 			heading = tr2("Lek uten tidspress", "Free play")
+			if step == 15 and playmate >= 0:
+				heading += "  •  " + title_for(playmate)
 			choices = [
 				["game0", tr2("Snusesøk", "Scent hunt")],
 				["game1", tr2("Fjær", "Feather")],
@@ -1295,16 +1568,18 @@ func show_story(step: int) -> void:
 			choices.append(["close", tr2("Tilbake", "Back")])
 		"visit":
 			heading = tr2("Hjemme hos %s", "Visiting %s") % windows.social.call_of(peer)
-			line = tr2("Nivå %d  •  %d dyr bor her", "Level %d  •  %d animals live here") % [int(snapshot.level), snapshot.get("pets", []).size()]
-			choices = [
-				["heart", tr2("Legg igjen et hjerte", "Leave a heart")],
-				["close", tr2("Hjem", "Home")]
-			]
+			# Low and on one line, so the shelter is what you see. Hearts are for friends.
+			var r := row()
+			label(r, tr2("Nivå %d  •  %d dyr bor her", "Level %d  •  %d animals live here") % [int(snapshot.level), snapshot.get("pets", []).size()], 18)
+			button(r, tr2("Neste sted", "Next place"), "stroll", SUN)
+			if peer in s.get("social", {}).get("friends", []):
+				button(r, tr2("Legg igjen et hjerte", "Leave a heart"), "friend:heart:" + peer)
+			button(r, tr2("Hjem", "Home"), "close")
 		"skip?":
 			heading = tr2("Fullfør med hjelp?", "Finish with help?")
 			line = tr2(
-				"Ada ordner et trygt hjem og samme oppgjør.",
-				"Ada will find a safe home with the same rewards."
+				"Daria ordner et trygt hjem og samme oppgjør.",
+				"Daria will find a safe home with the same rewards."
 			)
 			choices = [["skip", tr2("Fullfør", "Finish")], ["close", tr2("Tilbake", "Back")]]
 		"book":
@@ -1334,11 +1609,16 @@ func show_story(step: int) -> void:
 			var src: Array = Stories.CASES[idx % 40]
 			heading = title_for(idx) + "  •  %d / %d" % [page_index + 1, s.album.size()]
 			if page.has("familyIndex") and idx % 10 != 3 and page.get("kind", "") != "memory":
-				heading += "  •  " + Lang.at(Families.ALL[int(page.familyIndex)])
-			if page.get("kind", "") == "memory":
+				heading += "  •  " + ("%s, %d %%" % [Homes.whole(page.fam), int(page.match)] if page.has("fam") else Lang.at(Families.ALL[int(page.familyIndex)]))
+			if page.get("kind", "") == "mine":
+				line = pet_memory(idx)
+				choices.append(["together:%d" % idx, tr2("Lek sammen", "Play together")])
+			elif page.get("kind", "") == "memory":
 				line = memory_text(page)
 			elif api.now() >= page.send:
 				line = letter(idx) + " " + rest_clue(page.care)
+				if page.get("back", false):
+					line = tr2("Det passet ikke helt der. Vennen vår er tilbake på øya, og vi finner et bedre hjem sammen.", "It was not quite the right home. Our friend is back on the island, and together we will find a better one.")
 				if idx == 0 and page.care == "nest":
 					line = tr2(
 						"Teppet ligger i en lun krok ved sofaen.",
@@ -1401,7 +1681,7 @@ func show_story(step: int) -> void:
 						]
 					]
 				2:
-					heading = tr2("Veterinær Ada", "Dr. Ada")
+					heading = tr2("Veterinær Daria", "Dr. Daria")
 					line = tr2(
 						"Første spor • Mykt underlag. Nå undersøker vi hvem som savner vennen vår.",
 						"First clue • Soft bedding. Let's check who's missing our friend."
@@ -1411,35 +1691,35 @@ func show_story(step: int) -> void:
 							tr2("Første spor • ", "First clue • ")
 							+ Lang.at(Clues.ALL[i % 40])
 							+ ". "
-							+ tr2("Ada går gjennom historien.", "Ada reviews the case.")
+							+ tr2("Daria går gjennom historien.", "Daria reviews the case.")
 						)
 					choices = [["id", tr2("Sjekk ID", "Check ID")]]
 				3:
 					line = tr2(
-						"Senere • Eierstatus er avklart. Ada sjekker potene.",
-						"Later • Ownership is settled. Ada checks the paws."
+						"Senere • Eierstatus er avklart. Daria sjekker potene.",
+						"Later • Ownership is settled. Daria checks the paws."
 					)
 					choices = [["exam", tr2("Se på potene", "Inspect paws")]]
 				4:
 					line = tr2(
-						"Våte poter og skitten pels. Ada legger en plan for stell.",
-						"Wet paws and muddy fur. Ada prepares a care plan."
+						"Våte poter og skitten pels. Daria legger en plan for stell.",
+						"Wet paws and muddy fur. Daria prepares a care plan."
 					)
 					if i > 0:
 						line = tr2(
-							"Ada følger opp og tilpasser stellet.",
-							"Ada will follow up with a personal care plan."
+							"Daria følger opp og tilpasser stellet.",
+							"Daria will follow up with a personal care plan."
 						)
 					if i % 10 == 4:
 						line = tr2(
-							"Etter opptrening godkjenner Ada en kort tur.",
-							"After rehab, Ada clears a short walk."
+							"Etter opptrening godkjenner Daria en kort tur.",
+							"After rehab, Daria clears a short walk."
 						)
 					choices = [["vet", tr2("Fullfør undersøkelse", "Complete exam")]]
 				5:
 					line = tr2(
-						"Dra over pelsen med håndkleet, eller få hjelp av Ada.",
-						"Swipe a towel over the fur, or ask Ada for help."
+						"All denne gjørma må av. Først såpe, så vann, så håndkleet.",
+						"All this mud has to come off. First soap, then water, then the towel."
 					)
 					choices = [["dry", tr2("Hjelp meg", "Help me")]]
 				6:
@@ -1461,7 +1741,7 @@ func show_story(step: int) -> void:
 						["nest", tr2("I en lun krok", "In a cozy nook")]
 					]
 				8:
-					line = rest_clue(s.care)
+					line = rest_clue(s.care) + "\n" + tr2("Sett tre leker i lekekroken.", "Put three toys in the play corner.")
 					choices = [
 						[
 							"corner",
@@ -1475,13 +1755,16 @@ func show_story(step: int) -> void:
 				9:
 					line = (
 						tr2(
-							"Personalet har tatt imot Birk. Han sover i en gammel koffert.",
-							"The team welcomed Basil. He's asleep in an old suitcase."
+							"Lekekroken er ferdig!",
+							"The play corner is finished!"
 						)
 						if !i
 						else tr2("Lekekroken er klar.", "The play corner is ready.")
 					)
-					if remaining > 0 and i:
+					if i and int(s.get("guide", 99)) == 3 and !hush:
+						line = tr2("%s er klar for hverdagen på øya. Vi går ut og fyller skålen.", "%s is ready for island life. Let’s go outside and fill the bowl.") % pet_name
+						choices = [["harbor", tr2("Til tunet", "To the yard")]]
+					elif remaining > 0 and i:
 						line = tr2(
 							"%s finner seg til rette og trenger litt ro. Klar for lek om %s. Hvert ønske du oppfyller gjør ventetiden kortere.",
 							"%s is settling in and needs some quiet. Ready to play in %s. Every wish you fulfil makes the wait shorter."
@@ -1491,19 +1774,16 @@ func show_story(step: int) -> void:
 							["book", tr2("Les journal", "Read notes")]
 						]
 					elif remaining > 0:
-						line += "  %d s" % remaining
-						choices = [
-							["peek", tr2("Se til Birk", "Check on Basil")],
-							["book", tr2("Les journal", "Read notes")]
-						]
+						line = tr2("Lekekroken er under bygging. %s igjen. Den første er på huset!", "The play corner is under construction. %s left. The first one is on the house!") % Look.clock(remaining, en)
+						choices = [["ready", tr2("Gjør ferdig nå • GRATIS", "Finish now • FREE")]]
 					else:
 						choices = [["ready", tr2("Se innom", "Visit")]]
 				10:
 					if s.get("plan", false):
 						line = (
 							tr2(
-								"Ingen treff ennå. Ada passer på. Neste besøk om %d min.",
-								"No match yet. Ada is here. Next visit in %d min."
+								"Ingen treff ennå. Daria passer på. Neste besøk om %d min.",
+								"No match yet. Daria is here. Next visit in %d min."
 							)
 							% maxi(0, ceili((s.next - api.now()) / 60.0))
 						)
@@ -1542,8 +1822,8 @@ func show_story(step: int) -> void:
 						)
 					if i % 10 == 3:
 						line = tr2(
-							"Eieren er funnet. Ada sjekker kjennetegnene.",
-							"Owner located. Ada checks identifying marks."
+							"Eieren er funnet. Daria sjekker kjennetegnene.",
+							"Owner located. Daria checks identifying marks."
 						)
 					if i % 10 in [2, 7]:
 						line = tr2(
@@ -1575,22 +1855,22 @@ func show_story(step: int) -> void:
 							"\n"
 							+ tr2("Begge har plass ved vinduet.", "Both have space by the window.")
 						)
-					choices = [["left", people[0] + " • 90"]]
+					choices = [["suitors", tr2("Hvem passer best?", "Who is the best match?")]]
 					if people.size() > 1:
-						choices.append(["right", people[1] + " • 84"])
 						if i % 10 == 8:
 							line = tr2("Varig fosterhjem   •   ", "Long-term foster   •   ") + line
 						elif i % 10 == 9:
-							choices = [["left", people[0]], ["right", people[1]]]
 							line = tr2(
-								"Ada og en fosterfamilie kan gi varig omsorg.\nDu kan også avslutte historien stille, med en minnebok.",
-								"Ada and a foster family can give lasting care.\nYou can also end the story quietly, with a memory book."
+								"Daria og en fosterfamilie kan gi varig omsorg.\nDu kan også avslutte historien stille, med en minnebok.",
+								"Daria and a foster family can give lasting care.\nYou can also end the story quietly, with a memory book."
 							)
 					else:
 						line = tr2(
-							"Ada har bekreftet identiteten til eieren.",
-							"Ada has confirmed the owner's identity."
+							"Daria har bekreftet identiteten til eieren.",
+							"Daria has confirmed the owner's identity."
 						)
+					if s.has("suitors"):
+						line = tr2("%s og %s vil gjerne bli kjent. Hvor hører %s hjemme?", "%s and %s would love to say hello. Where does %s belong?") % [Homes.first(s.suitors[0].p), Homes.first(s.suitors[1].p), pet_name]
 				13:
 					line = (
 						pet_name
@@ -1637,6 +1917,9 @@ func show_story(step: int) -> void:
 							"Her blanket is in a cozy nook beside the sofa. She sleeps there each evening."
 						)
 					match last.get("kind", "home"):
+						"mine":
+							heading = tr2("Velkommen hjem, %s!", "Welcome home, %s!") % pet_name
+							line = pet_memory(i)
 						"foster":
 							heading = heading.replace(tr2("Nytt hjem", "A new home"), tr2("Varig fosterhjem", "Foster home"))
 						"comfort":
@@ -1653,19 +1936,25 @@ func show_story(step: int) -> void:
 	if menu == "" and room.visible and !care.tools().is_empty():
 		choices = []
 		care.fill(row())
-		if i < 2 and step in [2, 3]:
-			label(panel, care.hint(), 17)
+		label(panel, care.hint(), 17)
 	for items in [choices, extra]:
 		if items.is_empty():
 			continue
 		var r := row()
 		for item in items:
 			var color: Color = SUN if item == items[0] else SEA
-			if menu == "edit":
-				# While decorating the colour says what a button does, not which comes first.
-				color = {"save": Look.GREEN, "confirm": Look.GREEN, "add": SUN, "close": MILK}.get(item[0], SEA)
+			if menu in ["games", "practice"] and item[0] in ["close", "games", "tasks"]:
+				color = Look.RED
+				item[1] = "←  " + item[1]
 			button(r, item[1], item[0], color)
 	last_second = api.now()
+
+
+# The games change what they ask for while the finger is still on the screen, so only the words are replaced.
+func say_play(text: String) -> void:
+	for l: Label in card.find_children("*", "Label", true, false):
+		if "☆" in l.text or "★" in l.text:
+			l.text = text + "\n" + "★".repeat(activity.score) + "☆".repeat(3 - activity.score)
 
 
 func rest_clue(c: String) -> String:
@@ -1713,12 +2002,29 @@ func resident(id: int) -> Dictionary:
 
 
 func breed_of(index: int) -> String:
-	return Appearance.label(index, Stories.CASES[index % 40][2], classic_pet(index))
+	return Appearance.label(index, Stories.CASES[index % 40][2], era_of(index))
+
+
+func coat_name(index: int) -> String:
+	return Appearance.colour_name(index, feline(index), era_of(index))
 
 
 # The small round picture of the breed.
+# The small picture follows the age as well: little, grown or grey.
 func portrait(index: int) -> String:
-	return "pet_" + Appearance.breed(index, feline(index), false, classic_pet(index)).id
+	var now := "pup_" if Appearance.grown(index) < .84 else "old_" if Appearance.old(index, feline(index)) >= .3 else "pet_"
+	return "%s%s.%d" % [now, Appearance.breed(index, feline(index), false, era_of(index)).id, Appearance.shade(index, feline(index), false, era_of(index))]
+
+
+# Puppy, young, grown or senior, in a word. Little ones also say how long they stay little: a month a day.
+func age_word(c: Dictionary) -> String:
+	var cat := feline(int(c.get("caseNo", 0)))
+	var months := int(c.get("age", {}).get("months", 24))
+	if months < 12:
+		return (tr2("Kattunge", "Kitten") if cat else tr2("Valp", "Puppy")) + "  •  " + (Lang.fit(tr2("voksen om %d dager", "grown up in %d days") % (12 - months)) if months < 11 else tr2("voksen i morgen", "grown up tomorrow"))
+	if int(c.age.stage) == 3:
+		return tr2("Senior", "Senior")
+	return (tr2("Ung katt", "Young cat") if cat else tr2("Ung hund", "Young dog")) if months < 36 else tr2("Voksen", "Grown up")
 
 
 func age_text(c: Dictionary) -> String:
@@ -1751,7 +2057,15 @@ func needs_care(c: Dictionary) -> bool:
 
 
 # A calm marker for something to do, never a warning about suffering.
+func pet_memory(id: int) -> String:
+	var friend := resident(id)
+	var days := maxi(1, 1 + floori((api.now() - int(friend.get("mine", api.now()))) / 86400.0))
+	return tr2("Dag %d sammen. Du finner meg under Mine dyr.", "Day %d together. Find me under My pets.") % days + " " + rest_clue(friend.get("care", "bed"))
+
+
 func waiting(c: Dictionary) -> bool:
+	if c.has("mine"):
+		return false
 	return !(int(c.step) == 10 and c.get("plan", false) and int(c.next) > api.now()) and !settling(c)
 
 
@@ -1773,6 +2087,8 @@ func mood(c: Dictionary) -> String:
 
 
 func next_step(c: Dictionary) -> String:
+	if c.has("mine"):
+		return tr2("Bor hos deg for alltid", "At home with you forever")
 	var at := int(c.step)
 	if at == 10 and !waiting(c):
 		return (
@@ -1784,7 +2100,7 @@ func next_step(c: Dictionary) -> String:
 	if at < 2:
 		return tr2("Neste: la vennen vår komme frem", "Next: let our friend come closer")
 	if at < 5:
-		return tr2("Neste: time hos Ada", "Next: see Dr. Ada")
+		return tr2("Neste: time hos Daria", "Next: see Dr. Daria")
 	if at < 8:
 		return tr2("Neste: stell, mat og hvile", "Next: grooming, food and rest")
 	if at < 11:
@@ -1792,8 +2108,9 @@ func next_step(c: Dictionary) -> String:
 	return tr2("Neste: møt familiene", "Next: meet the families")
 
 
-func classic_pet(index: int) -> bool:
-	return index < int(s.get("breedFrom", 2147483647))
+# Which list of breeds was in use when this one came. Whoever lives here already keeps the look it has.
+func era_of(index: int) -> int:
+	return 0 if index < int(s.get("breedFrom", 2147483647)) else 1 if index < int(s.get("wideFrom", 2147483647)) else 2
 
 
 func ground_of(from: Dictionary) -> Dictionary:
@@ -1851,6 +2168,34 @@ func plan_problem(code: String) -> String:
 	return ""
 
 
+# An animal that has had enough says so itself, before anything is served.
+func turn_down(pet: int, code: String, what := "", item := "") -> void:
+	var c := resident(pet)
+	var node: Node3D = null
+	if menu == "salon":
+		node = actor
+	else:
+		for p: Dictionary in residents.pets:
+			if p.id == pet and !p.abed:
+				node = p.node
+	if node:
+		node.greet = 0.0
+		node.joy = 0.0
+		node.no = 1.5
+	fx.play("nope")
+	var text := problem(code)
+	var name_ := title_for(pet)
+	match code:
+		"FULLUP":
+			text = (tr2("%s er ikke tørst nå.", "%s is not thirsty now.") if what == "drink" or item != "" and Life.Data.MEALS[item].kind == "drink" else tr2("%s er god og mett.", "%s is full and happy.")) % name_
+		"TIRED":
+			text = tr2("%s trenger en pause.", "%s needs a rest.") % name_
+	var left := Life.wants_again(c, what, item, api.now()) if what != "" and c.has("life") else 0
+	if left > 0:
+		text += " " + tr2("Prøv igjen om %s.", "Try again in %s.") % Look.clock(left, en)
+	say(text)
+
+
 # The same short, friendly words wherever something is missing.
 func problem(code: String) -> String:
 	match code:
@@ -1870,6 +2215,8 @@ func problem(code: String) -> String:
 			return tr2("Du trenger flere diamanter.", "You need more diamonds.")
 		"FUNDS":
 			return tr2("Du trenger flere mynter. Send en pakke!", "You need more coins. Send a parcel!")
+		"UNPAID":
+			return tr2("Noe du har på deg er ikke kjøpt ennå. Kjøp det, eller ta det av.", "Something you are wearing is not paid for yet. Buy it, or take it off.")
 		"BUSY":
 			return tr2("Her vokser det allerede noe.", "Something is already growing here.")
 		"TASK":
@@ -1881,7 +2228,7 @@ func problem(code: String) -> String:
 		"TASTE":
 			return tr2("Dette passer ikke for dette dyret.", "This is not made for this animal.")
 		"TREATS":
-			return tr2("Tre godbiter om dagen er nok, sier Ada.", "Three treats a day is enough, says Ada.")
+			return tr2("Tre godbiter om dagen er nok, sier Daria.", "Three treats a day is enough, says Daria.")
 		"NOBODY":
 			return tr2("Ingen venter på brygga akkurat nå.", "Nobody is waiting on the pier right now.")
 		"AWAY":
@@ -1901,6 +2248,30 @@ func problem(code: String) -> String:
 			return tr2("Allerede ren og fin.", "Already clean and neat.")
 		"TIRED":
 			return tr2("Trenger en pause først.", "Needs a rest first.")
+		"TEETHOK":
+			return tr2("Tennene er rene. Prøv igjen om noen dager.", "The teeth are clean. Try again in a few days.")
+		"EARSOK":
+			return tr2("Ørene er rene. Prøv igjen om noen dager.", "The ears are clean. Try again in a few days.")
+		"CHECKED":
+			return tr2("Nylig sjekket, og alt er bra.", "Checked not long ago, and all is well.")
+		"TABLET":
+			return tr2("Har tatt tabletten. Den virker i en måned.", "The tablet is taken. It works for a month.")
+		"GEAR":
+			return tr2("Du mangler utstyret til dette.", "You don’t have the equipment for this.")
+		"NIPPED":
+			return tr2("Nok kattemynte for nå.", "Enough catnip for now.")
+		"KITTEN":
+			return tr2("Kattunger bryr seg ikke om kattemynte før de er et halvt år.", "Kittens don’t care for catnip until they are half a year old.")
+		"SHRUG":
+			return tr2("Snuser litt og går videre. Ikke alle katter liker kattemynte.", "A little sniff, and off again. Not all cats like catnip.")
+		"SHORT":
+			return tr2("Allerede kort og fin.", "Already short and neat.")
+		"WARM":
+			return tr2("Varm nok allerede.", "Warm enough already.")
+		"VAXED":
+			return tr2("Ingen vaksine er på tide ennå.", "No vaccine is due yet.")
+		"BOWL":
+			return tr2("Skåla er full.", "The bowl is full.")
 		"NAME":
 			return tr2("Bruk opptil 14 bokstaver.", "Use up to 14 letters.")
 		"OWNED":
@@ -1924,11 +2295,11 @@ func set_light(outside: bool) -> void:
 	env.background_color = Color("2f7f93") if outside else Color("8fb6c9") if int(s.get("step", 2)) < 2 else Color("b5e0f2")
 	var air: Dictionary = village.Nature.of(village.nature)
 	env.ambient_light_color = Color(air.sky) if outside else Color("fff0e2")
-	env.ambient_light_energy = air.fill if outside else .48
+	env.ambient_light_energy = air.fill if outside else .58
 	suns[0].rotation_degrees = village.Kit.SUN if outside else Vector3(-42, -36, 0)
 	suns[0].light_color = Color(air.sun) if outside else Color.WHITE
 	suns[0].light_energy = air.power if outside else .74
-	suns[1].light_energy = .35 if outside else 1.05
+	suns[1].light_energy = .35 if outside else .72
 	suns[1].light_cull_mask = 1 if outside else 0xFFFFF
 	suns[0].directional_shadow_max_distance = 26 * maxf(1, zoom / 12) + zoom if outside else 20.0
 
@@ -1982,6 +2353,17 @@ func set_view() -> void:
 
 
 func _input(e: InputEvent) -> void:
+	# A swipe that began on the map stays with the tool, also when the finger passes over a button at the edge.
+	if sweeping and e is InputEventMouse:
+		if e is InputEventMouseMotion:
+			trays.drag(e.position)
+		elif e is InputEventMouseButton and !e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			sweeping = false
+			press_time = -1.0
+			ripe = ""
+			trays.drop(e.position)
+		get_viewport().set_input_as_handled()
+		return
 	# Release over a HUD button must still end the drag.
 	if menu == "edit" and planner.moving and e is InputEventMouseButton and !e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 		plan_input(e)
@@ -1995,7 +2377,7 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenDrag:
 		var before: Vector2 = fingers.get(e.index, e.position)
 		fingers[e.index] = e.position
-		if fingers.size() == 2 and menu in ["", "edit"]:
+		if fingers.size() == 2 and menu in ["", "edit", "visit"]:
 			press_time = -1.0
 			var other: Vector2 = fingers.values()[0 if fingers.keys()[1] == e.index else 1]
 			var scale_ratio := before.distance_to(other) / maxf(1, e.position.distance_to(other))
@@ -2012,23 +2394,54 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if menu == "edit":
 		plan_input(e)
-	if s.is_empty() or menu != "" and !(menu == "edit" and !planner.moving):
+	if s.is_empty() or menu not in ["", "visit"] and !(menu == "edit" and !planner.moving):
 		return
 	if village.visible:
+		if menu == "visit" and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+			# A guest walks around and may ask what things are, but touches nothing.
+			ripe = ""
+			sweeping = false
+			if e.pressed:
+				tap = e.position
+				if glide:
+					glide.kill()
+			elif tap.distance_to(e.position) < 14:
+				look_closer(e.position)
 		if menu == "" and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 			if e.pressed:
 				tap = e.position
 				press_time = 0.0
+				sweeping = false
+				ripe = ripe_at(e.position)
 				if glide:
 					glide.kill()
 			else:
 				press_time = -1.0
+				ripe = ""
+				if sweeping:
+					sweeping = false
+					trays.drop(e.position)
+					return
 				if tap.distance_to(e.position) < 14:
 					touch_world(e.position)
 					return
 		if e is InputEventScreenDrag or (e is InputEventMouseMotion and e.button_mask):
 			if tap.distance_to(e.position) > 14:
 				press_time = -1.0
+				if ripe != "":
+					# Straight from the map: swipe over what is ripe and it lands in the basket.
+					if ripe == "catch":
+						sweeping = fingers.size() < 2
+						if sweeping:
+							trays.gather(tap)
+					else:
+						sweeping = fingers.size() < 2 and trays.sweep(ripe, tap)
+					ripe = ""
+			if sweeping:
+				trays.drag(e.position)
+				return
+			if ripe != "":
+				return
 			focus -= (
 				(camera.basis.x * e.relative.x + Vector3(-.52, 0, -.85) * (-e.relative.y))
 				* zoom
@@ -2059,12 +2472,25 @@ func plan_input(e: InputEvent) -> void:
 			tap = e.position
 			planner.moving = false
 			var picked: String = village.grab(camera, e.position)
-			# A red preview can overlap another model. Keep the current object within reach.
-			if planner.held != "" and Ground.box(Ground.info(planner.plan, planner.held)).has_point(planner.finger(camera, tap)):
-				picked = planner.held
+			# A red preview can overlap another model. Keep the current object within reach, with a little room for the finger.
+			if planner.held != "":
+				var box := Ground.box(Ground.info(planner.plan, planner.held))
+				if (box if picked != "" and !picked.begins_with("wild:") else box.grow(1)).has_point(planner.finger(camera, tap)):
+					picked = planner.held
 			if picked != "" and !picked.begins_with("wild:") and (planner.fresh.is_empty() or picked == planner.held):
 				if picked != planner.held:
+					if planner.changed():
+						if planner.state.code != "":
+							# The one in the hand has nowhere to stand yet.
+							fx.play("nope")
+							carry.refuse()
+							return
+						# It fits where it is, so it stays there.
+						if planner.keep():
+							keep_ground(e.position)
+					planner.single = false
 					planner.take(picked)
+					fx.play("pop")
 					draw_ui()
 				planner.moving = true
 				planner.drag_changed = false
@@ -2074,13 +2500,17 @@ func plan_input(e: InputEvent) -> void:
 			var still := tap.distance_to(e.position) < 14
 			if planner.moving:
 				planner.moving = false
+				if planner.drag_changed:
+					planner.nudge()
 				if planner.drag_changed and planner.undo.size() and planner.undo.back() == planner.plan:
 					planner.undo.pop_back()
 				planner.refresh()
-			elif still:
-				var picked: String = village.grab(camera, e.position)
-				if planner.fresh.is_empty() and !picked.begins_with("wild:"):
-					planner.take(picked)
+				village.ground = planner.plan
+			elif still and planner.held != "" and planner.fresh.is_empty() and !planner.changed():
+				# Nothing was moved: an empty hand again.
+				planner.take("")
+				leave_plan(planner.single)
+				return
 			else:
 				return
 			draw_ui()
@@ -2108,22 +2538,36 @@ func pan_draft(dt: float) -> void:
 func _process(dt: float) -> void:
 	if !actor or s.is_empty():
 		return
+	if OS.has_feature("mobile"):
+		keep_pace(dt)
 	if menu == "edit" and planner.moving:
 		pan_draft(dt)
+		if planner.rested(dt):
+			carry.refresh()
 	if room.visible:
 		room.aim(camera, dt)
-	if menu == "practice" and activity.game in [1, 2] and last_phase != activity.phase():
-		draw_ui()
 	if (
 		s.step == 9 and menu == ""
 		and api.now() != last_second
 	):
 		draw_ui()
 	elapsed += dt
+	if card.visible and card.size.y < card.get_combined_minimum_size().y - 1:
+		stand_card()
 	if plank.visible:
 		plank.reset_size()
 		plank.position = card.position + Vector2((card.size.x - plank.size.x) / 2, -23)
 	daily(dt)
+
+
+# The families come in and wave. A moment later the window with both of them opens by itself.
+func meet_homes() -> void:
+	var who := int(s.caseNo)
+	await get_tree().create_timer(1.6).timeout
+	if menu == "" and !busy and !offline and int(s.get("step", 0)) == 12 and int(s.caseNo) == who:
+		menu = "suitors"
+		fx.play("pop")
+		draw_ui()
 
 
 func rehearse(action: String) -> void:
@@ -2145,6 +2589,7 @@ func rehearse(action: String) -> void:
 		s.step = 12
 	elif action in Practice.ACTIONS[idx]:
 		var previous := s
+		menu = ""
 		s = Practice.FRAMES[idx + 1].duplicate(true)
 		s.choice = action if idx == 0 else previous.choice
 		if idx >= 7:
@@ -2159,9 +2604,114 @@ func say(text: String) -> void:
 	fx.say(text)
 
 
+# A small voice from those who play, only when they are seen up close, and never a whole choir.
+var sounded := 0
+
+
+func animal_sound(what: String, at: Vector3) -> void:
+	if menu != "" or !village.visible or zoom > 17 or Time.get_ticks_msec() - sounded < 2600:
+		return
+	if !get_viewport().get_visible_rect().has_point(camera.unproject_position(at)):
+		return
+	sounded = Time.get_ticks_msec()
+	fx.play(what)
+
+
+# Those the player whistled for have played together. Whoever is tired out has had fun all the same.
+func played_together(ids: Array) -> void:
+	if !snapshot.is_empty() or !s.has("clinic"):
+		return
+	var fresh: Array = ids.filter(func(id):
+		var c := resident(id)
+		return c.has("life") and !c.get("partner", false) and Life.refuses(c, "romp", "", api.now()) == "")
+	if fresh.size() < 2:
+		return
+	var before := friends_of(fresh)
+	var middle := Vector3.ZERO
+	for id: int in fresh:
+		middle += residents.find(id) / fresh.size()
+	await work_on("playdate:" + ",".join(fresh.map(func(id): return str(id))), camera.unproject_position(middle + Vector3(0, .6, 0)))
+	var now_ := friends_of(fresh)
+	for k: String in now_:
+		if int(now_[k]) == 6 and int(before.get(k, 0)) < 6:
+			fx.play("gift")
+			say(tr2("%s og %s er blitt bestevenner!", "%s and %s are best friends now!") % [title_for(int(k.get_slice("-", 0))), title_for(int(k.get_slice("-", 1)))])
+
+
+func friends_of(ids: Array) -> Dictionary:
+	var all: Dictionary = s.get("pals", {})
+	var out := {}
+	for k: String in all:
+		if int(k.get_slice("-", 0)) in ids and int(k.get_slice("-", 1)) in ids:
+			out[k] = int(all[k])
+	return out
+
+
+# On a visit a tap tells what a thing is called and when the visitor can have one too.
+func look_closer(at: Vector2) -> void:
+	var who := residents.pick(camera, at)
+	if who >= 0:
+		say(breed_of(who))
+		residents.greet(who)
+		fx.play(voice(who))
+		return
+	var key := village.grab(camera, at)
+	if key == "" or key.begins_with("wild"):
+		return
+	var seen := ground_of(snapshot)
+	var name_ := ""
+	var from := 0
+	if key.begins_with("d"):
+		var thing: Dictionary = Ground.Data.CATALOG[seen.decor[int(key.substr(1))][0]]
+		name_ = Lang.of(thing)
+		from = int(thing.level)
+		if thing.get("feast", "") != "":
+			name_ += "  •  " + Lang.of(Life.Data.FEASTS[thing.feast])
+	else:
+		name_ = Lang.of(Life.Data.HOUSE[int(snapshot.get("house", 1)) - 1]) if key == "h0" else name_of(key)
+		from = int(key) if key.is_valid_int() else 0
+	say(name_ + ("  •  " + tr2("Fra nivå %d", "From level %d") % from if from > current_level() else ""))
+	fx.play("pop")
+
+
 # Taps on the map: animals first, then bubbles, then whatever stands there.
 func touch_world(at: Vector2) -> void:
 	if menu != "" or !village.visible or busy:
+		return
+	var target := village.bed_under(camera, at)
+	if picking_den >= 0:
+		var item := marks.pick(at)
+		if item == "release":
+			var who := picking_den
+			picking_den = -1
+			marks.gather()
+			work_on("den:%d:-1" % who, at)
+			return
+		if item == "":
+			item = village.grab(camera, at)
+		if item.begins_with("d") and item.substr(1).is_valid_int():
+			var i := int(item.substr(1))
+			if i in available_homes(picking_den):
+				var who := picking_den
+				picking_den = -1
+				marks.gather()
+				work_on("den:%d:%d" % [who, i], at)
+				return
+		picking_den = -1
+		marks.gather()
+		say(tr2("Husvalg avbrutt", "Home selection cancelled"))
+		return
+	if target != "":
+		route(target)
+		return
+	for animal: Node3D in [actor, twin]:
+		if animal.visible and camera.unproject_position(animal.position + Vector3.UP * .42).distance_to(at) < clampf(540 / zoom, 24, 64):
+			animal.greet = 1.8
+			act("arrivals")
+			return
+	var hit: int = residents.pick(camera, at)
+	if hit >= 0 and camera.unproject_position(residents.find(hit) + Vector3.UP * .4).distance_to(at) < clampf(330 / zoom, 12, 34):
+		act("pet:" + str(hit))
 		return
 	var bubble: String = marks.pick(at)
 	if bubble != "":
@@ -2173,7 +2723,13 @@ func touch_world(at: Vector2) -> void:
 	if zoom < 30 and work.helper_at(camera, at) >= 0:
 		act("goto:shop:crew")
 		return
-	var hit: int = residents.pick(camera, at) if zoom < 30 else -1
+	if zoom < 30 and residents.play_at(camera, at):
+		fx.play("squeak")
+		fx.burst(at, Look.GOLD, 5)
+		return
+	if zoom < 30 and !residents.pets.is_empty() and residents.course_hit(camera, at):
+		trays.open("course")
+		return
 	if hit <= -2:
 		act("nursery")
 		return
@@ -2200,8 +2756,8 @@ func route(key: String) -> void:
 				act("task:%d" % int(o.hour))
 				return
 	elif key.begins_with("catch:"):
-		if s.has("event") and !sending:
-			var i := int(key.get_slice(":", 1))
+		var i := int(key.get_slice(":", 1))
+		if s.has("event") and i < work.sights.size():
 			var at: Vector2 = camera.unproject_position(work.sights[i].at + Vector3(0, .6, 0))
 			fx.burst(at, Look.GOLD, 14)
 			fx.play("caw" if s.event.id == "crows" else "whistle" if s.event.id == "escape" else "leaf")
@@ -2238,16 +2794,72 @@ func route(key: String) -> void:
 			work_on("take:" + key.substr(2), at)
 		else:
 			trays.open(key)
+	elif key.begins_with("site:"):
+		trays.open(key)
+	elif key.begins_with("d") and site_at(key) != "":
+		trays.open(site_at(key))
 	elif key.begins_with("d"):
-		# A toy, bowl or bed that is tapped gets a visit from the closest animal.
-		var it := Ground.info(ground_of(s), key)
-		fx.burst(camera.unproject_position(Ground.middle(it) + Vector3(0, .6, 0)), Color("bfe08a"), 6)
-		fx.play("leaf")
-		residents.call_to(Ground.middle(it))
+		# Shake it, water it, splash, call an animal over, or move it.
+		trays.open(key)
 	elif key.begins_with("f"):
 		trays.open(key)
 	else:
+		# Touch a yard, and whoever is nearest comes to use it.
+		if s.get("built", {}).has(key) and residents.outing.YARDS.has(key):
+			residents.call_to(Ground.middle(Ground.info(ground_of(s), key)))
 		act("open_house:" + key)
+
+
+func ripe_at(at: Vector2) -> String:
+	# Things to gather on the island are swept up the same way.
+	if menu == "" and !s.is_empty() and s.has("event") and String(Life.event(s.event.id).how).begins_with("tap"):
+		for m: Dictionary in work.sights:
+			var spot := camera.unproject_position(m.at + Vector3(0, .5, 0))
+			if minf(spot.distance_to(at), (spot - Vector2(0, 40)).distance_to(at)) < 38:
+				return "catch"
+	if picking_den >= 0 or !s.has("farm"):
+		return ""
+	var key: String = village.bed_under(camera, at)
+	if !key.begins_with("f") or !key.substr(1).is_valid_int():
+		return ""
+	var b: Variant = s.farm.beds[int(key.substr(1))]
+	return key if b is Dictionary and int(b.end) <= api.now() else ""
+
+
+# A phone that cannot keep up draws the world a little less sharp instead of stuttering. Words and buttons stay sharp.
+# Two seconds count at a time, and single long pictures while something loads are left out.
+func keep_pace(dt: float) -> void:
+	if dt > .2:
+		return
+	pace_sum += dt
+	pace_count += 1
+	if pace_sum < 2.0:
+		return
+	var each := pace_sum / pace_count
+	pace_sum = 0.0
+	pace_count = 0
+	pace_slow = pace_slow + 1 if each > .024 else 0
+	if pace_slow >= 2:
+		pace_slow = 0
+		var view := get_viewport()
+		if view.msaa_3d != Viewport.MSAA_DISABLED and view.scaling_3d_scale <= .8:
+			view.msaa_3d = Viewport.MSAA_DISABLED
+		elif view.scaling_3d_scale > .62:
+			view.scaling_3d_scale -= .1
+
+
+# The building site a decoration stands on, as the tray wants it, or nothing.
+func site_at(key: String) -> String:
+	var it := Ground.info(ground_of(s), key)
+	for j: Dictionary in s.get("sites", []):
+		if int(j.x) == it.x and int(j.z) == it.z and int(j.end) > api.now():
+			return "site:%d:%d" % [it.x, it.z]
+	return ""
+
+
+# A few waits in the guided start cost nothing, and so does everything that was a present.
+func free_rush() -> bool:
+	return int(s.get("tour", 99)) < 99 and int(s.get("skips", 0)) < 6
 
 
 # Work is sent in order, one at a time, while the player goes on with the next thing.
@@ -2266,20 +2878,38 @@ func work_on(action: String, from: Vector2) -> void:
 		if result.is_empty():
 			line_up.clear()
 			say(tr2("Frakoblet. Prøv igjen om litt.", "Offline. Please try again shortly."))
-			work.seen.fill("…")
+			if !sure_ground.is_empty():
+				s.ground = sure_ground
+				sure_ground = {}
+				if planner.active:
+					plan_open()
+				draw_ui.call_deferred()
+			work.forget()
 			work.grow(api.now())
 			break
 		error_text = ""
+		if job[0].begins_with("ground:"):
+			if result.code not in ["OK", "REPLAY"] and result.state == null and !sure_ground.is_empty():
+				s.ground = sure_ground
+			if result.code not in ["OK", "REPLAY"] and planner.active:
+				# Refused after all: the drawing board starts again from what really stands there.
+				plan_open.call_deferred()
+				draw_ui.call_deferred()
 		if result.code not in ["OK", "REPLAY"]:
 			error_text = String(result.code).trim_prefix("Error: ")
-			say(problem(error_text) if problem(error_text) != "" else error_text)
+			say(problem(error_text) if problem(error_text) != "" else tr2("Det gikk ikke akkurat nå. Prøv igjen om litt.", "That didn’t work just now. Please try again shortly."))
 			fx.play("nope")
 			error_text = ""
-			work.seen.fill("…")
+			work.forget()
 		if result.state != null:
 			var before := s
 			s = result.state
 			last_load = api.now()
+			sure_ground = {}
+			if line_up.any(func(j): return j[0].begins_with("ground:")) and s.has("ground"):
+				# One more move is on its way. What the player sees is where things stand now.
+				sure_ground = s.ground
+				s.ground = before.ground
 			celebrate(before, job[1])
 			if job[0].begins_with("me:") and error_text == "":
 				menu = ""
@@ -2293,6 +2923,10 @@ func work_on(action: String, from: Vector2) -> void:
 				if s.nation != "":
 					windows.tab = "flag"
 					menu = "shop"
+			if job[0].begins_with("den:") and !job[0].ends_with(":-1") and result.code == "OK":
+				var who := int(job[0].get_slice(":", 1))
+				fx.burst(job[1], Look.GOLD, 12)
+				say(tr2("%s har fått eget hus!", "%s has a home!") % title_for(who))
 			if job[0] == "welcome" and result.code == "OK":
 				fx.play("goal")
 				say(tr2("%s har flyttet inn!", "%s has moved in!") % title_for(int(s.residents[-1].caseNo)))
@@ -2310,7 +2944,7 @@ func work_on(action: String, from: Vector2) -> void:
 				fx.play("gift")
 			if s.jobs.size() > before.get("jobs", []).size():
 				fx.play("hammer")
-			if job[0].begins_with("clear:") and error_text == "":
+			if job[0].begins_with("clear:") and error_text == "" and work.field.still:
 				fx.play("chop")
 			if job[0].begins_with("event:") and before.has("event") and !s.has("event"):
 				fx.play("goal")
@@ -2356,6 +2990,14 @@ func work_on(action: String, from: Vector2) -> void:
 # After an answer: the map, bubbles, numbers and an open window follow the new state.
 func settle() -> void:
 	learn()
+	if menu == "adopthere" and int(s.get("step", 15)) == 15 and (resident(chosen).is_empty() or resident(chosen).has("mine")):
+		# Somebody found a home while the window was open.
+		menu = ""
+		draw_ui()
+		return
+	if menu in ["suitors", "adopthere"]:
+		windows.show_window(menu)
+		return
 	if menu == "salon":
 		hud.refresh()
 		care_room.refresh()
@@ -2371,7 +3013,7 @@ func settle() -> void:
 			marks.visible = true
 	if !planner.active and menu != "visit":
 		draw_ground()
-		residents.sync(s.get("residents", []), ground_of(s), current_level(), reduced, int(s.get("collar", -1)), s.get("cleared"), {"toys": s.get("toys", {}), "bowls": s.get("bowls", {}), "breedFrom": s.get("breedFrom", 2147483647), "nests": s.get("nests", []), "built": s.get("built", {}), "now": api.now()})
+		residents.sync(s.get("residents", []), ground_of(s), current_level(), reduced, int(s.get("collar", -1)), s.get("cleared"), {"sites": s.get("sites", []), "toys": s.get("toys", {}), "bowls": s.get("bowls", {}), "breedFrom": s.get("breedFrom", 2147483647), "wideFrom": s.get("wideFrom", 2147483647), "nests": s.get("nests", []), "built": s.get("built", {}), "pals": s.get("pals", {}), "now": api.now()})
 		work.update(s, ground_of(s), api.now(), reduced)
 	marks.gather()
 	hud.refresh()
@@ -2385,7 +3027,7 @@ func draw_ground() -> void:
 			var whole: float = maxf(1, float(Goods.POSTS[k].time))
 			village.fresh["w_" + k] = clampi(int(6 * (1 - (float(post.open) - api.now()) / whole)), 0, 5)
 	dress_village()
-	village.generate(s.built, ground_of(s), "", s.jobs, api.now(), current_level())
+	await village.generate(s.built, ground_of(s), "", s.jobs, api.now(), current_level())
 
 
 # Everything that was won or spent flies between the place it happened and the top of the screen.
@@ -2402,18 +3044,35 @@ func celebrate(before: Dictionary, from: Vector2) -> void:
 			fx.rise(str(more), hud.spot(k) + Vector2(-60, 60), Color("ffb09a"))
 	if int(s.coins) > int(before.coins):
 		fx.play("coin")
+	# The good heart, up or down. Which of the two it was is said by what the friend got.
+	var kinder := int(s.get("heart", {}).get("n", 0)) - int(before.get("heart", {}).get("n", 0))
+	if before.has("heart") and kinder > 0:
+		fx.fly("u_heart", kinder, from, hud.left.heart.get_global_rect().get_center(), wait, hud.beat)
+	elif before.has("heart") and kinder < 0:
+		fx.rise(str(kinder), hud.left.heart.get_global_rect().get_center() + Vector2(-10, 40), Color("ffb09a"))
 	var moved := false
+	# Another shelter opened on this phone would fill the screen with everything in its storage, so ten kinds at most.
+	var kinds := 0
 	for k: String in Goods.GOODS:
 		var more := Farm.have(s, k) - Farm.have(before, k)
 		if more != 0:
 			moved = true
-		if more > 0:
+		if more > 0 and kinds < 10:
+			kinds += 1
 			fx.fly("g_" + k, more, from + Vector2(randf_range(-20, 20), 0), hud.spot("barn"), wait)
 			wait += .08
 			if Goods.GOODS[k].kind == "special":
 				say(tr2("Du fant: %s!", "You found: %s!") % Lang.of(Goods.GOODS[k]))
 	if moved:
 		hud.barn_seen = 2.6
+	var still: Array = s.get("sites", []).map(func(j): return [int(j.x), int(j.z)])
+	for j: Dictionary in before.get("sites", []):
+		if [int(j.x), int(j.z)] not in still and village.visible and ground_of(s).decor.any(func(d): return int(d[1]) == int(j.x) and int(d[2]) == int(j.z)):
+			# The fence comes down and there it stands.
+			var at := camera.unproject_position(Vector3(float(j.x) + 1, .8, float(j.z) + 1))
+			for color: Color in [Look.GOLD, Look.TEAL, Look.RED]:
+				fx.burst(at, color, 14)
+			fx.play("goal")
 	news(before)
 	var now_level := current_level()
 	if now_level > level_at(int(before.xp)) and !hush:
@@ -2508,6 +3167,27 @@ func show_where(to: String) -> void:
 				act("pet:%d" % int(c.caseNo))
 				return
 		say(tr2("Alle er våkne nå. Prøv igjen om litt.", "Everyone is awake. Try again in a while."))
+	elif to in ["teeth", "exam"]:
+		# Straight to Daria with whoever can have it done now.
+		var can: Array = s.get("residents", []).filter(func(c): return c.has("life") and !c.get("partner", false) and !c.get("small", false) and Life.refuses(c, to, "", api.now()) == "")
+		if can.is_empty():
+			say(tr2("Alle er stelt. Prøv igjen senere.", "Everyone has been looked after. Try again later."))
+		else:
+			salon(int(can[0].caseNo), "health")
+	elif to == "pals":
+		# A place where they can be whistled for: something to play in, or else the course.
+		var list: Array = ground_of(s).decor
+		for want: String in ["ballpit", "bouncycastle", "dogpool", "trampoline"]:
+			for i in list.size():
+				if list[i][0] == want:
+					glide_to(Ground.middle(Ground.info(ground_of(s), "d%d" % i)) + Vector3(0, .2, 1), 12)
+					trays.open("d%d" % i)
+					return
+		if residents.course.is_empty():
+			act("crowd")
+			return
+		glide_to(residents.course_at() + Vector3(0, .2, 1), 12)
+		trays.open("course")
 	elif to == "pet":
 		for c: Dictionary in Life.waiting(s):
 			act("pet:%d" % int(c.caseNo))
@@ -2568,25 +3248,33 @@ func show_event() -> void:
 	marks.point(work.sights[0].at + Vector3(0, 1.4, 0))
 
 
+# Opens the drawing board with this thing already in the hand.
+func pick_up(key: String) -> void:
+	if busy or sending:
+		return
+	fx.play("pop")
+	menu = "edit"
+	plan_open()
+	planner.take(key)
+	planner.single = true
+	draw_ui()
+
+
 # Once a second: crops and clocks. New visitors, wishes and parcels are fetched when they are due.
 func daily(dt: float) -> void:
 	if !village.visible or offline or rehearsal:
 		return
-	if press_time >= 0 and menu == "":
+	if press_time >= 0 and menu == "" and picking_den < 0 and ripe == "":
 		press_time += dt
 		if press_time > .55 and get_viewport().get_mouse_position().distance_to(tap) < 14 and !trays.visible:
 			press_time = -1.0
 			var key: String = village.grab(camera, tap)
 			if key != "" and !key.begins_with("wild:") and !guide.on() and !busy and !sending:
-				fx.play("pop")
-				menu = "edit"
-				plan_open()
-				planner.take(key)
+				pick_up(key)
 				planner.drag_changed = false
 				drag_at = Vector2.INF
 				planner.grip = planner.here() - planner.finger(camera, tap)
 				planner.moving = true
-				draw_ui()
 				return
 	if level_news and menu == "" and !trays.visible and !sending and !busy:
 		windows.news = level_news
@@ -2605,10 +3293,23 @@ func daily(dt: float) -> void:
 		fx.play("level")
 		draw_ui()
 		return
+	Look.fetch()
 	if api.now() == last_second:
 		return
 	last_second = api.now()
+	if !warmed and village.visible and menu == "":
+		# What the shop opens with.
+		warmed = true
+		var feast: String = s.get("feast", "")
+		Look.warm(range(2, 51).map(func(id): return Look.house(id)) + ["u_lock", "u_coin", "u_gem", "u_check", "u_shop", "u_season", "u_tools", "u_paw", "u_star", "u_clock", "u_heart", "soil"] + (Life.Data.FEASTS[feast].get("items", []) if feast != "" else []))
 	if menu == "visit":
+		return
+	if menu == "" and !trays.visible and !sending and !busy and !is_instance_valid(cover) and may_ask_notes():
+		prefs.set_value("prefs", "notes_asked", int(prefs.get_value("prefs", "notes_asked", 0)) + 1)
+		prefs.set_value("prefs", "notes_ask", api.now() + 3 * 86400)
+		prefs.save("user://" + api.profile + ".cfg")
+		menu = "remind"
+		draw_ui()
 		return
 	work.grow(api.now())
 	if menu == "":
@@ -2629,6 +3330,8 @@ func next_due() -> int:
 		times.append(int(f.ferry.leave) if int(f.ferry.leave) else int(f.ferry.at))
 	for job: Dictionary in s.jobs:
 		times.append(int(job.end))
+	for j: Dictionary in s.get("sites", []):
+		times.append(int(j.end))
 	times.append(int(s.event.until if s.has("event") else s.get("eventAt", due)))
 	times.append(int(s.family.until if s.has("family") else s.get("familyAt", due)))
 	for q: Dictionary in s.get("quick", []):
@@ -2642,22 +3345,59 @@ func next_due() -> int:
 	return due
 
 
-# Planned again each time the player leaves, from what is really going on.
-func plan_reminder() -> void:
-	if s.is_empty() or !Reminders.native():
+# Notes from the phone are planned each time the player leaves, from what is really going on.
+func plan_notes() -> void:
+	if s.is_empty() or rehearsal:
 		return
-	var planned := int(prefs.get_value("prefs", "remind_at", 0))
-	if planned and planned <= api.now():
-		prefs.set_value("prefs", "remind_sent", planned)
-	var p: Dictionary = Reminders.plan(s, api.now(), int(Time.get_time_zone_from_system().bias) * 60, int(prefs.get_value("prefs", "remind_sent", 0)), title_for) if remind else {}
-	prefs.set_value("prefs", "remind_at", int(p.get("at", 0)))
+	settle_notes()
+	var now := notes_clock()
+	var list: Array = Reminders.plan(s, now, int(Time.get_time_zone_from_system().bias) * 60, prefs.get_value("prefs", "notes_past", []), title_for) if remind else []
+	prefs.set_value("prefs", "notes_next", list.map(func(n): return int(n.at)))
 	prefs.save("user://" + api.profile + ".cfg")
-	Reminders.send(p, remind)
+	Reminders.send(list, remind, int(Time.get_unix_time_from_system()) - now)
+
+
+# Back in the game: nothing more to be told, and what the phone still shows is old.
+func clear_notes() -> void:
+	settle_notes()
+	prefs.save("user://" + api.profile + ".cfg")
+	Reminders.send([], remind)
+
+
+# Those that have gone off count towards the two a day.
+func settle_notes() -> void:
+	var now := notes_clock()
+	var gone: Array = prefs.get_value("prefs", "notes_next", []).filter(func(t): return t <= now)
+	prefs.set_value("prefs", "notes_past", (prefs.get_value("prefs", "notes_past", []) + gone).filter(func(t): return t > now - 172800))
+	prefs.set_value("prefs", "notes_next", [])
+
+
+# The server's clock, or the phone's until the server has answered.
+func notes_clock() -> int:
+	return api.now() if api.server_time else int(Time.get_unix_time_from_system())
+
+
+# Asked when something has just been set going that takes a while. Closing the window means later, once.
+func may_ask_notes() -> bool:
+	if remind or !asks_notes and (hush or !Reminders.native() or api.now() < guide.ended + 90 or Time.get_ticks_msec() < 180000):
+		return false
+	if guide.on() or int(s.get("step", 0)) < 14 or int(prefs.get_value("prefs", "notes_asked", 0)) >= 2 or api.now() < int(prefs.get_value("prefs", "notes_ask", 0)):
+		return false
+	return Reminders.news(s, title_for).any(func(n): return n[0] > api.now() + Reminders.SOON and n[0] < api.now() + 86400)
 
 
 func _notification(what: int) -> void:
-	if remind and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
-		plan_reminder()
+	if !remind or !is_instance_valid(api) or !Reminders.native():
+		return
+	if what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
+		plan_notes()
+	elif what in [NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN]:
+		clear_notes()
+		if menu == "settings":
+			# Back from the phone's own question: the switch shows the answer.
+			await get_tree().create_timer(.4).timeout
+			if menu == "settings":
+				draw_ui()
 
 
 func quiet_load() -> void:

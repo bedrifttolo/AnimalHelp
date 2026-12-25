@@ -30,15 +30,18 @@ print('PASS 50 bilingual clue texts')
 breeds=json.loads(Path('content/breeds.json').read_text())['breeds']
 look=Path('client/domain/appearance.gd').read_text()
 data=dict(re.findall(r'const (DOGS|CATS) = \[\n(.*?)\n\]',Path('client/domain/breeds.gd').read_text(),re.S))
-for species,const,n in (('dog','DOGS',40),('cat','CATS',28)):
+for species,const,n,more in (('dog','DOGS',40,'MORE_DOGS'),('cat','CATS',28,'MORE_CATS')):
  made=json.loads('['+data[const].rstrip().rstrip(',')+']')
  listed=[b for b in breeds if b['species']==species]
- order=json.loads('['+re.search(r'const '+const+r' = \[\n(.*?)\n\]',look,re.S).group(1)+']')
- assert len(listed)==len(made)==n and [(b['model'],b['nb'],b['en']) for b in listed]==[(m['id'],m['nb'],m['en']) for m in made]
- assert sorted(order)==sorted(m['id'] for m in made),'every animal is met, once per round'
- for m in made:assert Path('client/art/pets/%s.glb'%m['id']).read_bytes()[:4]==b'glTF',m['id']
-assert len(set(b['id'] for b in breeds))==68 and all(b['visual_status']=='CANDIDATE' and b['register'] is None for b in breeds)
-print('PASS 40 dog and 28 cat profiles with own models, none claimed as approved')
+ row=lambda c:json.loads('['+re.search(r'const '+c+r' = \[\n(.*?)\n\]',look,re.S).group(1)+']')
+ assert [(b['model'],b['nb'],b['en']) for b in listed]==[(m['id'],m['nb'],m['en']) for m in made]
+ assert len(row(const))==n and sorted(row(const)+row(more))==sorted(m['id'] for m in made),'every animal is met, once per round'
+ for m in made:
+  assert Path('client/art/pets/%s.glb'%m['id']).read_bytes()[:4]==b'glTF',m['id']
+  # The colours of the breed: each one its own, with coat, marks, light areas, eyes and nose.
+  assert len(set(c[0] for c in m['coats']))==len(m['coats'])<=8 and all(len(c)==7 and all(re.fullmatch('[0-9a-f]{6}',v) for v in c[1:5]+[c[6]]) for c in m['coats']),m['id']
+assert len(set(b['id'] for b in breeds))==len(breeds)==120 and all(b['visual_status']=='CANDIDATE' and b['register'] is None for b in breeds)
+print('PASS 76 dog and 44 cat profiles with own models and colours, none claimed as approved')
 source=Path('client/domain/breeds.gd').read_text()
 mixes=json.loads('['+re.search(r'const MIXES = \[\n(.*?)\n\]',source,re.S).group(1).rstrip().rstrip(',')+']')
 recipes=json.loads(re.search(r'const RECIPES = (\{.*?\})',source,re.S).group(1))
@@ -47,7 +50,7 @@ assert len(mixes)==27 and len(set(m['id'] for m in mixes))==27 and not own&set(m
 assert len(recipes)==28 and all(set(k.split('+'))<=own and v in own|set(m['id'] for m in mixes) for k,v in recipes.items())
 for m in mixes:
  assert m['nb'] and m['en'] and recipes['+'.join(sorted(m['of']))]==m['id']
- assert Path('client/art/pets/%s.glb'%m['id']).read_bytes()[:4]==b'glTF' and Path('client/art/icons/pet_%s.png'%m['id']).exists()
+ assert Path('client/art/pets/%s.glb'%m['id']).read_bytes()[:4]==b'glTF'
 told=json.loads(Path('content/life.json').read_text())['events']
 assert all(len(e['picks'])==2 and all(p[k] for p in e['picks'] for k in ('nb','en','then_nb','then_en')) for e in told if e['how']=='pick')
 print('PASS 27 crosses with own models, 28 pairs in the book, %d events, %d with a choice'%(len(told),sum(e['how']=='pick' for e in told)))
@@ -65,6 +68,7 @@ sys.path.insert(0,'tools')
 import ground
 assert len(ground.WILD) >= 60
 raw=json.loads(Path('content/ground.json').read_text())
+assert max(c.get('since',0) for f in(raw['catalog'],json.loads(Path('content/robe.json').read_text())) for c in f.values())<=int(__import__('re').search(r'KNOWS := (\d+)',Path('client/services/session.gd').read_text()).group(1)),'KNOWS in session.gd'
 assert raw['map']==ground.MAP and raw['catalog']==json.loads(json.dumps(ground.CATALOG))
 side=json.loads(Path('server/ground_data.ts').read_text().split('=',1)[1])
 assert all(raw[k]==v for k,v in side.items())

@@ -91,7 +91,10 @@ func start() -> void:
 		for number in [3, 8, 9]:
 			s.caseNo = number
 			s.step = 12
-			var ask: String = await show_menu("", tag + "-choice%d" % number)
+			# The server never invites two families to these cases. The save this starts from has them.
+			s.erase("suitors")
+			await show_menu("", tag + "-choice%d" % number)
+			var ask: String = await show_menu("suitors", tag + "-homes%d" % number)
 			if number == 9:
 				check(ask.contains("Memory book" if english else "Minnebok"), "quiet choice")
 		game.s = before

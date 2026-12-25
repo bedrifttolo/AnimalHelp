@@ -5,6 +5,7 @@
 //   node tools/insight.mjs reports          players reported by others
 //   node tools/insight.mjs share            what is set aside for the shelter, month by month
 //   node tools/insight.mjs rename|settle <player id>   take a name away, or close a report without doing anything
+//   node tools/insight.mjs unlist|relist <player name or id>   no place on the leaderboards for whoever has asked for it
 //   node tools/insight.mjs tidy             delete counts older than a year and crash reports older than three months
 // Another server: SERVER=https://... OFFICE_KEY=<the server's secret http key>
 const server = process.env.SERVER || "http://127.0.0.1:7350",
@@ -128,12 +129,12 @@ if (what === "steps") {
   console.log(
     "\nAn estimate from content/partner.json. Check against the shops' own statements before paying. This tool moves no money.",
   );
-} else if ((what === "rename" || what === "settle") && about)
+} else if (["rename", "settle", "unlist", "relist"].includes(what) && about)
   console.log(await ask({ action: what, about }));
 else if (what === "tidy") console.log(await ask({ action: "tidy" }));
 else {
   console.log(
-    "steps | use | faults | reports | share | rename <id> | settle <id> | tidy",
+    "steps | use | faults | reports | share | rename <id> | settle <id> | unlist <name> | tidy",
   );
   process.exitCode = 1;
 }

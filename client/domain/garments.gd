@@ -27,5 +27,14 @@ const ALL = {
 	"summershirt": ["fff3dd", "6fae4a", 2],
 	"herocape": ["3d8c93", "ffd84a", 5],
 	"ghostsuit": ["fafaff", "c9cbe0", 0],
-	"harvestknit": ["c8742c", "f7e3b0", 4]
+	"harvestknit": ["c8742c", "f7e3b0", 4],
+	"marine": ["f7f3ea", "2f5a90", 1],
+	"lumber": ["c8452f", "2a2a30", 2],
+	"piratecoat": ["27406a", "f0b43c", 5],
+	"ladybird": ["e23b34", "2a2430", 3],
+	"spacesuit": ["eef2f7", "4fa8d8", 5],
+	"rainbowknit": ["f27aa8", "ffd84a", 1],
+	"parade": ["b8283c", "ffcf55", 5],
+	"brocade": ["d99a2a", "fff0b8", 6],
+	"auroracape": ["2f6f8f", "8ff0c0", 1]
 }

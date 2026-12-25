@@ -159,13 +159,26 @@ for (const f in feastDays) {
   assert.deepEqual(plain(s.me), plain(r.start));
   act(s, say({ skin: 9, hair: "", freckles: 1, hat: "r_headscarf" }), spring);
   assert(s.me.skin === 9 && s.me.hair === "" && s.me.hat === "r_headscarf");
-  no(s, say({ skin: 10 }), "SHAPE", spring);
+  no(s, say({ skin: r.most.skin }), "SHAPE", spring);
+  no(s, say({ man: 2 }), "SHAPE", spring);
+  no(s, say({ over: "r_teepaw" }), "SHAPE", spring);
   no(s, say({ skin: "1e0" }), "SHAPE", spring);
   no(s, say({ top: "" }), "SHAPE", spring);
   no(s, say({ top: "r_cap" }), "SHAPE", spring);
   no(s, say({ top: "nothing" }), "ITEM", spring);
   no(s, say({ hat: "r_cap" }), "STOCK", spring);
   no(s, "me:1.2", "SHAPE", spring);
+  // A man or a woman, a face of one's own and the new colours are free. An app from before changes only what it knows.
+  act(s, say({ man: 1, skin: 19, tint: 41, top1: 50, nose: 4, beard: "r_beard", tall: 4 }), spring);
+  assert(s.me.man === 1 && s.me.skin === 19 && s.me.beard === "r_beard");
+  const first = Object.keys(r.start).slice(0, 21),
+    before = ctx.wornFor({ knows: 14 }, s.me);
+  assert.deepEqual(Object.keys(before), first, "the look older apps know");
+  assert(before.skin < 10 && before.tint < 14 && before.top1 < 18 && before.beard === "r_beard");
+  act(s, "me:" + first.map((k) => before[k]).join("."), spring);
+  assert(s.me.man === 1 && s.me.nose === 4 && s.me.tall === 4 && s.me.skin === before.skin);
+  assert.deepEqual(plain(ctx.wornFor({ knows: 15 }, s.me)), plain(s.me));
+  assert(ctx.shownTo({}, s).me.man === undefined && ctx.shownTo({ knows: 16 }, s) === s);
   no(s, "robe:r_cap:1", "PRICE", spring);
   act(s, "robe:r_cap:60", spring);
   no(s, "robe:r_cap:60", "OWNED", spring);
@@ -490,6 +503,65 @@ shelter.pet = shelter(20, spring, 1).residents[0];
   assert.equal(level(xpAt(120)), 120);
   assert.equal(level(9e9), 120);
   assert.equal(xpAt(50), ctx.levels[49].xp);
+}
+// Premium is paid with diamonds alone. Everything else that is bought once can be paid with coins or with diamonds,
+// and paying one way never touches the other purse.
+{
+  const { robeData } = vm.runInContext("({robeData})", ctx);
+  const s = shelter(120, spring);
+  const inGems = (c) => Math.max(1, Math.ceil(Math.pow(c, 0.62) / 4));
+  let premium = 0,
+    plainThings = 0;
+  const each = (kind, all, verb, ok = () => true) => {
+    for (const k in all) {
+      const it = all[k];
+      if (!ok(k, it) || it.feast || (!it.price && !it.gems)) continue;
+      const t = plain(s);
+      t.gems = 99999;
+      const coins = t.coins;
+      if (it.gems) {
+        premium++;
+        assert(!it.price, `${kind} ${k} has two prices`);
+        no(t, `gem:999:${verb}:${k}:${it.gems}`, "PRICE", spring);
+        change(t, `${verb}:${k}:${it.gems}`, spring);
+        assert.equal(t.gems, 99999 - it.gems, k);
+        assert.equal(t.coins, coins, k);
+      } else {
+        plainThings++;
+        const due = inGems(it.price);
+        no(t, `gem:${due - 1}:${verb}:${k}:${it.price}`, "PRICE", spring);
+        change(t, `gem:${due}:${verb}:${k}:${it.price}`, spring);
+        assert.equal(t.gems, 99999 - due, k);
+        assert.equal(t.coins, coins, k);
+      }
+    }
+  };
+  each("toy", lifeData.toys, "buytoy");
+  each("garment", lifeData.wear, "buywear");
+  each("piece", robeData.pieces, "robe");
+  each("thing", ctx.groundData.catalog, "get", (k) => !lifeData.homes[k]);
+  assert(premium > 180 && plainThings > 1500, `${premium} ${plainThings}`);
+  // Haircuts, finer workshops and new paint as well.
+  const t = plain(s),
+    c = t.residents[0];
+  t.gems = 5000;
+  const cut = Object.keys(lifeData.styles).find((k) => lifeData.styles[k].price && k !== c.life.style);
+  const coins = t.coins;
+  act(t, `gem:99:clip:${c.caseNo}:${cut}`, spring);
+  assert.equal(t.residents[0].life.style, cut);
+  assert.equal(t.coins, coins);
+  no(t, `gem:99:clip:${c.caseNo}:natural`, "PRICE", spring);
+  no(t, `gem:99:shift:0:20`, "ACTION", spring);
+}
+// Three things in the playroom count as play, tire the animal less than a toy, and a tired friend is left in peace.
+{
+  const s = shelter(20, spring),
+    c = s.residents[0];
+  c.life.energy = 100;
+  act(s, "frolic:" + c.caseNo, spring);
+  assert.equal(Math.round(s.residents[0].life.energy), 55);
+  act(s, "frolic:" + c.caseNo, spring);
+  no(s, "frolic:" + c.caseNo, "TIRED", spring);
 }
 console.log(
   "PASS life • bowls, care, seasons, ten feasts, " +

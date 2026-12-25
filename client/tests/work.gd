@@ -131,7 +131,7 @@ func start() -> void:
 	check(int(game.s.farm.goal.i) == int(goal.i) + 1 if goal.got >= goal.need else game.marks.arrow_time > 0, "goal")
 	# Every goal points to something that exists.
 	for g: Dictionary in game.Goods.GOALS:
-		check(ResourceLoader.exists("res://art/icons/%s.png" % game.hud.picture_of(g)), "goal picture " + g.stat)
+		check(preload("res://views/theme.gd").has(game.hud.picture_of(g)), "goal picture " + g.stat)
 	# New bed from the shop, on free ground.
 	coins = int(game.s.coins)
 	await click("newbed:%d" % game.Farm.bed_price(4))

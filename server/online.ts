@@ -1,7 +1,7 @@
 // Names, friends by name and diamonds for money. A username belongs to one player only: the account
 // database refuses a second one, so two players can never get the same.
 const reservedNames =
-  /^(admin|moderator|support|staff|official|system|nakama|root|potehavn|pawharbor|hjertehavn)/;
+  /^(admin|moderator|support|staff|official|system|nakama|root|potehavn|pawharbor|hjertehavn|t[o0][l1i][o0](_*owner.*|_*eier.*|[_0-9]*)$)/;
 const rudeNames = /(fuck|shit|cunt|nigg|fitte|hore|nazi|hitler|porn|rape|kuk$)/;
 function nameError(name: any): string {
   if (typeof name !== "string" || !/^[A-Za-z][A-Za-z0-9_]{2,14}$/.test(name))
@@ -58,31 +58,39 @@ function online(ctx: Data, logger: any, nk: any, body: string) {
   if (req.action === "people") {
     // Only people already in the player's own lists.
     const x = graph(s),
-      ids = x.friends.concat(x.incoming);
-    if (!ids.length) return say("OK", { people: [] });
+      ids = x.friends.concat(x.incoming),
+      host = hostOf(nk),
+      open = host && host !== me;
+    if (!ids.length)
+      return say("OK", { people: [], host: open ? hostCard(req, nk.storageRead([mainKey(host)])[0]) : null });
     const names: Data = {},
       levelsOf: Data = {},
       nationsOf: Data = {},
       looksOf: Data = {};
     for (const u of nk.usersGetId(ids)) names[u.userId || u.id] = u.displayName;
-    for (const r of nk.storageRead(x.friends.map(mainKey))) {
+    let first: Data | null = null;
+    for (const r of nk.storageRead(x.friends.concat(open && x.friends.indexOf(host) < 0 ? [host] : []).map(mainKey))) {
+      if (open && r.userId === host) first = hostCard(req, r);
       levelsOf[r.userId] = level(r.value.xp);
       nationsOf[r.userId] = r.value.nation || "";
       looksOf[r.userId] = r.value.me || {};
     }
     return say("OK", {
+      host: first,
       people: ids.map((id: string) => ({
         id: id,
         name: names[id] || "",
         level: levelsOf[id] || 0,
         nation: nationsOf[id] || "",
-        me: looksOf[id] || {},
+        me: wornFor(req, looksOf[id]),
         friend: x.friends.indexOf(id) >= 0,
       })),
     });
   }
   if (req.action === "name") {
     if (nameError(req.name)) return say("NAME");
+    // The open house is known by its name.
+    if (hostOf(nk) === me) return say("OWNER");
     // The first choice is free at any time. After that once every thirty days.
     if (s.user && s.user !== req.name && now - s.userAt < 30 * 86400)
       return say("WAIT");
@@ -103,6 +111,8 @@ function online(ctx: Data, logger: any, nk: any, body: string) {
   if (req.action === "erase") {
     // The player asked for it twice. Name, animals, friends and sign-ins all go, and cannot be brought back.
     if (req.sure !== "erase") return say("INVALID");
+    // Everybody visits this one, so it takes more than two taps to remove it.
+    if (hostOf(nk) === me) return say("OWNER");
     nk.accountDeleteId(me, false);
     return say("OK");
   }
@@ -137,6 +147,25 @@ function online(ctx: Data, logger: any, nk: any, body: string) {
       return say("CONFLICT");
     }
     return say("OK", { ticket: ticket, user: me, gems: gems, ads: adView(s, now) });
+  }
+  if (req.action === "board") {
+    const now_ = Math.floor(Date.now() / 1000);
+    refresh(s, now_);
+    boardNote(ctx, nk, logger, me, s, true);
+    const out = boardList(nk, req, me, s);
+    return out ? say("OK", out) : say("INVALID");
+  }
+  if (req.action === "shown") {
+    // May other players see the name, figure and flag on the lists? Can be changed at any time.
+    if (req.yes !== true && req.yes !== false) return say("INVALID");
+    s.shown = req.yes ? 1 : 0;
+    try {
+      saveMain(nk, me, s, row.version);
+    } catch (e) {
+      return say("CONFLICT");
+    }
+    boardNote(ctx, nk, logger, me, s, true);
+    return say("OK", { shown: s.shown });
   }
   if (req.action === "partner")
     return partnerData.active

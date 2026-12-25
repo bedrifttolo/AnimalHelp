@@ -118,7 +118,8 @@ func act(action: String) -> void:
 			if !to.begins_with("https://"):
 				return
 			if grown():
-				OS.shell_open(to)
+				if DisplayServer.get_name() != "headless":
+					OS.shell_open(to)
 			else:
 				ask(action)
 
@@ -170,7 +171,11 @@ func counting() -> void:
 
 func person_page() -> void:
 	w.board_title(game.windows.social.call_of(person))
-	w.button(w.line(w.body), words("Fjern som venn", "Remove friend"), "?friend:remove:" + person, Look.CREAM).custom_minimum_size = Vector2(360, 56)
+	# From the lists it may well be somebody who is not a friend yet.
+	if person in game.s.get("social", {}).get("friends", []):
+		w.button(w.line(w.body), words("Fjern som venn", "Remove friend"), "?friend:remove:" + person, Look.CREAM).custom_minimum_size = Vector2(360, 56)
+	else:
+		w.button(w.line(w.body), words("Bli venner", "Add friend"), "friend:invite:" + person, Look.GREEN, "u_plus").custom_minimum_size = Vector2(360, 56)
 	w.button(w.line(w.body), words("Blokker", "Block"), "?friend:block:" + person, Look.CREAM, "u_cross").custom_minimum_size = Vector2(360, 56)
 	w.button(w.line(w.body), words("Meld fra", "Report"), "report:" + person, Look.RED, "u_bell").custom_minimum_size = Vector2(360, 56)
 	w.centred(Look.words(w.body, words("Den andre får ikke vite det.", "They won’t be told."), 16, Color(Look.INK, .8)))

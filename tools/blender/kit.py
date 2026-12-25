@@ -56,14 +56,14 @@ class M:
   s.add(v,f,c,p,rot,False,jit)
  def cyl(s,c,p,r,h,r2=None,rot=(0,0,0),n=10,jit=.05,smooth=True):
   r2=r if r2 is None else r2;v=[]
-  if s.fine and smooth and max(r,r2)>.03:n=max(n,28 if max(r,r2)>.15 else 16)
+  if s.fine and smooth and max(r,r2)>.03:n=max(n,round((28 if max(r,r2)>.15 else 16)*s.fine))
   for z,q in((-h/2,r),(h/2,r2)):v+=[(q*cos(2*pi*i/n),q*sin(2*pi*i/n),z) for i in range(n)]
   s.add(v,[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)],c,p,rot,smooth,jit)
   # Separate caps keep a crisp rim.
   R2=R.getstate();s.add(v,[tuple(range(n)),tuple(range(n,2*n))],c,p,rot,False,jit);R.setstate(R2)
  def ball(s,c,p,r,rot=(0,0,0),n=10,m=6,rough=0,jit=.05,smooth=True):
   if not isinstance(r,tuple):r=(r,r,r)
-  if s.fine and smooth and max(r)>.035:n,m=(max(n,24),max(m,14)) if max(r)>.12 else (max(n,14),max(m,9))
+  if s.fine and smooth and max(r)>.035:q=s.fine;n,m=(max(n,round(24*q)),max(m,round(14*q))) if max(r)>.12 else (max(n,round(14*q)),max(m,round(9*q)))
   v=[(0,0,-r[2])];
   for i in range(1,m):
    a=-pi/2+pi*i/m
@@ -80,7 +80,7 @@ class M:
  def rope(s,c,a,b,sag,r=.02,n=8):
   a=Vector(a);b=Vector(b);q=[a.lerp(b,i/n)-Vector((0,0,sag*sin(pi*i/n))) for i in range(n+1)]
   for i in range(n):
-   d=q[i+1]-q[i];s.cyl(c,(q[i]+q[i+1])/2,r,d.length,rot=d.to_track_quat('Z','Y').to_euler(),n=5)
+   d=q[i+1]-q[i];s.cyl(c,(q[i]+q[i+1])/2,r,d.length,rot=d.to_track_quat('Z','Y').to_euler(),n=8 if s.fine else 5)
   return q
  def blade(s,c,p,h,w,lean,a):
   d=(cos(a),sin(a));t=(p[0]+d[0]*lean,p[1]+d[1]*lean,p[2]+h)
@@ -117,7 +117,11 @@ class M:
     return max(dark,1-t/len(rays)*1.25)
    if n.z<-.72 or fixed and n.dot(sight)<-.06:keep.append(False);continue
    # Hidden only if every sampled spot on the face is boxed in.
-   if all(tree.ray_cast(o+n*.006,q@d,.14)[0] is not None for o in [mid]+[v.lerp(mid,.12) for v in p] for d in rays):keep.append(False);continue
+   spots=[mid]+[v.lerp(mid,.12) for v in p]
+   if max((v-mid).length for v in p)>.45:
+    # A long board or a wide border under the edge of a mat is still seen beside it.
+    spots+=[a.lerp(b_,u).lerp(mid,w) for a,b_ in zip(p,p[1:]+p[:1]) for u in(0,.12,.25,.4,.5,.6,.75,.88) for w in(.012,.04,.3,.6)]
+   if all(tree.ray_cast(o+n*.006,q@d,.14)[0] is not None for o in spots for d in rays):keep.append(False);continue
    keep.append(True)
    if soft and sm:
     k=[]

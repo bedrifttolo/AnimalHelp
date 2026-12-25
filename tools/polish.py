@@ -12,10 +12,10 @@ def call(extra=''):return (re.compile(r'(?<![\w.])(?:words|tr2|Lang\.say%s)\(\s*
 # Lists in the code: file, where the list starts, length of a row, places of the Norwegian text (English is the next one).
 LISTS=[('domain/life.gd','const ASKS',4,[2]),('domain/reminders.gd','static func plan',2,[0]),('domain/training.gd','const CARDS',6,[0,2,4]),
  ('views/guide.gd','const ',5,[1,3]),('views/harbor.gd','const HOME_LETTERS',2,[0]),('views/hud.gd','var words := {',2,[0]),
- ('views/mirror.gd','const TABS',4,[2]),('views/mirror.gd','for b: Array in [["", "Uten',3,[1]),('views/salon.gd','const TABS',4,[2]),
- ('views/social.gd','const BOOK',6,[2,4]),('views/start.gd','const TIPS',2,[0]),('views/trays.gd','const NAMES',2,[0]),
+ ('views/mirror.gd','const PAGES',4,[2]),('views/mirror.gd','const CLOTHES',4,[2]),('views/mirror.gd','const BODY',4,[2]),('views/mirror.gd','const GROUPS',4,[1]),('views/salon.gd','const TABS',4,[2]),('views/clinic.gd','const STEPS',6,[4]),('views/gym.gd','const USE',5,[1]),
+ ('views/heart.gd','const TITLES',2,[0]),('views/heart.gd','const NEWS',2,[0]),('views/heart.gd','const BOARDS',4,[2]),('views/social.gd','const BOOK',6,[2,4]),('views/start.gd','const TIPS',2,[0]),('views/trays.gd','const NAMES',2,[0]),
  ('views/grownup.gd','const REASONS',4,[1]),('views/arrivals.gd','const TRIPS',4,[2]),('views/windows.gd','const TABS',4,[2]),('views/windows.gd','var names := [["Sjø"',2,[0])]
-DATA=['ground_data','life_data','robe_data','goods','levels','buildings','breeds','stories','families','clues']
+DATA=['ground_data','life_data','robe_data','goods','levels','buildings','breeds','stories','families','clues','homes_data']
 # Rows without names: data list, places of the Norwegian text.
 ROWS={'stories.CASES':[0,3,5,7],'families.ALL':[0,2],'clues.ALL':[0],'goods.GUESTS':[0],'ground_data.ZONES':[1,3],'ground_data.ISLANDS':[0]}
 
@@ -31,12 +31,16 @@ def collect():
  """{(English, Norwegian): where it was first seen}"""
  found={}
  def add(nb,en,where):
+  # A garment and its print are two names, each with its own Polish.
+  if where.startswith('robe_data') and ' • ' in en:
+   for e,n in zip(en.split(' • '),nb.split(' • ')):add(n,e,where)
+   return
   if en or nb:found.setdefault((en,nb),where)
  for path in sorted(Path('client/views').glob('*.gd'))+sorted(Path('client/domain').glob('*.gd'))+sorted(Path('client/services').glob('*.gd')):
   if path.stem in DATA or path.stem in('polish','lang'):continue
   t=path.read_text()
   # The small games have a short name of their own for it.
-  whole,start=call('|text' if path.stem=='activities' else '')
+  whole,start=call('|text' if path.stem=='activities' else '|say' if path.stem in ('play_overlay','toybox') else '')
   calls=list(whole.finditer(t))
   odd=[t[m.start():m.start()+70] for m in start.finditer(t) if m.start() not in {c.start() for c in calls}]
   assert not odd,(path.name,odd)
@@ -46,7 +50,7 @@ def collect():
   if start.startswith('const ') and start!='const ':t=t.split('\n]')[0] if '\n]' in t else t
   if start.startswith('for ') or start.startswith('var names'):t=t.split('\n')[0]
   if start=='var words := {':t=t.split('\n\t}')[0]
-  if start=='const NAMES' or start=='const ASKS':t=t.split('\n}')[0]
+  if start in('const NAMES','const ASKS','const USE','const NEWS','const STEPS'):t=t.split('\n}')[0]
   n=0
   for m in re.finditer(r'\[\s*('+LIT+r'(?:\s*,\s*'+LIT+r')*)\s*\]',t):
    row=[lit(x) for x in re.findall(LIT,m[1])]

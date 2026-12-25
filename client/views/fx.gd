@@ -2,6 +2,7 @@ extends Control
 # Rewards that fly to where they are kept, short words that rise, and small bursts.
 const Look = preload("res://views/theme.gd")
 var still := false
+var modal: Control
 var bits: Array = []
 var sound: Node
 var plate := Look.plate(Color("fff8e4"), 20)
@@ -35,8 +36,19 @@ func fly(picture: String, n: int, from: Vector2, to: Vector2, delay := 0.0, land
 	for i in count:
 		bits.append({
 			"kind": "fly", "picture": Look.icon(picture), "from": from, "to": to, "t": -delay - i * .07, "life": .72,
-			"bend": Vector2(randf_range(-90, 90), randf_range(-130, -50)), "text": "+%d" % n if i == 0 else "",
+			"bend": Vector2(randf_range(-90, 90), randf_range(-130, -50)), "text": "+%d" % n if i == 0 and n > 0 else "",
 			"landed": landed if i == count - 1 else Callable()
+		})
+
+
+# Just harvested: up in a small bow and down into the hand. The numbers come with the answer.
+func hop(picture: String, n: int, at: Vector2) -> void:
+	if still:
+		return
+	for i in n:
+		bits.append({
+			"kind": "fly", "picture": Look.icon(picture), "from": at + Vector2((i - .5) * 34, 0), "to": at + Vector2((i - .5) * 70, 6), "t": -.1 - i * .06, "life": .62,
+			"bend": Vector2((i - .5) * 20, -105), "text": ""
 		})
 
 
@@ -81,7 +93,7 @@ func write(text: String, at: Vector2, size_: int, color: Color, alpha := 1.0) ->
 
 func _draw() -> void:
 	for b: Dictionary in bits:
-		if b.t < 0:
+		if b.t < 0 or (modal and modal.visible and b.kind != "say"):
 			continue
 		var u: float = b.t / b.life
 		match b.kind:
@@ -99,7 +111,7 @@ func _draw() -> void:
 				var font := get_theme_default_font()
 				var wide := font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 52
 				var a := minf(1, minf(b.t * 8, (b.life - b.t) * 4))
-				draw_set_transform(Vector2(size.x / 2, 92 - 20 * (1 - a)))
+				draw_set_transform(Vector2(size.x / 2, size.y - 54 if modal and modal.visible else 92 - 20 * (1 - a)))
 				draw_style_box(plate, Rect2(-wide / 2, 0, wide, 44))
 				draw_string(font, Vector2(-wide / 2, 29), b.text, HORIZONTAL_ALIGNMENT_CENTER, wide, 20, Look.INK)
 				draw_set_transform(Vector2.ZERO)

@@ -58,6 +58,7 @@ function well(c) {
     energy: 60,
     shots: 3,
   });
+  if (c.life.health) Object.assign(c.life.health, { teeth: 0, ears: 0 });
 }
 const months = (s, n) => s.residents.find((c) => c.caseNo === n).age.months;
 // A puppy of seven months is grown after five days; a grown dog ages a week a day and stops at a kind old age.
@@ -425,6 +426,47 @@ const months = (s, n) => s.residents.find((c) => c.caseNo === n).age.months;
   s.farm.goal = { i: old.length, from: 0 };
   refresh(s, T);
   assert.equal(s.farm.goal.i, goodsData.goals.length);
+}
+// More breeds: whoever lives here already keeps the breed it came with, and only newcomers meet the new ones.
+{
+  const { breedOf, breedLine, shownTo } = ctx,
+    roster = lifeData.roster,
+    all = roster.dogs.concat(roster.cats, roster.more.dogs, roster.more.cats);
+  assert.equal(all.length, 120);
+  assert.equal(new Set(all).size, 120);
+  const s = shelter([11, 24, 37, 58, 90]),
+    before = plain(s);
+  assert.equal(s.wideFrom, 0);
+  delete before.wideFrom;
+  const was = before.residents.map((c) => breedLineOf(before, c, 1));
+  function breedLineOf(of, c, era) {
+    return breedOf({ ...of, breedFrom: 0, wideFrom: era === 1 ? 1e9 : 0 }, c);
+  }
+  refresh(before, T);
+  assert.ok(before.wideFrom > 90);
+  assert.deepEqual(before.residents.map((c) => breedOf(before, c)), was);
+  // Every breed is met by somebody who comes from now on, and nobody is a breed without a drawing.
+  const met = new Set();
+  for (let n = 0; n < 1200; n++) met.add(breedOf({ breedFrom: 0, wideFrom: 0 }, { caseNo: n }));
+  assert.equal(met.size, 120);
+  for (const b of met) assert.ok(all.includes(b), b);
+  // The three lists only grow: the old ones are still inside the new.
+  for (const cat of [false, true])
+    for (const era of [0, 1])
+      for (const b of breedLine(cat, era)) assert.ok(breedLine(cat, era + 1).includes(b), b);
+  // An app from before gets a breed it can draw for a little one of a new breed, and the shelter itself is not changed.
+  const known = new Set(all.slice(0, roster.dogs.length + roster.cats.length)),
+    c = s.residents[0];
+  for (const b of roster.more.dogs.concat(roster.more.cats)) {
+    assert.ok(roster.like[b], b);
+    c.born = { b, mix: [b, "husky"], coat: 0, tint: 7, sex: "f" };
+    const kept = plain(s),
+      old = shownTo({ knows: 14 }, s).residents[0].born;
+    assert.ok(known.has(old.b), b);
+    assert.ok(known.has(old.mix[0]), b);
+    assert.deepEqual(plain(s), kept);
+    assert.equal(shownTo({ knows: 15 }, s).residents[0].born.b, b);
+  }
 }
 console.log(
   "PASS growing up, naps, litters, crosses, daily and quick tasks, finds, weekday themes",

@@ -7,12 +7,13 @@ sed -i '' 's/compileSdk         : 35/compileSdk         : 36/' config.gradle
 sed -i '' 's/<supports-screens/<uses-permission android:name="android.permission.INTERNET" \/>\n    <supports-screens/;s/<application$/<application android:usesCleartextTraffic="true"/' AndroidManifest.xml
 sed -i '' 's/godot-project-name[^<]*/Paw Rescue/g' res/values*/godot_project_name_string.xml
 sed -i '' 's/android:screenOrientation="landscape"/android:screenOrientation="sensorLandscape"/' AndroidManifest.xml
-# Local reminders: one small receiver, and the permission the player is asked for.
-sed -i '' 's/<supports-screens/<uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <supports-screens/;s/<\/application>/    <receiver android:name="no.potehavn.harbor.Reminders" android:exported="false" \/>\n    <\/application>/' AndroidManifest.xml
+# Local reminders: one small receiver that also wakes after a restart, and the permission the player is asked for.
+sed -i '' 's/<supports-screens/<uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" \/>\n    <supports-screens/;s/<\/application>/    <receiver android:name="no.potehavn.harbor.Reminders" android:exported="false">\n        <intent-filter>\n            <action android:name="android.intent.action.BOOT_COMPLETED" \/>\n            <action android:name="android.intent.action.MY_PACKAGE_REPLACED" \/>\n        <\/intent-filter>\n    <\/receiver>\n    <\/application>/' AndroidManifest.xml
 # Films: Google's practice app. The app stops at once without this line.
 sed -i '' 's|</application>|    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />\n    <meta-data android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT" android:value="true" />\n    </application>|' AndroidManifest.xml
 mkdir -p src/no/potehavn/harbor
 cp ../../mobile/android/*.java src/no/potehavn/harbor/
+cp -R ../../mobile/android/res/ res/
 # Google's own libraries for sign-in and the shop.
 sed -i '' 's|^dependencies {|dependencies {\
     implementation "com.android.billingclient:billing:9.1.0"\

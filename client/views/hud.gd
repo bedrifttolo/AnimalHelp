@@ -5,6 +5,7 @@ const Lang = preload("res://domain/lang.gd")
 const Look = preload("res://views/theme.gd")
 const Farm = preload("res://domain/farm.gd")
 const Life = preload("res://domain/life.gd")
+const Heart = preload("res://views/heart.gd")
 var game: Node
 var edge := Rect2()
 var values := {"xp": 0.0, "coins": 0.0, "gems": 0.0}
@@ -26,6 +27,7 @@ var right: Dictionary = {}
 var more: Dictionary = {}
 var goal := Button.new()
 var goal_text: Label
+var heart_level: Label
 var goal_state: Dictionary = {}
 var barn_seen := 0.0
 
@@ -47,6 +49,7 @@ func setup() -> void:
 	for b: Array in [["tasks", "u_goal"], ["crowd", "u_paw"], ["island", "u_map"]]:
 		left[b[0]] = add(b[0], b[1], 56)
 	left["feast"] = add("feast", "u_f_christmas", 58, Look.GOLD)
+	left["heart"] = add("heart", "u_heart", 56)
 	left["shop"] = add("shop", "u_shop", 88, Look.GOLD)
 	left["edit"] = add("edit", "u_move", 62)
 	var me := Button.new()
@@ -77,6 +80,11 @@ func setup() -> void:
 		Look.picture(b, "u_plus", 18).position = Vector2(8, 5)
 		b.pressed.connect(func(): game.act("gems"))
 		more[k] = b
+	heart_level = Look.words(left.heart, "1", 19, Color.WHITE, true)
+	heart_level.name = "Level"
+	heart_level.size = Vector2(56, 44)
+	heart_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heart_level.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	setup_text()
 	layout()
 
@@ -87,7 +95,7 @@ func setup_text() -> void:
 	for group in [left, right]:
 		for k: String in group:
 			for l in group[k].get_children():
-				if l is Label:
+				if l is Label and l != heart_level:
 					l.add_theme_font_size_override("font_size", 17 if Look.large else 15)
 
 
@@ -95,6 +103,16 @@ func add(action: String, picture: String, size_: float, color := Look.CREAM) -> 
 	var b := Look.round_button(self, picture, " ", size_, color)
 	b.pressed.connect(func(): game.act(action))
 	return b
+
+
+# The button under a finger, also when an open tray lies on top of it.
+func button_at(at: Vector2) -> Button:
+	if !is_visible_in_tree():
+		return null
+	for b: Button in left.values() + right.values() + more.values() + [goal]:
+		if b.visible and !b.disabled and b.get_global_rect().has_point(at):
+			return b
+	return null
 
 
 func layout() -> void:
@@ -112,6 +130,7 @@ func layout() -> void:
 		left[k].position = Vector2(x + 2, y)
 		y += 66
 	left.me.position = Vector2(edge.position.x + 290, edge.position.y + 12)
+	left.heart.position = Vector2(edge.position.x + 358, edge.position.y + 14)
 	left.feast.position = Vector2(x + 1, y)
 	left.shop.position = Vector2(x, end.y - 88)
 	left.edit.position = Vector2(x + 98, end.y - 64)
@@ -141,14 +160,14 @@ func spot(what: String) -> Vector2:
 
 func names() -> void:
 	var words := {
-		"tasks": ["Oppdrag", "Tasks"], "crowd": ["Dyrene", "Animals"], "island": ["Kart", "Map"], "shop": ["Butikk", "Shop"],
+		"tasks": ["Oppdrag", "Tasks"], "crowd": ["Dyrene", "Animals"], "island": ["Kart", "Map"], "shop": ["Butikk", "Shop"], "heart": ["Godhet", "Kindness"],
 		"edit": ["Innred", "Decorate"], "friends": ["Venner", "Friends"], "album": ["Album", "Album"], "badges": ["Merker", "Badges"],
 		"settings": ["", ""], "whistle": ["Fløyte", "Whistle"], "harbor": ["Hjem", "Island"], "book": ["", ""], "event": ["", ""], "family": ["Familie", "Family"], "feast": ["", ""]
 	}
 	for group in [left, right]:
 		for k: String in group:
 			for l in group[k].get_children():
-				if l is Label:
+				if l is Label and l != heart_level:
 					l.text = Lang.at(words[k])
 
 
@@ -195,6 +214,10 @@ func refresh(instant := false) -> void:
 				c.texture = Look.icon("u_f_" + plan.now)
 			elif c is Label:
 				c.text = Lang.say("%d dager", "%d days") % days if days > 1 else Lang.say("Siste dag", "Last day")
+	# It begins when the first friend has a home.
+	left.heart.visible = !bare and s.get("heart", {}).has("level") and (int(s.caseNo) > 0 or int(s.step) >= 14)
+	Look.badge(left.heart, Heart.ready(s), "")
+	heart_level.text = str(int(s.get("heart", {}).get("level", 1)))
 	portrait.show_in(left.me.get_child(0).get_child(0), s.get("me", {}))
 	Look.badge(left.me, 0, "" if s.has("me") else "!")
 	right.event.visible = s.has("event") and !bare
@@ -203,13 +226,22 @@ func refresh(instant := false) -> void:
 		var picture: String = game.work.SIGHTS.get(s.event.id, "u_event").trim_prefix("d_")
 		for t in right.event.get_children():
 			if t is TextureRect:
-				t.texture = Look.icon(picture if ResourceLoader.exists("res://art/icons/%s.png" % picture) else "u_event")
+				t.texture = Look.icon(picture if Look.has(picture) else "u_event")
 		var left_ := int(s.event.left)
 		Look.badge(right.event, left_ if left_ > 1 else 0, "!" if left_ <= 1 else "")
 	Look.badge(right.badges, Farm.badges_ready(s, game.current_level()))
 	Look.badge(right.album, s.get("album", []).filter(func(p): return p.has("send") and !p.get("read", true) and game.api.now() >= int(p.send)).size())
 	Look.badge(right.friends, s.get("social", {}).get("incoming", []).size() + s.get("social", {}).get("mail", []).size())
 	queue_redraw()
+
+
+# The heart gets a little bigger when somebody has been kind.
+func beat() -> void:
+	var b: Button = left.heart
+	b.pivot_offset = b.size / 2
+	var t := b.create_tween()
+	t.tween_property(b, "scale", Vector2(1.22, 1.22), .1)
+	t.tween_property(b, "scale", Vector2.ONE, .25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func hit(what: String) -> void:

@@ -10,7 +10,7 @@ const Buildings = preload("res://domain/buildings.gd")
 const Families = preload("res://domain/families.gd")
 const Stories = preload("res://domain/stories.gd")
 const Life = preload("res://domain/life.gd")
-const WINDOWS = ["shop", "orders", "barn", "ferry", "tasks", "badges", "levelup", "greeting", "nation", "me", "house", "crowd", "nursery", "arrivals", "event", "families", "gems", "friends", "gift", "name", "settings", "account", "howto", "gate", "purse", "counting", "person", "report", "partner"]
+const WINDOWS = ["shop", "orders", "barn", "ferry", "tasks", "badges", "heart", "boards", "levelup", "greeting", "nation", "me", "house", "crowd", "nursery", "arrivals", "event", "families", "suitors", "adopthere", "gems", "friends", "gift", "name", "settings", "remind", "account", "howto", "gate", "purse", "counting", "person", "report", "partner"]
 # These open in the clinic and on the pier too.
 # What stands for a surprise that has nothing to tap on the map.
 const PICTURES = {
@@ -20,12 +20,14 @@ const PICTURES = {
 	"fog": "westlight", "moose": "u_forest", "storage": "w_barn", "snowman": "ev_snow", "firstwarm": "sunbed", "secret": "u_heart",
 	"mother": "g_blanket", "mud": "u_dirty", "heat": "u_hot", "vetday": "u_vaccine", "sick": "g_tea"
 }
-const ANYWHERE = ["me", "settings", "name", "account", "howto"]
+const ANYWHERE = ["suitors", "adopthere", "me", "settings", "name", "account", "howto"]
 var mirror := preload("res://views/mirror.gd").new()
 var social := preload("res://views/social.gd").new()
 var nursery := preload("res://views/nursery.gd").new()
 var arrivals := preload("res://views/arrivals.gd").new()
 var estate := preload("res://views/estate.gd").new()
+var matching := preload("res://views/matching.gd").new()
+var heart := preload("res://views/heart.gd").new()
 const TABS = [
 	["feast", "u_f_christmas", "Høytid", "Season"],
 	["build", "b07", "Bygg", "Buildings"], ["work", "w_oven", "Arbeid", "Workshops"], ["crew", "u_worker", "Hjelpere", "Helpers"],
@@ -55,6 +57,8 @@ var timers: Array = []
 
 
 func _ready() -> void:
+	# Long words find their second line a moment later, and then the window is taller than when it was placed.
+	frame.resized.connect(func(): if visible and !frame.size.is_equal_approx(placed): place.call_deferred(false))
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_STOP
 	visible = false
@@ -122,13 +126,20 @@ func show_window(name: String) -> void:
 			high = tasks()
 		"badges":
 			high = badges()
+		"heart", "boards":
+			heart.w = self
+			heart.game = game
+			# The lists know friends by name, also when the window with friends has not been open.
+			social.w = self
+			social.game = game
+			high = heart.show(name)
 		"levelup":
 			wide = 640
 			high = levelup()
 		"nation":
 			high = nation()
 		"me":
-			wide = 920
+			wide = 1112
 			mirror.w = self
 			mirror.game = game
 			high = mirror.show()
@@ -151,16 +162,18 @@ func show_window(name: String) -> void:
 		"event":
 			wide = 620
 			high = event()
-		"families":
-			wide = 760
-			high = families()
+		"families", "suitors", "adopthere":
+			wide = 900
+			matching.w = self
+			matching.game = game
+			high = matching.show(name)
 		"gems":
 			wide = 900
 			high = gems()
 			game.price_tags()
 			game.film_shelf()
-		"friends", "gift", "name", "settings", "account", "howto":
-			wide = {"howto": 900, "friends": 860, "gift": 860, "name": 620, "settings": 860, "account": 620}[name]
+		"friends", "gift", "name", "settings", "remind", "account", "howto":
+			wide = {"remind": 680, "howto": 900, "friends": 860, "gift": 860, "name": 620, "settings": 860, "account": 620}[name]
 			social.w = self
 			social.game = game
 			high = social.show(name)
@@ -173,19 +186,30 @@ func show_window(name: String) -> void:
 	place.call_deferred(opening)
 
 
+var placed := Vector2.ZERO
+
+
 func place(opening: bool) -> void:
 	frame.reset_size()
+	tabs.reset_size()
+	placed = frame.size
 	var middle := Vector2(size.x / 2, size.y / 2 + (24 if tabs.get_child_count() else 10))
-	frame.position = (middle - frame.size / 2).round()
+	# Large letters and long words can make a window taller than the phone. Then all of it becomes a little smaller,
+	# so every button can still be reached.
+	# The cross hangs a little outside the corner.
+	var room := size - Vector2(38, 86 if tabs.get_child_count() else 48)
+	frame.scale = Vector2.ONE * minf(1.0, minf(room.x / frame.size.x, room.y / frame.size.y))
+	var real := frame.size * frame.scale
+	frame.position = (middle - real / 2).round()
+	frame.position.y = minf(frame.position.y, size.y - 6 - real.y)
 	sign_.reset_size()
 	sign_.position = Vector2(middle.x - sign_.size.x / 2, frame.position.y - 24)
-	cross.position = Vector2(frame.position.x + frame.size.x - 38, frame.position.y - 14)
-	tabs.reset_size()
+	cross.position = Vector2(frame.position.x + real.x - 38, frame.position.y - 14)
 	tabs.position = Vector2(middle.x - tabs.size.x / 2, frame.position.y - tabs.size.y + 4)
 	if tabs.get_child_count():
 		sign_.position.y = maxf(4, tabs.position.y - sign_.size.y + 2)
 	garland.still = game.reduced
-	garland.hang(game.s.get("feast", ""), Rect2(frame.position, frame.size), sign_.size.x / 2 + 6)
+	garland.hang(game.s.get("feast", ""), Rect2(frame.position, real), maxf(sign_.size.x, tabs.size.x if tabs.get_child_count() else 0.0) / 2 + 10)
 	if opening and !game.reduced:
 		pivot_offset = size / 2
 		scale = Vector2(.86, .86)
@@ -247,6 +271,10 @@ func button(parent: Node, t: String, action: String, color := Look.GREEN, pictur
 		b.icon = Look.icon(picture)
 	b.disabled = off
 	b.mouse_filter = MOUSE_FILTER_PASS
+	# Grey with a price on it: there is not enough. That is said at once, before anybody is asked to be sure.
+	if color == Look.STONE and !off and (picture in ["u_gem", "u_coin"] or action.contains("grocer:") or action.contains("shift:")):
+		b.set_meta("lack", "PRICE" if picture == "u_gem" else "FUNDS")
+	b.set_meta("action", action)
 	b.pressed.connect(func(): tapped(action, b))
 	parent.add_child(b)
 	return b
@@ -255,6 +283,16 @@ func button(parent: Node, t: String, action: String, color := Look.GREEN, pictur
 # Anything that costs diamonds asks once more on the same button.
 func tapped(action: String, from: Control) -> void:
 	var at := from.get_global_rect().get_center()
+	if from.has_meta("lack"):
+		sure = ""
+		game.fx.play("nope")
+		game.say(game.problem(from.get_meta("lack")))
+		if !game.reduced:
+			from.pivot_offset = from.size / 2
+			var t := from.create_tween()
+			for lean: float in [.05, -.05, .03, 0.0]:
+				t.tween_property(from, "rotation", lean, .06)
+		return
 	if action.begins_with("?"):
 		if sure != action:
 			sure = action
@@ -272,12 +310,16 @@ func tapped(action: String, from: Control) -> void:
 		estate.turn(action.substr(7))
 		game.fx.play("pop")
 		show_window(now_shown)
+	elif action.begins_with("board:"):
+		heart.turn(action.substr(6))
+		game.fx.play("pop")
+		show_window(now_shown)
 	elif action.begins_with("nursery:"):
 		nursery.turn(action.substr(8))
 		game.fx.play("pop")
 		show_window(now_shown)
-	elif action.begins_with("undress:"):
-		mirror.take_off(action.substr(8))
+	elif action.begins_with("mirror:"):
+		mirror.turn_to(action.substr(7), at)
 	elif action.begins_with("tab:"):
 		tab = action.substr(4)
 		game.fx.play("pop")
@@ -383,6 +425,29 @@ func price(parent: Node, picture: String, n: int, enough: bool, size_ := 19) -> 
 
 
 # ---------------------------------------------------------------------------------------------- shop
+# Show available items and a small preview of the next unlocks in this category.
+func preview_levels(kinds: Array, catalog: Dictionary, level: int) -> Array:
+	var unlocked := kinds.filter(func(k): return int(catalog[k].level) <= level)
+	var later := kinds.filter(func(k): return int(catalog[k].level) > level)
+	later.sort_custom(func(a, b): return catalog[a].level < catalog[b].level)
+	return unlocked + later.slice(0, 3)
+
+
+# Nothing is a secret: how many more things are on their way after the ones shown, and when the first of them opens.
+func more_card(parent: Node, levels: Array, wide: float, high: float) -> void:
+	if levels.is_empty():
+		return
+	var c := card(parent, wide, high, Color("e6dcc4"))
+	c.alignment = BoxContainer.ALIGNMENT_CENTER
+	centred(Look.words(c, "+%d" % levels.size(), 30, Color(Look.INK, .8)))
+	centred(Look.words(c, words("til senere", "more to come"), 14, Color(Look.INK, .8)))
+	level_tag(c, int(levels.min()))
+
+
+func later_levels(kinds: Array, shown: Array, catalog: Dictionary) -> Array:
+	return kinds.filter(func(k): return k not in shown).map(func(k): return int(catalog[k].level))
+
+
 func shop() -> float:
 	if tab not in TABS.map(func(t): return t[0]):
 		tab = "build"
@@ -408,8 +473,15 @@ func shop() -> float:
 		"build":
 			var ids := range(2, 51)
 			ids.sort_custom(func(a, b): return rank(a) < rank(b))
+			var upcoming := 0
+			var later: Array = []
 			for id: int in ids:
 				var u := upgrade(id)
+				if !u.level_ok:
+					upcoming += 1
+					if upcoming > 3:
+						later.append(int(u.level))
+						continue
 				var v := card(list, 178, 284, Color("fffaf0") if u.level_ok else Color("e6dcc4"))
 				goods_picture(v, Look.house(id), 104, !u.level_ok)
 				centred(Look.words(v, named(Levels.ALL[id - 1]), 18))
@@ -425,6 +497,7 @@ func shop() -> float:
 					if u.tier > 1:
 						centred(Look.words(v, words("Trinn %d", "Stage %d") % u.tier, 14))
 					pay_row(v, u.cost, "build:%d" % id, u.can, u.busy)
+			more_card(list, later, 178, 284)
 		"work":
 			var beds: int = s.farm.beds.size()
 			var v := card(list, 178, 284)
@@ -486,6 +559,8 @@ func shop() -> float:
 				func(k): return Ground.Data.CATALOG[k].has("gems") and !Ground.Data.CATALOG[k].has("feast") if tab == "rare" else Ground.Data.CATALOG[k].group == tab and !Ground.Data.CATALOG[k].has("gems")
 			)
 			kinds.sort_custom(func(a, b): return int(Ground.Data.CATALOG[a].level) < int(Ground.Data.CATALOG[b].level))
+			var every := kinds
+			kinds = preview_levels(kinds, Ground.Data.CATALOG, level)
 			var grid := GridContainer.new()
 			grid.columns = maxi(6, ceili(kinds.size() / 2.0))
 			grid.add_theme_constant_override("h_separation", 8)
@@ -494,6 +569,7 @@ func shop() -> float:
 			list.add_child(grid)
 			for k: String in kinds:
 				decor_card(grid, k, level)
+			more_card(grid, later_levels(every, kinds, Ground.Data.CATALOG), 138, 142)
 	return 0
 
 
@@ -517,10 +593,15 @@ func decor_card(grid: Node, k: String, level: int, sold := true) -> void:
 			level_tag(c, int(it.level))
 		return
 	var gems := int(it.get("gems", 0))
-	var afford: bool = stored > 0 or (int(s.gems) >= gems if gems else int(s.coins) >= Life.shop_price(s, k))
-	var b := button(c, words("I boden: %d", "Stored: %d") % stored if stored else " %d" % Life.shop_price(s, k), ("?" if gems and !stored else "") + "take:" + k, (Look.PLUM if gems else Look.GREEN) if afford else Look.STONE, "" if stored else "u_gem" if gems else "u_coin")
-	b.custom_minimum_size.y = 40
-	b.add_theme_font_size_override("font_size", 16)
+	if stored or gems:
+		var afford: bool = stored > 0 or int(s.gems) >= gems
+		var b := button(c, words("I boden: %d", "Stored: %d") % stored if stored else " %d" % gems, "take:" + k if stored else "?take:" + k, (Look.PLUM if !stored else Look.GREEN) if afford else Look.STONE, "" if stored else "u_gem")
+		b.custom_minimum_size.y = 40
+		b.add_theme_font_size_override("font_size", 16)
+		return
+	# Everything that is not premium is paid with coins or with diamonds, as the player likes.
+	var cost: int = Life.shop_price(s, k)
+	pay_row(c, cost, "take:" + k, int(s.coins) >= cost)
 
 
 # Everything that is only sold while the feast lasts, on one shelf: a card with the days left, then things to place,
@@ -632,7 +713,10 @@ func fill_flags(grid: GridContainer, text: String, choosing: bool) -> void:
 			continue
 		var c := card(grid, 138, 142, Color("e9f7cf") if a[1] == home else Color("fffaf0"))
 		goods_picture(c, a[1], 66)
-		centred(Look.words(c, named(Ground.Data.CATALOG[a[1]]), 14)).size_flags_vertical = SIZE_EXPAND_FILL
+		var land := centred(Look.words(c, named(Ground.Data.CATALOG[a[1]]), 14))
+		land.size_flags_vertical = SIZE_EXPAND_FILL
+		land.max_lines_visible = 2
+		land.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		var b := button(c, words("Valgt", "Chosen") if a[1] == home else words("Velg", "Choose"), "do:nation:" + a[1], Look.STONE if a[1] == home else Look.GREEN)
 		b.custom_minimum_size.y = 40
 		b.add_theme_font_size_override("font_size", 16)
@@ -651,9 +735,14 @@ func nation() -> float:
 	return 0
 
 
+# New houses first, then better ones, those that wait for the main house, later levels in order, and the finished last.
 func rank(id: int) -> int:
 	var u := upgrade(id)
-	return id + (0 if u.tier == 1 and u.level_ok and u.house_ok else 100 if u.level_ok and u.tier < 7 and u.house_ok else 200 if u.tier < 7 else 300)
+	if u.tier > 6:
+		return 1000 + id
+	if !u.level_ok:
+		return 300 + int(u.level)
+	return id + (200 if !u.house_ok else 0 if u.tier == 1 else 100)
 
 
 func goods_picture(parent: Node, name: String, size_: float, dim := false) -> TextureRect:
@@ -685,17 +774,22 @@ func house_tag(parent: Node, n: int) -> void:
 func pay_row(parent: Node, coins: int, action: String, enough: bool, off := false, key := "") -> void:
 	var h := line(parent, 6)
 	h.mouse_filter = MOUSE_FILTER_PASS
-	var way := ("put:%s|" % key if key != "" else "" if action.begins_with("build:") else "do:")
-	var a := button(h, " %d" % coins if coins else words("Gratis", "Free"), way + action, Look.GREEN if enough and !off else Look.STONE, "u_coin", off)
+	var way := ("put:%s|" % key if key != "" else "" if action.get_slice(":", 0) in ["build", "take", "map"] else "do:")
+	# Building needs a pair of free hands as well.
+	var hands: bool = action.get_slice(":", 0) not in ["build", "house", "star"] or Life.hands_busy(game.s) < Life.crew(game.s)
+	var a := button(h, " %d" % coins if coins else words("Gratis", "Free"), way + action, Look.GREEN if enough and hands and !off else Look.STONE, "u_coin", off)
 	a.custom_minimum_size = Vector2(88, 44)
 	a.add_theme_font_size_override("font_size", 17)
 	if coins < 1:
 		return
 	var gems_ := Life.in_gems(coins)
-	var way2 := "put:%s|" % key if key != "" else "?do:"
-	var b := button(h, str(gems_), "%sgem:%d:%s" % [way2, gems_, action], Look.PLUM if int(game.s.gems) >= gems_ and !off else Look.STONE, "u_gem", off)
+	var way2 := "put:%s|" % key if key != "" else "?" if action.get_slice(":", 0) in ["take", "map"] else "?do:"
+	var b := button(h, str(gems_), way2 + (action + ":gem" if action.begins_with("take:") else "gem:%d:%s" % [gems_, action]), Look.PLUM if int(game.s.gems) >= gems_ and hands and !off else Look.STONE, "u_gem", off)
 	b.custom_minimum_size = Vector2(62, 44)
 	b.add_theme_font_size_override("font_size", 16)
+	if !hands:
+		a.set_meta("lack", "CREW")
+		b.set_meta("lack", "CREW")
 	for state in ["normal", "hover", "pressed", "disabled"]:
 		for each: Button in [a, b]:
 			each.get_theme_stylebox(state).content_margin_left = 7
@@ -767,7 +861,10 @@ func food(list: Node, level: int, only: Array = [], into: Node = null) -> void:
 		var h := line(c, 5)
 		for n: int in [1, 5]:
 			var cost := int(it.cost) * n
-			var b := button(h, "%d× %d" % [n, cost], "do:grocer:%s:%d:%d" % [k, n, cost], Look.GREEN if int(s.coins) >= cost else Look.STONE)
+			var fits: bool = int(s.farm.used) + n <= int(s.farm.room)
+			var b := button(h, "%d× %d" % [n, cost], "do:grocer:%s:%d:%d" % [k, n, cost], Look.GREEN if int(s.coins) >= cost and fits else Look.STONE)
+			if !fits:
+				b.set_meta("lack", "STORAGE")
 			b.custom_minimum_size = Vector2(62, 38)
 			b.add_theme_font_size_override("font_size", 14)
 			for state in ["normal", "hover", "pressed"]:
@@ -793,6 +890,9 @@ func things(list: Node, all: Dictionary, letter: String, verb: String, level: in
 	var place_ := func(k: String) -> int:
 		return int(all[k].level) + (0 if all[k].get("theme", "") != "" and all[k].theme in themes and int(all[k].level) <= level else 100)
 	kinds.sort_custom(func(a, b): return place_.call(a) < place_.call(b))
+	var every := kinds
+	if !into:
+		kinds = preview_levels(kinds, all, level)
 	var grid := into if into else shelf(list, kinds.size())
 	for k: String in kinds:
 		var it: Dictionary = all[k]
@@ -809,6 +909,7 @@ func things(list: Node, all: Dictionary, letter: String, verb: String, level: in
 			button(c, " %d" % int(it.gems), "?do:%s:%s:%d" % [verb, k, int(it.gems)], Look.PLUM if int(s.gems) >= int(it.gems) else Look.STONE, "u_gem").custom_minimum_size.y = 40
 		else:
 			pay_row(c, int(it.price), "%s:%s:%d" % [verb, k, int(it.price)], int(s.coins) >= int(it.price))
+	more_card(grid, later_levels(every, kinds, all), 138, 142)
 
 
 # Another nature for the whole shelter. Everything built stays where it is, and friends see it when they visit.
@@ -851,8 +952,10 @@ func islands(list: Node, level: int) -> void:
 		elif !open:
 			level_tag(c, int(it[2]))
 		else:
-			var enough: bool = int(s.gems if gems else s.coins) >= cost
-			button(c, " %d" % cost, ("?" if gems else "") + "map:%s:%d" % [id, cost], (Look.PLUM if gems else Look.GREEN) if enough else Look.STONE, "u_gem" if gems else "u_coin")
+			if gems:
+				button(c, " %d" % cost, "?map:%s:%d" % [id, cost], Look.PLUM if int(s.gems) >= cost else Look.STONE, "u_gem")
+			else:
+				pay_row(c, cost, "map:%s:%d" % [id, cost], int(s.coins) >= cost)
 
 
 func style(list: Node) -> void:
@@ -1254,6 +1357,11 @@ func levelup() -> float:
 		t.tween_property(star, "scale", Vector2.ONE, .6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.tween_property(star, "rotation", 0.0, .6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var list := Farm.opened(news)
+	if Ground.Data.GIFTS.has(str(news)):
+		var gift: String = Ground.Data.GIFTS[str(news)]
+		var item: Dictionary = Ground.Data.CATALOG[gift]
+		centred(Look.words(body, words("Gave i boden • %s", "Gift in storage • %s") % named(item), 18))
+		button(body, words("Plasser gaven", "Place gift"), "take:" + gift, Look.GREEN, gift)
 	for area: Array in Ground.Data.ZONES:
 		if area[0] == news and news > 1:
 			list.push_front(["u_map", {"nb": area[1], "en": area[2]}])
@@ -1296,7 +1404,7 @@ func greeting() -> float:
 	v.custom_minimum_size.x = 380
 	top.add_child(v)
 	Look.words(v, Lang.of(about, "hi_"), 28)
-	var note := Look.words(v, words("Butikken har fått ting du bare kan kjøpe nå. Her er en liten gave fra Ada.", "The shop has things you can only buy now. Here is a small present from Ada."), 17, Color(Look.INK, .85))
+	var note := Look.words(v, words("Butikken har fått ting du bare kan kjøpe nå. Her er en liten gave fra Daria.", "The shop has things you can only buy now. Here is a small present from Daria."), 17, Color(Look.INK, .85))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var h := line(body, 10)
 	var some: Array = Ground.Data.CATALOG.keys().filter(func(k): return Ground.Data.CATALOG[k].get("feast", "") == feast)
@@ -1401,8 +1509,8 @@ func house() -> float:
 
 # Diamonds finish a job at once; the last minute is always free.
 func hurry(act: Node, job: Dictionary) -> void:
-	var cost := Life.finish_price(maxi(0, int(job.end) - int(game.api.now())))
-	button(act, words("Ferdig", "Finish") if cost == 0 else " %d" % cost, ("?" if cost else "") + "do:finish:%d:%d" % [cost, int(job.id)], Look.GREEN, "u_bolt" if cost == 0 else "u_gem")
+	var cost: int = 0 if game.free_rush() else Life.finish_price(maxi(0, int(job.end) - int(game.api.now())))
+	button(act, words("Ferdig nå • GRATIS", "Finish now • FREE") if cost == 0 else " %d" % cost, ("?" if cost else "") + "do:finish:%d:%d" % [cost, int(job.id)], Look.GREEN, "u_bolt" if cost == 0 else "u_gem")
 	button(act, words("Avbryt", "Cancel"), "?do:cancel:%d" % int(job.id), Look.CREAM)
 
 
@@ -1484,7 +1592,7 @@ func event() -> float:
 	board_title(named(e))
 	var row := line(body, 18)
 	var picture: String = game.work.SIGHTS.get(e.id, PICTURES.get(e.id, "u_event"))
-	Look.picture(row, picture if ResourceLoader.exists("res://art/icons/%s.png" % picture) else "u_event", 124)
+	Look.picture(row, picture if Look.has(picture) else "u_event", 124)
 	var v := VBoxContainer.new()
 	v.custom_minimum_size.x = 380
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -1536,45 +1644,6 @@ func event() -> float:
 	return 0
 
 
-# A family has fallen for someone. They say yes when the animal is well looked after.
-func families() -> float:
-	var s: Dictionary = game.s
-	board_title(words("En familie på besøk", "A family is visiting"))
-	if !s.has("family"):
-		centred(Look.words(body, words("Neste familie er på vei. Stell dyrene så lenge!", "The next family is on the way. Look after the animals meanwhile!"), 19))
-		return 0
-	var f: Dictionary = s.family
-	var who: Array = Families.ALL[int(f.who) % Families.ALL.size()]
-	var top := line(body, 12)
-	Look.picture(top, "u_family", 72)
-	var said := centred(Look.words(top, "%s
-%s" % [Lang.at(who), words("Vi leter etter en venn for livet. Kan vi få bli kjent med …", "We are looking for a friend for life. May we get to know …")], 18))
-	said.custom_minimum_size.x = 520
-	said.size_flags_horizontal = SIZE_FILL
-	var row := line(body, 12)
-	var ready := true
-	for n: Variant in f.picks:
-		var c: Dictionary = game.resident(int(n))
-		var ok := Life.groomed(c)
-		ready = ready and ok
-		var v := card(row, 214, 252, Color("e9f7cf") if ok else Color("fffaf0"))
-		centred(Look.words(v, game.title_for(int(n)), 21))
-		goods_picture(v, game.portrait(int(n)), 84)
-		centred(Look.words(v, "%s, %s" % [game.breed_of(int(n)), game.age_text(c)], 14, Color(Look.INK, .75)))
-		var h := line(v, 3)
-		for i in 5:
-			Look.picture(h, "u_heart", 22).modulate = Color.WHITE if float(c.get("well", 0)) > i * 20 + 8 else Color(.3, .2, .2, .3)
-		var needs: Array = c.get("asks", []).filter(func(k): return k not in ["zoom", "extra"])
-		centred(Look.words(v, words("Klar for et nytt hjem!", "Ready for a new home!") if ok else "%s" % ", ".join(needs.map(func(k): return Lang.at(Life.ASKS[k], 2))) if !needs.is_empty() else words("Trenger litt mer stell", "Needs a little more care"), 15, Color("3f8a2f") if ok else Color("a8621f"))).size_flags_vertical = SIZE_EXPAND_FILL
-		if !ok:
-			button(v, words("Stell først", "Care first"), "salon:%d" % int(n), Look.GOLD, "u_soap")
-	countdown(body, int(f.until), words("De venter i %s", "They will wait for %s"), 15).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var act := line(body, 10)
-	button(act, words("Ikke denne gangen", "Not this time"), "?do:later:%d" % int(f.no), Look.CREAM)
-	button(act, words("Ja, bli en familie!", "Yes, become a family!"), "do:adopt:%d" % int(f.no), Look.GREEN if ready else Look.STONE, "u_heart", !ready)
-	return 0
-
-
 # Films for diamonds. What to do and what it gives is said before every film, and saying no costs nothing.
 func film_strip() -> void:
 	var f: Dictionary = game.films.book
@@ -1619,6 +1688,13 @@ func crowd() -> float:
 	var s: Dictionary = game.s
 	board_title(words("Dyrene våre", "Our animals"))
 	var list := downwards(392)
+	var pets: Dictionary = s.get("pets", {"used": 0, "total": 3})
+	var mine := entry(list, "u_heart", words("Mine dyr %d/%d", "My pets %d/%d") % [int(pets.used), int(pets.total)], 0, 0, Color("ffe7cf"))
+	for pet: Dictionary in s.get("residents", []):
+		if pet.has("mine"):
+			button(mine, "", "salon:%d:play" % int(pet.caseNo), Look.CREAM, game.portrait(int(pet.caseNo))).custom_minimum_size.x = 58
+	if int(pets.used) == 0:
+		Look.words(mine, words("Adopter i stellerommet etter mottak.", "Adopt in the care room after check-in."), 16)
 	var room: Dictionary = s.get("places", {"used": 0, "total": 2, "open": true})
 	var h := entry(list, "u_home", words("Neste gjest: %s", "Next guest: %s") % game.title_for(game.next_case()), int(room.used), int(room.total), Color("fff3c4"))
 	button(h, words("Nye dyr", "New arrivals"), "arrivals", Look.GREEN if room.get("open", true) and int(s.get("pier", {}).get("n", 1)) else Look.GOLD, "u_paw")
@@ -1626,11 +1702,23 @@ func crowd() -> float:
 	var nest := entry(list, "pet_cavapoo", words("Barnestua", "The nursery"), s.get("nests", []).size(), int(s.get("nestRoom", 1)), Color("e9f7cf") if ready else Color("fffaf0"))
 	button(nest, words("Åpne", "Open"), "nursery", Look.GREEN if ready else Look.GOLD)
 	var all := line(list, 10)
-	button(all, words("Fyll alt vannet", "Fill all water"), "do:waterall", Look.BLUE, "u_thirst")
+	# Only what somebody needs: full bowls and full tummies are a tick instead of a button.
+	if s.bowls.values().any(func(b): return b.k == "water" and int(b.n) < int(Life.Data.BOWLS.water.cap)):
+		button(all, words("Fyll alt vannet", "Fill all water"), "do:waterall", Look.BLUE, "u_thirst")
+	else:
+		Look.picture(all, "u_check", 28)
+		Look.words(all, words("Vannet er fullt", "Water is full"), 16)
+	var empty: Array = s.get("residents", []).filter(func(c): return !c.get("partner", false) and c.has("life") and Life.level_now(c, "food", game.api.now()) < 80)
+	var hungry := func(meal: String) -> bool:
+		return empty.any(func(c): return Life.meal_fits(Life.Data.MEALS[meal], game.feline(int(c.caseNo))))
 	for cat in [false, true]:
 		var meal := Life.at_hand(s, ["food"], cat)
 		if meal != "" and Life.Data.MEALS[meal].who in ["any", "cat" if cat else "dog"] and !(cat and Life.Data.MEALS[meal].who == "any"):
-			button(all, words("Mat alle", "Feed all") if Life.Data.MEALS[meal].who == "any" else words("Mat kattene", "Feed cats") if cat else words("Mat hundene", "Feed dogs"), "do:feedall:" + meal, Look.GREEN, "g_" + meal)
+			if hungry.call(meal):
+				button(all, words("Mat alle", "Feed all") if Life.Data.MEALS[meal].who == "any" else words("Mat kattene", "Feed cats") if cat else words("Mat hundene", "Feed dogs"), "do:feedall:" + meal, Look.GREEN, "g_" + meal)
+	if empty.is_empty() and !s.get("residents", []).is_empty():
+		Look.picture(all, "u_check", 28)
+		Look.words(all, words("Alle er mette", "Everybody is full"), 16)
 	button(all, words("Fløyt", "Whistle"), "whistle", Look.GOLD, "u_whistle")
 	for c: Dictionary in s.get("residents", []):
 		var id := int(c.caseNo)

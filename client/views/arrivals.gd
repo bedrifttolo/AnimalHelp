@@ -71,9 +71,9 @@ func show() -> float:
 			w.button(ways, words("Ta imot %s", "Welcome %s") % game.title_for(game.next_case()), "next", Look.GREEN, "u_paw")
 			# For those who know how it is done.
 			if knows:
-				w.button(ways, words("La Ada gjøre det", "Let Ada do it"), "do:welcome", Look.CREAM, "u_vaccine")
+				w.button(ways, words("La Daria gjøre det", "Let Daria do it"), "do:welcome", Look.CREAM, "u_vaccine")
 		else:
-			Look.snug(Look.words(h, words("Vi må ha en ledig plass først. Noen blir passet på hos Ada så lenge.", "We need a free place first. Ada looks after them until then."), 16), 300)
+			Look.snug(Look.words(h, words("Vi må ha en ledig plass først. Noen blir passet på hos Daria så lenge.", "We need a free place first. Daria looks after them until then."), 16), 300)
 	elif int(room.used) + kept >= int(room.total):
 		Look.picture(h, "u_home", 48)
 		Look.snug(Look.words(h, words("Her er det fullt, så ingen nye kommer. Finn et hjem til noen, eller sett opp et hus til.", "The shelter is full, so nobody new comes. Find someone a home, or put up another house."), 18), 700)
@@ -81,7 +81,7 @@ func show() -> float:
 		Look.picture(h, "u_paw", 48).modulate = Color(1, 1, 1, .45)
 		Look.snug(Look.words(h, words("Ingen venter på brygga nå. Som regel dukker det opp noen i løpet av noen timer.", "Nobody is waiting on the pier. Someone usually turns up within a few hours."), 18), 560)
 	if n > 0 and room.open and knows:
-		w.centred(Look.words(list, words("Ada gjør den samme helsesjekken, og dyret flytter rett inn. Gjør du det selv, får du erfaring.", "Ada does the same health check and the animal moves straight in. Do it yourself to earn experience."), 15, Color(Look.INK, .8)))
+		w.centred(Look.words(list, words("Daria gjør den samme helsesjekken, og dyret flytter rett inn. Gjør du det selv, får du erfaring.", "Daria does the same health check and the animal moves straight in. Do it yourself to earn experience."), 15, Color(Look.INK, .8)))
 	if kept:
 		w.centred(Look.words(list, words("Holdt av til små og dyr på vei: %d", "Kept for little ones and animals on the way: %d") % kept, 16, Color("3f8a2f")))
 	# Trips.

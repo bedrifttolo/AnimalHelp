@@ -391,7 +391,7 @@ function shelterAction(s: Data, a: string, now: number): boolean {
     f = s.farm,
     lvl = level(s.xp),
     list = () =>
-      p[2]
+      (p[2] || "none")
         .split(",")
         .map(Number)
         .filter((n, i, all) => all.indexOf(n) === i);
@@ -404,6 +404,18 @@ function shelterAction(s: Data, a: string, now: number): boolean {
     credit(s, "sow:" + p[1] + ":" + s.revision, -g.cost * beds.length, now);
     for (const i of beds) f.beds[i] = { g: p[1], at: now, end: now + g.time };
     count(s, "sow", beds.length);
+  } else if (p[0] === "sprinkle") {
+    // Once for each crop the can takes a tenth off the time it needs.
+    let some = 0;
+    for (const i of list()) {
+      const b = f.beds[i];
+      if (!b || b.end <= now || b.w) continue;
+      b.w = 1;
+      b.end = Math.max(now, b.end - Math.round((b.end - b.at) * 0.1));
+      some++;
+    }
+    if (!some) throw Error("WAIT");
+    count(s, "sprinkle", some);
   } else if (p[0] === "reap") {
     let some = 0;
     for (const i of list()) {
@@ -625,10 +637,12 @@ function shelterAction(s: Data, a: string, now: number): boolean {
     const next = goodsData.goals[f.goal.i];
     f.goal.from = next ? goalStat(s, next.stat) : 0;
   } else if (p[0] === "badge") {
-    const b = goodsData.badges[Number(p[1])],
-      got = f.badges[p[1]] || 0;
+    // The number itself is the key: 0, 00 and 0.0 are the same badge, and it is only given once.
+    const n = Number(p[1]),
+      b = goodsData.badges[n],
+      got = f.badges[n] || 0;
     if (!b || got >= 3 || goalStat(s, b.stat) < b.n[got]) throw Error("TASK");
-    f.badges[p[1]] = got + 1;
+    f.badges[n] = got + 1;
     s.gems += [1, 1, 2][got];
     award(s, [15, 80, 300][got]);
   } else if (p[0] === "rush") {
@@ -638,22 +652,22 @@ function shelterAction(s: Data, a: string, now: number): boolean {
       const b = f.beds[Number(p[2])];
       if (!b) throw Error("ACTION");
       left = b.end - now;
-      pay(s, rush(left), cost);
+      hurry(s, rush(left), cost);
       b.end = Math.min(b.end, now);
     } else if (p[1] === "work") {
       const w = has(f.posts, p[2]) ? f.posts[p[2]] : null;
       if (!w) throw Error("ACTION");
       if (w.next) {
-        pay(s, rush(w.next - now), cost);
+        hurry(s, rush(w.next - now), cost);
         w.next = Math.min(w.next, now);
       } else if (w.open > now) {
-        pay(s, rush(w.open - now), cost);
+        hurry(s, rush(w.open - now), cost);
         w.open = now;
       } else {
         const j = w.q.filter((q: Data) => q.end > now)[0];
         if (!j) throw Error("ACTION");
         left = j.end - now;
-        pay(s, rush(left), cost);
+        hurry(s, rush(left), cost);
         for (const q of w.q)
           if (q.end > now) {
             q.end -= left;
@@ -664,20 +678,20 @@ function shelterAction(s: Data, a: string, now: number): boolean {
       const w = has(f.posts, p[2]) ? f.posts[p[2]] : null;
       if (!w || !w.up) throw Error("ACTION");
       // The same price as for any other building work.
-      pay(s, price(w.up - now), cost);
+      hurry(s, price(w.up - now), cost);
       w.up = now;
       farm(s, now);
     } else if (p[1] === "parcel") {
       const t = f.tickets[Number(p[2])];
       if (!t || t.want) throw Error("ACTION");
-      pay(s, rush(t.ready - now), cost);
+      hurry(s, rush(t.ready - now), cost);
       t.ready = now;
     } else if (p[1] === "nest") {
       const x = s.nests.filter((n: Data) => n.no === Number(p[2]))[0];
       if (!x) throw Error("ACTION");
       left = (x.pups ? x.out : x.due) - now;
       if (left <= 0) throw Error("ACTION");
-      pay(s, rush(left), cost);
+      hurry(s, rush(left), cost);
       if (x.pups) {
         x.out = now;
         // They really are eight weeks old when they move out.
@@ -685,11 +699,15 @@ function shelterAction(s: Data, a: string, now: number): boolean {
       } else x.due = now;
     } else if (p[1] === "ferry") {
       if (!f.ferry || f.ferry.leave) throw Error("ACTION");
-      pay(s, rush(f.ferry.at - now), cost);
+      hurry(s, rush(f.ferry.at - now), cost);
       f.ferry.at = now;
     } else throw Error("ACTION");
   } else return false;
   return true;
+}
+// Skipping a wait. During the guided start a few of them are free.
+function hurry(s: Data, price: number, confirmed: number) {
+  if (!gratis(s, confirmed)) pay(s, price, confirmed);
 }
 // The price falls every second, so the player never pays more than they confirmed.
 function pay(s: Data, price: number, confirmed: number) {

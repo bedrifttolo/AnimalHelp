@@ -1,5 +1,5 @@
 extends SceneTree
-# Records the presentation film: the start, Ada's tour, then a grown shelter in its holiday dress.
+# Records the presentation film: the start, Daria's tour, then a grown shelter in its holiday dress.
 var game: Node
 
 
@@ -32,7 +32,7 @@ func reach(n: int) -> void:
 	stop("tour %d" % n)
 
 
-# Ada finishes her line, then the player answers.
+# Daria finishes her line, then the player answers.
 func listen(t := 2.6) -> void:
 	await wait(t)
 	game.guide.typed = 9999.0
@@ -83,7 +83,7 @@ func record() -> void:
 			return
 	await wait(1.4)
 	await game.act("skip")
-	# Ada shows the island.
+	# Daria shows the island.
 	await reach(0)
 	await listen(4.0)
 	await reach(1)
@@ -164,9 +164,8 @@ func record() -> void:
 	await game.act("close")
 	await game.act("me")
 	await wait(1.2)
-	for piece: Array in [["hair", "r_braids"], ["tint", "c4512a"], ["hair", "r_curly"], ["hair", "r_afro"]]:
-		if piece[0] == "hair":
-			game.windows.mirror.choose(piece[0], piece[1])
+	for piece: Array in [["hair", "r_braids"], ["tint", 6], ["hair", "r_curly"], ["over", "r_denim"], ["hair", "r_afro"]]:
+		game.windows.mirror.choose(piece[0], piece[1])
 		await wait(.9)
 	await game.act("close")
 	# Decorate: move a house and save it.

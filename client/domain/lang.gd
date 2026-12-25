@@ -24,6 +24,11 @@ static func say(nb: String, en: String) -> String:
 	if code == "nb":
 		return nb
 	if code == "pl" and en != "":
+		# A garment and its print are two names: "Hoodie • Fox".
+		if " • " in en and !Polish.ALL.has(en):
+			var a := en.split(" • ")
+			var b := nb.split(" • ")
+			return say(b[0], a[0]) + " • " + say(b[1], a[1])
 		return Polish.ALL.get(en, Polish.ALL.get(en + "|" + nb, en))
 	return en
 

@@ -53,10 +53,18 @@ static func painted(sway: bool) -> ShaderMaterial:
 static func plain(sway := false) -> ShaderMaterial:
 	var key := "plain%s" % sway
 	if !paints.has(key):
-		paints[key] = painted(sway).duplicate()
-		for part in ["strength", "snow", "night"]:
-			paints[key].set_shader_parameter(part, 0.0)
+		paints[key] = ShaderMaterial.new()
+		paints[key].shader = preload("res://shaders/toy.gdshader")
+		paints[key].set_shader_parameter("sway", 1.0 if sway else 0.0)
 	return paints[key]
+
+
+# Painted like the houses, but without snow, lamps and the season's leaves until somebody asks for them.
+static func still() -> ShaderMaterial:
+	var mat: ShaderMaterial = painted(false).duplicate()
+	for part in ["strength", "snow", "night"]:
+		mat.set_shader_parameter(part, 0.0)
+	return mat
 
 
 static func dress(look: Dictionary) -> void:

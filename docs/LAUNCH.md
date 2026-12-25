@@ -90,7 +90,7 @@ Three films give 2 diamonds, then a pause of four hours, at most three rounds in
 
 Deadlines from the mails Apple and Google sent, read on 23 December 2026:
 
-- **April 2027, Apple (ITMS-90725):** uploads must be built with Xcode 27 or later. This Mac has Xcode 26.5 and about 2 GB of free disk, so it needs space and an update first. Builds sent before then keep working in TestFlight for their 90 days.
+- **April 2027, Apple (ITMS-90725):** uploads must be built with Xcode 27 or later. Xcode 27.3 needs macOS 26.6 or later. On 23 December 2026 this Mac had macOS 26.5.1 and Xcode 26.5. Order: macOS 26.7.5, Xcode 27.3 from the App Store, its iOS 27 platform, then a new test build. Whether Godot 4.5.1 builds with Xcode 27 is not tested. Builds sent before then keep working in TestFlight for their 90 days.
 - **15 February 2027, Google Play:** limits on memory use, and on code size for games with more than 50 MB of it. Paw Rescue has 17 MB of code, so that limit does not apply. Memory use has not been measured on an Android phone.
 - **January 2027, Google Play:** age signals become mandatory for players in California and Brazil. The game is only planned for Norway now. Look at this again before opening more countries.
 
@@ -99,7 +99,7 @@ Deadlines from the mails Apple and Google sent, read on 23 December 2026:
 - Test each purchase and each sign-in with the shops' free test accounts first.
 - Fill in the shops' forms: age rating, privacy, data deletion. Players can already delete their account inside the game, which both shops require.
 - Children play this, and the game does not ask for an age. Ask a lawyer about privacy, ads and purchases for children in the countries you choose. [PRIVACY.md](PRIVACY.md) says exactly what is stored and counted.
-- Replace the server's key for the owner's tools. The test server uses Nakama's standard key (`defaulthttpkey`), and anyone who knows it can read reports and take away names. Run `node tools/insight.mjs tidy` every night.
+- Give the real server its own secret `OFFICE_KEY` for the owner's tools. The online test server already has one, and it refuses to start without it. Only the server on this Mac uses Nakama's standard key. Run `node tools/insight.mjs tidy` every night.
 - Read reports about players often: `node tools/insight.mjs reports`. The game promises that somebody looks at them.
 - Refund notices: turn on App Store Server Notifications and Google's real-time notifications and point them at the server. The code is ready but has never received a real one.
 - Have a vet read the care advice.

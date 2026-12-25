@@ -32,6 +32,23 @@ const no = (s, a, code, at = T) => {
   assert.throws(() => change(plain(s), a, at), new RegExp(code), a);
   assert.equal(JSON.stringify(s), before);
 };
+// The watering can: a tenth off, once for each crop, and nothing for empty or ripe beds.
+{
+  const s = player(3, 200);
+  s.farm.beds = s.farm.beds.map(() => 0);
+  act(s, "sow:carrot:0,1");
+  const end = s.farm.beds[0].end,
+    time = goods.carrot.time;
+  act(s, "sprinkle:x:0,2");
+  assert.equal(s.farm.beds[0].end, end - Math.round(time * 0.1));
+  assert.equal(s.farm.beds[1].end, end);
+  no(s, "sprinkle:x:0,2", "WAIT");
+  no(s, "sprinkle:x:1", "WAIT", T + time);
+  act(s, "reap:x:0", T + time);
+  act(s, "sow:carrot:0", T + time);
+  act(s, "sprinkle:x:0", T + time);
+  assert.equal(s.farm.beds[0].w, 1);
+}
 // Same state and clock, same result, however often it is looked at.
 {
   const a = player(12),

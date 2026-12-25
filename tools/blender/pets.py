@@ -57,7 +57,7 @@ class Body:
   r=o.modifiers.new('r','REMESH');r.mode='VOXEL';r.voxel_size=voxel;r.use_smooth_shade=True
   m=o.modifiers.new('s','SMOOTH');m.factor=.5;m.iterations=smooth
   bpy.ops.object.modifier_apply(modifier='r');bpy.ops.object.modifier_apply(modifier='s');return o
-D=dict(cat=False,size=1.,leg=.34,long=.56,chest=(.165,.20),waist=.135,neck=.13,head=.205,wide=1.,muzzle=.15,snout=.085,ear='flop',ears=1.,tail='up',tails=1.,fluff=0,ruff=0,thick=1.,eye=1.,brow=0,beard=0,curly=0,jowl=0,skirt=0)
+D=dict(cat=False,size=1.,leg=.34,long=.56,chest=(.165,.20),waist=.135,neck=.13,head=.205,wide=1.,muzzle=.15,snout=.085,ear='flop',ears=1.,tail='up',tails=1.,fluff=0,ruff=0,thick=1.,eye=1.,brow=0,beard=0,curly=0,jowl=0,skirt=0,veil=0)
 def sculpt(k):
  B=Body();c=k['cat'];L=k['long'];leg=k['leg'];cx,cz=k['chest'];w=k['waist'];hr=k['head'];th=k['thick'];F=k['fluff']
  y0=-L/2;y1=L/2;z=leg+cz*.62
@@ -84,24 +84,27 @@ def sculpt(k):
   for s in(-1,1):B.egg(tip+V(s*sn*.45,sn*.35,-sn*.18*(1+k['jowl'])),(sn*.66,sn*.98,sn*.68*(1+k['jowl']*.6)),'head','muzzle')
   B.rod(mz+V(0,.02,-sn*.72),tip+V(0,sn*.6,-sn*.78),sn*.72,sn*.55,'head','chin')
  B.joint('jaw',mz+V(0,.03,-sn*.6),'head')
+ # The long egg-shaped face of a bull terrier.
+ if k.get('egg'):B.rod(hc+V(0,-hr*.40,hr*.36),tip+V(0,sn*.25,sn*.30),hr*.50,sn*.72,'head','bridge',(.92,1,1))
  nose=tip+V(0,-sn*(.72 if not c else .10)-(m*.62 if c else 0)*0,sn*.42) if not c else mz+V(0,-m*.55-sn*.70,sn*.40)
  # Ears
  e=k['ears']*hr
  for s,n in((-1,'R'),(1,'L')):
-  if k['ear'] in('prick','cat','round','bat','tuft'):
-   base=hc+V(s*hr*.60*W,hr*.06,hr*.66);h={'prick':.86,'cat':.78,'round':.55,'bat':1.05,'tuft':.80}[k['ear']]*e;out={'prick':.22,'cat':.30,'round':.42,'bat':.34,'tuft':.26}[k['ear']]
+  if k['ear'] in('prick','cat','round','bat','tuft','curl'):
+   base=hc+V(s*hr*.60*W,hr*.06,hr*.66);h={'prick':.86,'cat':.78,'round':.55,'bat':1.05,'tuft':.80,'curl':.66}[k['ear']]*e;out={'prick':.22,'cat':.30,'round':.42,'bat':.34,'tuft':.26,'curl':.20}[k['ear']]
    B.joint('ear'+n,base,'head');wd={'round':.44,'bat':.46,'cat':.44}.get(k['ear'],.38)*e
    up=base+V(s*h*out,h*.02,h)
    for i in range(9):
-    t=i/8;r=wd*(1-t**(1.15 if k['ear']!='round' else 2.6))*.98+.012;p=base*(1-t)+up*t
+    t=i/8;r=wd*(1-t**(1.15 if k['ear']!='round' else 2.6))*.98+.012;p=base*(1-t)+up*t+(V(0,h*.62*t*t,-h*.10*t*t) if k['ear']=='curl' else 0)
     B.egg(p,(r*1.02,max(.017,r*.34),max(.024,r*.62)),'ear'+n,'ear',(0,s*out*.8,-s*.30))
    if k['ear']=='tuft':B.rod(up-V(0,0,.02),up+V(s*.012,0,e*.30),.014,.004,'ear'+n,'ear')
   else:
    base=hc+V(s*hr*.86*W,hr*.08,hr*(.42 if k['ear']!='rose' else .62));B.joint('ear'+n,base,'head')
-   if k['ear']=='flop':path=[(0,0,.05),(.24,-.05,-.12),(.34,-.12,-.44),(.33,-.18,-.78),(.27,-.20,-1.02)];rr=[.26,.34,.40,.38,.24]
+   if k['id']=='mixed':path=[(0,-.08,.13),(.21,-.12,-.05),(.32,-.18,-.40),(.35,-.31,-.76),(.26,-.38,-1.01)];rr=[.30,.37,.45,.48,.34]
+   elif k['ear']=='flop':path=[(0,0,.05),(.24,-.05,-.12),(.34,-.12,-.44),(.33,-.18,-.78),(.27,-.20,-1.02)];rr=[.26,.34,.40,.38,.24]
    elif k['ear']=='long':path=[(0,0,-.02),(.22,-.02,-.22),(.32,-.06,-.62),(.33,-.10,-1.06),(.29,-.12,-1.42)];rr=[.24,.32,.40,.44,.30]
    elif k['ear']=='button':path=[(-.08,0,.26),(.12,-.05,.36),(.24,-.26,.22),(.25,-.42,-.04)];rr=[.25,.29,.25,.13]
-   else:path=[(-.05,0,.10),(.12,.08,.26),(.32,.20,.16),(.44,.30,.02)];rr=[.22,.22,.17,.09]
+   else:path=[(-.08,.02,.08),(.06,.10,.24),(.18,.26,.17),(.24,.40,-.04)];rr=[.24,.23,.18,.09]
    for i in range(len(path)-1):
     a=base+V(path[i][0]*s,path[i][1],path[i][2])*e;b=base+V(path[i+1][0]*s,path[i+1][1],path[i+1][2])*e
     fl=(.36,1,1) if k['ear'] in('flop','long') else (.8,.55,.8);B.rod(a,b,rr[i]*e,rr[i+1]*e,'ear'+n,'ear',fl)
@@ -120,7 +123,7 @@ def sculpt(k):
  tb=hip+V(0,.12,cz*.42);T=k['tails'];tr=.032*(1+F*.9)
  path={'up':[(0,0),(.09,.05),(.16,.14),(.20,.25)],'curl':[(0,0),(.05,.10),(-.01,.20),(-.10,.18)],'down':[(0,0),(.09,-.02),(.15,-.12),(.17,-.24)],'stub':[(0,0),(.025,.012),(.045,.03),(.055,.045)],
   'plume':[(0,0),(.10,.05),(.20,.09),(.30,.07)],'cat':[(0,0),(.11,.00),(.20,.10),(.22,.25)],'whip':[(0,0),(.10,-.03),(.19,-.05),(.27,.0)]}[k['tail']]
- rr={'plume':[1,1.7,1.9,.7],'curl':[1,1.3,1.35,.7],'stub':[1.1,1.1,1,.8],'cat':[.95,.95,.95,.75],'whip':[1,.75,.55,.35],'up':[1.05,.95,.8,.5],'down':[1.05,1.2,1.2,.6]}[k['tail']]
+ rr={'plume':[1.1,1.45,1.55,.85],'curl':[1,1.3,1.35,.7],'stub':[1.1,1.1,1,.8],'cat':[.95,.95,.95,.75],'whip':[1,.75,.55,.35],'up':[1.05,.95,.8,.5],'down':[1.05,1.2,1.2,.6]}[k['tail']]
  pts=[tb+V(0,p[0]*T,p[1]*T) for p in path]
  for i,p in enumerate(pts):B.joint('tail%d'%(i+1),p,'tail%d'%i if i else 'pelvis')
  B.rod(tb-V(0,.05,.01),tb,tr*1.2,tr*1.1,'pelvis','tail')
@@ -140,9 +143,10 @@ def sculpt(k):
  if F>.3:
   for i in range(3):
    for j in range(5):
-    a=j*2*pi/5+i;p=pts[i]*.5+pts[i+1]*.5;d=pts[i+1]-pts[i];d=d/np.linalg.norm(d);lock(p+V(cos(a)*tr*.8,0,sin(a)*tr*.8),V(cos(a)*.45,0,sin(a)*.45)+d,.09*F,.034*F,'tail%d'%(i+1),'tail')
+    a=j*2*pi/5+i;d=pts[i+1]-pts[i];d=d/np.linalg.norm(d);R=tr*(rr[i]+rr[i+1])/2*(1+F*.35)*.72;p=pts[i]*.45+pts[i+1]*.55;x_=V(1,0,0);y_=np.cross(d,x_);o=x_*cos(a)+y_*sin(a);lock(p+o*R,o*.30+d+V(0,0,-.12),(.125 if i<2 else .070)*F,.050*F,'tail%d'%(i+1),'tail')
+  d=pts[3]-pts[2];d=d/np.linalg.norm(d);lock(pts[3]-d*tr*.3,d+V(0,0,-.10),.15*F,tr*rr[3]*(1+F*.35)*1.05,'tail3','tail')
   for s,n in((-1,'R'),(1,'L')):
-   for i in range(3):lock((s*w*.86,y1+.03,leg*(.9-i*.16)),(s*.15,.65,-.75),.09*F,.040*F,'hu'+n,'leg');lock((s*cx*.62,y0+.10,leg*(.80-i*.2)),(0,.6,-.8),.07*F,.030*F,'fl'+n if i else 'fu'+n,'leg')
+   for i in range(3):lock((s*w*.86,y1+.03,leg*(.9-i*.16)),(s*.15,.65,-.75),.09*F*min(1,leg/.32),.040*F*min(1,leg/.28),'hu'+n,'leg');lock((s*cx*.62,y0+.10,leg*(.80-i*.2)),(0,.6,-.8),.07*F*min(1,leg/.32),.030*F*min(1,leg/.28),'fl'+n if i else 'fu'+n,'leg')
  if k['skirt']:
   for s in(-1,1):
    for i in range(8):lock((s*w*1.0,y0+.06+i*L*.125,z-.05),(s*.12,.05,-1),k['skirt']*.8*leg,.05,'chest' if i<3 else 'spine' if i<6 else 'pelvis','body')
@@ -158,8 +162,13 @@ def sculpt(k):
  if k['beard']:
   q=k['beard']
   for s in(-1,1):
-   for i in range(4):lock(tip+V(s*sn*(.3+.22*i),sn*(.1+.5*i),-sn*.5),(s*.35,-.1,-.9),.085*q,.032,'head','muzzle')
-   for i in range(3):lock(hc+V(s*hr*(.22+.16*i),-hr*.86,hr*.33),(s*.35,-.75,-.12),.055*q,.024,'head','brow')
+   for i in range(4):lock(tip+V(s*sn*(.3+.22*min(i,2)),sn*.1+i*max(sn*.5,m*.30),-sn*(.5+.06*i)),(s*.08,.10*i,-.9),.074*q*(1-.17*i),.036*min(1.15,.55+sn*6),'head','muzzle')
+   for i in range(3):lock(hc+V(s*hr*(.24+.16*i),-hr*(.84-.04*i),hr*(.47-.055*i)),(s*.62,-.42,-.16),.038*min(q,1.1),.019,'head','brow')
+ # Silky hair that falls from the crown down past the cheeks.
+ if k['veil']:
+  q=k['veil']
+  for s in(-1,1):
+   for i in range(5):lock(hc+V(s*hr*W*(.70+.10*sin(i*.9)),-hr*(.40-.21*i),hr*(.02-.05*i)),(s*.20,-.10+.05*i,-1),hr*(1.05+.12*i)*q,hr*.25,'head','cheek')
  ey=hc+V(0,-hr*.84,hr*(.02 if not c else .0));ex=hr*(.42 if not c else .45)*W;er=hr*.235*k['eye']*(1 if not c else 1.12)
  return B,dict(hc=hc,hr=hr,nose=nose,sn=sn,mz=mz,tip=tip,ey=ey,ex=ex,er=er,che=che,mid=mid,hip=hip,y0=y0,y1=y1,leg=leg,z=z,cz=cz,cx=cx)
 # ------------------------------------------------------------------ coat
@@ -185,12 +194,17 @@ def coat(k,g,P,N,tag,tailt):
   elif p=='darktip':on(Tl*step(.62,.86,tailt),m)
   elif p=='saddle':on(np.clip(Bd*step(.40,.62,up+.12*w1)+Tl*.85,0,1),m);on(H*step(.30,.62,hz-hy*.25)*.75,m)
   elif p=='coat':on(np.clip(Bd*step(.18,.34,up+.14*w1)+Tl+Lg*step(g['leg']*.75,g['leg']*1.05,z)+E,0,1),m);on(H*step(.02,.22,hz-hy*.12+w1*.2),m)
+  elif p=='steel':on(np.clip(Bd*step(.24,.42,up+.12*w1)*(1-.95*front)*step(-.13,-.06,y-g['y0'])+Tl+H*step(-.10,-.45,hy)*step(-.35,.05,hz),0,1),m)
   elif p=='mask':on(H*np.clip(step(.42,.75,hz)+step(.62,.9,hx+.14*hz),0,1)*.95,m)
   elif p=='points':on(np.clip(E+Tl+step(g['leg']*.9,g['leg']*.35,z)*np.clip(Lg+Pw,0,1)+H*step(1.12,.50,np.sqrt((hx*1.0)**2+(hz+.22)**2)+.18*(1-hy)),0,1)*.93,m)
   elif p=='tan':
    on(np.clip(Mz*step(.02,-.12,hz+.30),0,1),l);on(lowleg,l);on(step(.075,.05,np.sqrt((np.abs(P[:,0])-g['ex']*.95)**2+(P[:,2]-g['ey'][2]-g['er']*1.45)**2))*H*step(.4,.7,hy),l);on(step(.05,.02,np.abs(np.abs(x)-.07)-.02)*front*step(.2,.35,up)*step(.75,.6,up),l);on(H*step(-.25,-.42,hz)*.9*step(.2,.5,hy),l)
   elif p=='tan2':on(np.clip(Mz*step(.02,-.12,hz+.30)+step(g['leg']*.95,g['leg']*.75,z)*np.clip(Lg+Pw,0,1),0,1),m);on(step(.075,.05,np.sqrt((np.abs(P[:,0])-g['ex']*.95)**2+(P[:,2]-g['ey'][2]-g['er']*1.45)**2))*H*step(.4,.7,hy),m);on(H*step(-.12,-.3,hz)*step(.3,.6,hy),m)
   elif p=='back':on(np.clip(Bd*step(.62,.86,up+.1*w1)+H*step(.55,.8,hz)*.7+Tl*.5,0,1)*.85,m)
+  elif p=='fore':on(np.clip(H+tag['neck']*1.2+tag['bib']+step(.06,-.04,y-g['mid'][1])*(Bd+Lg)+Pw+E,0,1),l)
+  elif p=='ridge':on(step(.020,.008,np.abs(P[:,0]))*step(.80,.95,up)*Bd*.9,m);on(Mz*.55,m)
+  elif p=='liverhead':on(H,m);on(step(.55,.63,noise(P,5,3))*Bd,m)
+  elif p=='van':on(np.clip(Tl+H*step(.16,.42,hz)*step(.06,.16,hx)+E*.9,0,1)*.95,m)
   elif p=='tabby':
    ribs=sin_(y*62+w1*5+up*2.5)*Bd*step(.16,.42,up);bands=sin_(tailt*30)*Tl;leg_=sin_(z*88+w1*3)*(Lg+Pw*0)*step(.09,.13,z);crown=sin_(x*150)*H*step(.36,.5,hz);side=sin_(hz*17+hx*5)*H*step(.72,.9,hx);on(np.clip(np.maximum.reduce([ribs*1.0,bands,leg_*.85,crown,side]),0,1)*.86,m)
    on(Bd*step(.90,.98,up)*.75,m)
@@ -234,7 +248,7 @@ def paint(k,B,g,P,N,ao):
   d=d/np.linalg.norm(d);a=P-d*(P@d)[:,None]*.90;return noise(a,150/long_,seed)*.55+noise(a,72/long_,seed+1)*.45-.5
  fan=noise(out*g['hr'],150/long_,31)*.55+noise(out*g['hr'],70/long_,32)*.45-.5
  h,lg=H[:,0],np.clip(Lg[:,0],0,1);tr=np.clip(1-h-lg,0,1);s=hair(V(0,1,-.30),21)*tr+fan*h+hair(V(0,.12,-1),25)*lg;big=noise(P,26,23)-.5
- C=C*(1+s[:,None]*(.40+.16*k['fluff'])*(1-t['paw'][:,None]*.4)+big[:,None]*.09)
+ C=C*(1+s[:,None]*((.26 if k['id'] in ('mixed','housecat') else .40)+.16*k['fluff'])*(1-t['paw'][:,None]*.4)+big[:,None]*.09)
  # Pink inside upright ears, soft shade in folds, warm light from above.
  if k['ear'] in('prick','cat','round','bat','tuft'):
   for n,sg in(('L',1),('R',-1)):
@@ -264,7 +278,7 @@ def bake(o,k,B,g):
    if hit[0]:h+=1-hit[3]/.22*.7
    elif d[2]<-.3 and co[i][2]<.12:h+=.35
   ao[i]=1-h/14
- S=SIZE;pos=np.zeros((S,S,3));nor=np.zeros((S,S,3));aos=np.zeros((S,S));fill=np.zeros((S,S),bool)
+ S=768 if k['id'] in ('mixed','housecat') else SIZE;pos=np.zeros((S,S,3));nor=np.zeros((S,S,3));aos=np.zeros((S,S));fill=np.zeros((S,S),bool)
  for a in range(len(tr)):
   q=uv[tl[a]]*S-.5;lo=np.maximum(0,np.floor(q.min(0)-1.2)).astype(int);hi=np.minimum(S-1,np.ceil(q.max(0)+1.2)).astype(int)
   X,Y=np.meshgrid(np.arange(lo[0],hi[0]+1),np.arange(lo[1],hi[1]+1));d=(q[1][1]-q[2][1])*(q[0][0]-q[2][0])+(q[2][0]-q[1][0])*(q[0][1]-q[2][1])
@@ -285,8 +299,14 @@ def build(k):
  for o in list(bpy.data.objects):bpy.data.objects.remove(o,do_unlink=True)
  for me in list(bpy.data.meshes):bpy.data.meshes.remove(me)
  for a in list(bpy.data.armatures):bpy.data.armatures.remove(a)
- k={**D,**k};k.setdefault('marks',[]);B,g=sculpt(k);o=B.mesh(.0125,10 if k['fluff']>.3 or k['ruff'] else 8);n=len(o.data.polygons)*2
- d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,7600/n);bpy.ops.object.modifier_apply(modifier='d')
+ k={**D,**k};k.setdefault('marks',[])
+ close=k['id'] in ('mixed','housecat')
+ if k['id']=='mixed':
+  # A soft spaniel silhouette, heavier ear tips, a cream bib and socks. Keep the original rig and sockets.
+  k.update(ears=1.18,wide=1.025,thick=1.075,eye=1.04)
+  k['marks']=k['marks']+['socks','muzzle']
+ B,g=sculpt(k);o=B.mesh(.009 if close else .0125,12 if close else 10 if k['fluff']>.3 or k['ruff'] else 8);n=len(o.data.polygons)*2
+ d=o.modifiers.new('d','DECIMATE');d.ratio=min(1,(11400 if close else 7600)/n);bpy.ops.object.modifier_apply(modifier='d')
  bpy.ops.object.shade_smooth();co=np.array([v.co[:] for v in o.data.vertices]);bake(o,k,B,g)
  # Weights: nearest volumes decide, with soft transitions at the joints.
  names=list(B.joints);t,D_=regions(B,co);W=np.zeros((len(co),len(names)));e=np.exp(-np.clip(D_-D_.min(1,keepdims=True),0,1)/.020)
@@ -328,7 +348,7 @@ def build(k):
     for lp,(_,q) in zip(face.loops,f):lp[lay].uv=uvs(*q)
  bm.normal_update()
  me=bpy.data.meshes.new('eyes');bm.to_mesh(me);bm.free();eo=bpy.data.objects.new('eyes',me);bpy.context.collection.objects.link(eo);w=np.zeros((len(me.vertices),len(names)));w[:,names.index('head')]=1;bind(eo,w);me.materials.append(bpy.data.materials.get('eye') or bpy.data.materials.new('eye'))
- bm=bmesh.new();q=g['nose'];r=g['sn']*(.44 if not k['cat'] else .27);bmesh.ops.create_uvsphere(bm,u_segments=14,v_segments=9,radius=1,matrix=Matrix.Translation(Vector(q))@Matrix.Diagonal(Vector((r*1.22,r*.72,r*.84,1))))
+ bm=bmesh.new();q=g['nose'];r=g['sn']*(.44 if not k['cat'] else .27);bmesh.ops.create_uvsphere(bm,u_segments=24 if close else 14,v_segments=14 if close else 9,radius=1,matrix=Matrix.Translation(Vector(q))@Matrix.Diagonal(Vector((r*1.22,r*.72,r*.84,1))))
  for v in bm.verts:
   if v.co.z<q[2]:v.co.x=q[0]+(v.co.x-q[0])*(1-.45*(q[2]-v.co.z)/(r*.84))
  for f in bm.faces:f.smooth=True

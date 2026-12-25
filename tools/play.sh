@@ -41,7 +41,7 @@ build)
  sed -i '' '/assetPacks = /d' build.gradle
  sed -i '' '/assetPackInstallTime/d' settings.gradle
  # The same additions as tools/studio.sh, but no plain http.
- sed -i '' 's/<supports-screens/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <supports-screens/;s/android:screenOrientation="landscape"/android:screenOrientation="sensorLandscape"/;s/<\/application>/    <receiver android:name="no.potehavn.harbor.Reminders" android:exported="false" \/>\n    <\/application>/;s|@mipmap/icon|@mipmap/paw_harbor|' AndroidManifest.xml
+ sed -i '' 's/<supports-screens/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.VIBRATE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" \/>\n    <supports-screens/;s/android:screenOrientation="landscape"/android:screenOrientation="sensorLandscape"/;s/<\/application>/    <receiver android:name="no.potehavn.harbor.Reminders" android:exported="false">\n        <intent-filter>\n            <action android:name="android.intent.action.BOOT_COMPLETED" \/>\n            <action android:name="android.intent.action.MY_PACKAGE_REPLACED" \/>\n        <\/intent-filter>\n    <\/receiver>\n    <\/application>/;s|@mipmap/icon|@mipmap/paw_harbor|' AndroidManifest.xml
  # Children play this, so the app never asks the phone for its advertising number.
  sed -i '' "s|<supports-screens|<uses-permission android:name=\"com.google.android.gms.permission.AD_ID\" tools:node=\"remove\" />\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_AD_ID\" tools:node=\"remove\" />\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_ATTRIBUTION\" tools:node=\"remove\" />\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_TOPICS\" tools:node=\"remove\" />\n    <supports-screens|" AndroidManifest.xml
  ads="$(sed -n 's/^ADMOB_ANDROID_APP_ID=//p' "$root/.env.testflight")"
@@ -49,6 +49,7 @@ build)
  sed -i '' 's/godot-project-name[^<]*/Paw Rescue/g' res/values*/godot_project_name_string.xml
  mkdir -p src/no/potehavn/harbor res/mipmap-nodpi
  cp "$root"/mobile/android/*.java src/no/potehavn/harbor/
+ cp -R "$root"/mobile/android/res/ res/
  cp "$root/client/art/icon.png" res/mipmap-nodpi/paw_harbor.png
  sed -i '' 's|^dependencies {|dependencies {\
     implementation "com.android.billingclient:billing:9.1.0"\

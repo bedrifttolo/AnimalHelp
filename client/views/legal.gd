@@ -1,7 +1,7 @@
 extends CanvasLayer
 # Terms acceptance is separate from the optional statistics consent.
 signal decided(accepted: bool)
-const VERSION = "2026-12-23-2"
+const VERSION = "2026-12-25"
 const Lang = preload("res://domain/lang.gd")
 const Look = preload("res://views/theme.gd")
 var terms: CheckBox
@@ -47,6 +47,11 @@ func begin(which: String, force_ui := false) -> bool:
 	Look.words(body, "Paw Rescue", 34, Color.WHITE, true)
 	Look.words(body, words("Før du spiller", "Before you play"), 25, Color.WHITE, true)
 	copy(body, words("Paw Rescue er for både barn og voksne. Er du barn, så les dette sammen med en voksen.", "Paw Rescue is for children and grown-ups alike. If you are a child, read this together with a grown-up."), 19)
+	var before := ConfigFile.new()
+	before.load("user://" + profile + ".legal")
+	if before.get_value("legal", "privacy", "") != "":
+		# Whoever has said yes before is told what is different now.
+		copy(body, words("Nytt siden sist: topplister og besøk. Andre ser bare «En dyrevenn», nivået ditt og et tall, helt til du selv sier ja til å vise navnet.", "New since last time: leaderboards and visits. Others only see “An animal friend”, your level and a number until you say yes to showing your name."), 19)
 	for item: Array in [["terms", words("Les bruksvilkårene", "Read terms of use")], ["privacy", words("Les personverninformasjonen", "Read privacy notice")]]:
 		var link := Button.new()
 		link.text = item[1]
@@ -88,6 +93,9 @@ func begin(which: String, force_ui := false) -> bool:
 
 
 func open_page(kind: String) -> void:
+	# The tests run without a window and must never open a browser on somebody's machine.
+	if DisplayServer.get_name() == "headless":
+		return
 	var prefix := "" if Lang.code == "nb" else "/en"
 	OS.shell_open("https://www.tolojensentech.no" + prefix + "/paw-rescue/" + kind)
 

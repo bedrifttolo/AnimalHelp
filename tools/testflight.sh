@@ -2,6 +2,7 @@
 # Makes a signed test build for TestFlight. Uses the account that is signed in to Xcode and .env.testflight.
 #   bash tools/testflight.sh build    export, archive and sign in builds/testflight
 #   bash tools/testflight.sh upload   send the newest archive to App Store Connect. TestFlight only, never a release.
+#   bash tools/testflight.sh upload external   the same, but Apple may let invited people outside the team test it
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export MOBILE_ENV=.env.testflight IOS_BUILD=builds/testflight
@@ -28,12 +29,13 @@ build)
  echo "PASS archived build $BUILD_NUMBER"
  ;;
 upload)
+ inside=true; if [ "${2:-}" = external ]; then inside=false; fi
  team="$(sed -n 's/^APPLE_TEAM_ID=//p' "$MOBILE_ENV")"
  cat >"$log/upload.plist" <<P
-<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$team</string><key>signingStyle</key><string>automatic</string><key>testFlightInternalTestingOnly</key><true/><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
+<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$team</string><key>signingStyle</key><string>automatic</string><key>testFlightInternalTestingOnly</key><$inside/><key>manageAppVersionAndBuildNumber</key><false/></dict></plist>
 P
  xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$log/upload.plist" -exportPath "$out/upload" -allowProvisioningUpdates >"$log/upload.log" 2>&1 || { grep -E "error:|EXPORT" "$log/upload.log" | head; exit 1; }
  echo "PASS uploaded. Apple needs some minutes before it shows in TestFlight."
  ;;
-*) sed -n 2,4p "$0";;
+*) sed -n 2,5p "$0";;
 esac

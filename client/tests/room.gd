@@ -91,12 +91,17 @@ func start() -> void:
 	await press(game.title_for(second))
 	check(game.next_case() == second and game.menu == "arrivals", "another one first")
 	await shot("chosen")
-	# Ada does the check-in for one of them. No experience for it, and the window stays for the next.
+	# Daria does the check-in for one of them. No experience for it, and the window stays for the next.
 	var xp := int(game.s.xp)
-	await press(game.windows.words("La Ada gjøre det", "Let Ada do it"))
+	var was: Dictionary = game.s.get("event", {})
+	await press(game.windows.words("La Daria gjøre det", "Let Daria do it"))
 	var guest: Array = game.s.residents.filter(func(c): return int(c.caseNo) == second)
 	check(guest.size() == 1 and int(guest[0].step) == 9 and int(guest[0].until) > game.api.now() and int(guest[0].life.shots) == 1, "moved straight in")
-	check(int(game.s.xp) == xp and game.menu == "arrivals", "no experience, still here")
+	# An event on the island may ask for just this, and then its own reward comes at the same moment.
+	if !was.is_empty() and int(game.s.get("event", {}).get("no", 0)) != int(was.no):
+		print("event done by the check-in: ", was.id)
+		xp += int(game.Life.event(was.id).xp)
+	check(int(game.s.xp) == xp and game.menu == "arrivals", "no experience, still here: %d to %d, page %s" % [xp, int(game.s.xp), game.menu])
 	await inside("after")
 	await shot("moved")
 	await seed_(20, "empty")

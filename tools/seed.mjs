@@ -1,12 +1,14 @@
 // Local pictures and tests only: puts one synthetic test account at a chosen level in the development
 // database on this computer. node tools/seed.mjs <user id> <level> [animals | their numbers, as 14,24,...]
 // With numbers there is also a litter in the nursery and another one on the way.
+// A fifth word is an event on the island, with ripe, growing and empty beds beside it and a visitor.
 // A fourth word, fine, shows every stage, star and style at once. Empty: nobody on the pier, three at home. Full: every place taken.
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 const vm = createRequire(import.meta.url)("node:vm");
-const [user, want = "12", animals = "6", fine = ""] = process.argv.slice(2);
+const [user, want = "12", animals = "6", fine = "", event = ""] =
+  process.argv.slice(2);
 if (!/^[0-9a-f-]{36}$/.test(user || "")) throw Error("user id");
 const ctx = vm.createContext({});
 vm.runInContext(
@@ -115,6 +117,31 @@ if (fine) {
   });
   refresh(s, now);
 }
+if (event) {
+  const e = lifeData.events.find((x) => x.id === event);
+  s.eventNo = (s.eventNo || 0) + 1;
+  s.event = {
+    id: event,
+    no: s.eventNo,
+    left: Number(e.how.split(":")[1]),
+    until: now + 7 * 3600,
+  };
+  const bed = (g, share) => ({
+    g,
+    at: Math.round(now - goodsData.goods[g].time * share),
+    end: Math.round(now + goodsData.goods[g].time * (1 - share)),
+  });
+  s.farm.beds = s.farm.beds.map((_, i) =>
+    i < 2
+      ? bed(["carrot", "pumpkin"][i], 2)
+      : i < 4
+        ? bed(["pumpkin", "blueberry"][i - 2], 0.5)
+        : 0,
+  );
+  for (const k in s.farm.store) s.farm.store[k] = 2;
+  if (!s.farm.guests.length)
+    s.farm.guests.push({ no: 900, who: 3, want: ["carrot", 2], coins: 40, xp: 6 });
+}
 if (fine === "full") {
   // Every place taken: animals, and a litter on the way.
   delete s.event;
@@ -140,6 +167,14 @@ if (fine === "full") {
     refresh(s, now);
   }
 }
+// HURT=thorn (or another one from tools/health.py): somebody needs help the moment the shelter opens. TEETH=1: everybody's teeth and ears are due.
+if (process.env.TEETH) for (const c of s.residents) if (c.life && c.life.health) c.life.health.teeth = c.life.health.ears = 90;
+if (process.env.HURT) {
+  refresh(s, now);
+  const who = s.residents.find((c) => !c.partner && c.life);
+  s.clinic.no++;
+  s.clinic.hurt = { no: s.clinic.no, who: who.caseNo, k: process.env.HURT, at: now, until: now + 20 * 3600 };
+} else if (s.clinic) s.clinic.next = now + 9e5;
 if (fine === "empty") {
   s.residents.length = Math.min(3, s.residents.length);
   s.pier = { n: 0, k: 9, at: now + 7200 };
@@ -150,23 +185,13 @@ s.coins = 4000 + lvl * 900;
 s.gems = 60 + lvl * 4;
 refresh(s, now);
 const sql = `update storage set value=$seed$${JSON.stringify(s)}$seed$::jsonb, version=md5(random()::text) where collection='shelter' and key='main' and user_id='${user}';`;
-execFileSync(
-  "docker",
-  [
-    "exec",
-    "-i",
-    "potehavn-db-1",
-    "psql",
-    "-U",
-    "postgres",
-    "-d",
-    "postgres",
-    "-qAt",
-    "-v",
-    "ON_ERROR_STOP=1",
-    "-f",
-    "-",
-  ],
-  { input: sql },
-);
+const psql = ["exec", "-i", "potehavn-db-1", "psql", "-U", "postgres", "-d", "postgres", "-qAt", "-v", "ON_ERROR_STOP=1", "-f", "-"];
+// Docker now and then never passes a command on. Written twice does no harm, waiting for ever does.
+const ask = () => execFileSync("docker", psql, { input: sql, timeout: 20000, killSignal: "SIGKILL" });
+try {
+  ask();
+} catch (e) {
+  if (e.code !== "ETIMEDOUT") throw e;
+  ask();
+}
 console.log("seeded level", lvl, "animals", s.residents.length);

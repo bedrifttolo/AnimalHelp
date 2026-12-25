@@ -220,18 +220,19 @@ function wild(s: Data) {
 }
 function clearWild(s: Data, a: string, now: number) {
   const p = a.split(":"),
-    w = groundData.wild[Number(p[1])];
-  if (!w || !s.cleared || s.cleared[p[1]]) throw Error("ACTION");
+    n = Number(p[1]),
+    w = groundData.wild[n];
+  if (!w || !s.cleared || s.cleared[n]) throw Error("ACTION");
   if (level(s.xp) < groundData.zones[w[3]][0]) throw Error("LOCKED");
   const cost = clearCost(w[3]);
   if (Number(p[2]) !== cost) throw Error("PRICE");
-  credit(s, "clear:" + p[1], -cost, now);
-  s.cleared[p[1]] = 1;
+  credit(s, "clear:" + n, -cost, now);
+  s.cleared[n] = 1;
   award(s, 6 + 10 * w[3]);
   count(s, "clear");
   luck(s, "clear");
   // Under every seventh one something shiny.
-  if (dice(s, "under", p[1]) < 0.15) s.gems++;
+  if (dice(s, "under", String(n)) < 0.15) s.gems++;
   s.gridRevision = (s.gridRevision || 0) + 1;
 }
 // Runs on every request. Opens the plan for new areas and hands over their first items.
@@ -272,7 +273,7 @@ function grounds(s: Data) {
     s.areas++;
   }
 }
-function saveGround(s: Data, text: string) {
+function saveGround(s: Data, text: string, now: number) {
   if (text.length > 28000) throw Error("LAYOUT");
   const g = JSON.parse(text);
   if (!g || !g.spots || !Array.isArray(g.decor) || g.decor.length > itemLimit)
@@ -287,7 +288,25 @@ function saveGround(s: Data, text: string) {
   if (bad) throw Error(bad);
   const count = placed(g);
   for (const k in count) if (count[k] > (s.items[k] || 0)) throw Error("STOCK");
+  const before = s.ground.decor;
   s.ground = { spots: g.spots, decor: g.decor };
+  siteWork(s, before, g.decor, now);
+  // Keep occupied houses through rotation, reordering and moves. Stored homes release their residents.
+  const matches = (a: any[], b: any[]) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const moves: Data = {};
+  for (const c of s.residents || []) {
+    if (!c.den || g.decor.some((t: any[]) => matches(t, c.den))) continue;
+    const kind = c.den[0];
+    if (!moves[kind]) {
+      const gone = before.filter((t: any[]) => t[0] === kind && !g.decor.some((u: any[]) => matches(t, u)));
+      const fresh = g.decor.filter((t: any[]) => t[0] === kind && !before.some((u: any[]) => matches(t, u)) && !siteAt(s, t[1], t[2]));
+      moves[kind] = {};
+      for (let i = 0; i < gone.length && i < fresh.length; i++)
+        moves[kind][gone[i].slice(0, 3).join()] = fresh[i].slice(0, 3);
+    }
+    c.den = moves[kind][c.den.join()];
+    if (!c.den) delete c.den;
+  }
   s.gridRevision = (s.gridRevision || 0) + 1;
 }
 // Items cost ordinary coins and never change care results. The price is confirmed by the client.
@@ -310,6 +329,7 @@ function buyItem(s: Data, a: string, now: number) {
   } else credit(s, "item:" + k + ":" + s.revision, -cost, now);
   if (s.farm) count(s, "decor");
   s.items[k] = (s.items[k] || 0) + 1;
+  bought(s, k);
 }
 // Another nature for the same island. Bought once, then free to switch between. Nothing that is built ever moves.
 function chooseIsland(s: Data, a: string, now: number) {

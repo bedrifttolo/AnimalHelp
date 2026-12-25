@@ -8,14 +8,15 @@ A plain description of what the code does today, for the owner and for whoever c
 |---|---|---|
 | The shelter: animals, buildings, coins, tasks, how far the player has come | our game server | the player deletes the account |
 | A random number that is the device's key to the shelter, or the number Apple or Google gives | our game server and the device | the account is deleted |
-| Player name, flag and character, only if the player makes them | our game server, seen by friends | the account is deleted |
+| Player name, flag and character, only if the player makes them | our game server, seen by friends. Seen by everybody only after a yes, see the leaderboards | the account is deleted |
+| Four numbers for the leaderboards: level, good heart, coins earned, homes found | our game server, seen by everybody without a name | the account is deleted |
 | Friends, blocked players, hearts and gifts | our game server | the account is deleted |
 | Payments: a scrambled receipt number, the pack, the time and the account | our game server | kept for the accounts |
 | Reports about a player: reason, the name at the time, date. Not who reported; that is only a scrambled number | with the player it is about | the owner closes it, or that account is deleted |
 
 ## Counting: only after a yes
 
-New players are asked once, "May we count a little?". *No* and *Yes* are the same size and colour. Closing the question is not a yes. Nothing is written down on the device or sent before a yes. The answer can be changed at any time in Settings, "Help us improve", and a *no* deletes what was waiting on the device.
+New players are asked once, "May we count a little?". *No* and *Yes* are the same size and color. Closing the question is not a yes. Nothing is written down on the device or sent before a yes. The answer can be changed at any time in Settings, "Help us improve", and a *no* deletes what was waiting on the device.
 
 After a yes the game sends numbers such as "step 04 reached: 1" to our own server, which adds them to one total for the day. There is no name, account, device number, advertising number or address in what is stored. One player cannot be picked out, so a single player's counts cannot be found or deleted afterwards either.
 
@@ -31,6 +32,21 @@ After a yes the game sends numbers such as "step 04 reached: 1" to our own serve
 The player name, email addresses, long numbers and folder names are taken out of error texts, on the device and again on the server. The server uses the account in memory for one hour to stop misuse; it is not written down.
 
 Totals older than a year and errors older than three months are deleted with `node tools/insight.mjs tidy`. **On a real server this must run by itself every night.** That is not set up, because there is no real server yet.
+
+## Leaderboards and visits: a name only after a yes
+
+Every player has a place on the lists, shown to others as "An animal friend" with a level and a number. The game asks once whether others may see the player name, the character and the flag, and visit the island. *No* and *Yes* are the same size and color. Without a yes nobody but friends can see who it is or visit. The answer can be changed at any time under the lists, and a *no* takes the name away at once.
+
+- Others never see what is in the storehouse, how many coins somebody has, or when they play.
+- There is no chat, and no way to write to somebody from the lists. A player can ask to become friends, and can block or report a name.
+- Only the server writes the numbers, from the saved shelter.
+- The places on the lists are deleted with the account.
+
+**The privacy notice inside the app and on the web page must say this before the leaderboards reach any player.** The published notice was written before they existed.
+
+## Notes from the phone: only after a yes
+
+The game asks once whether it may tell the player when something is ready. The notes are planned and kept on the phone. Nothing about them is sent to our server, Apple or Google, and no address for the phone is stored. Turning them off in Settings removes what was planned.
 
 ## Ads: only when the player taps a film
 

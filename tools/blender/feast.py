@@ -277,7 +277,7 @@ def _(m):
 # ------------------------------------------------------------------ harvest
 HAY='e0b84a'
 @fd('haystack')
-def _(m):m.cyl(HAY,(-.25,.1,.36),.5,.95,rot=(0,pi/2,.2),n=22);[ring(m,'b5863a',(-.25+x*cos(.2),.1+x*sin(.2),.36),.505,.02,(0,pi/2,.2),22) for x in(-.25,.25)];m.box('edc860',(.5,-.25,.22),(.72,.5,.42),rot=(0,0,-.2),b=.05);[m.box('b5863a',(.5+x,-.25,.22),(.03,.52,.44),rot=(0,0,-.2)) for x in(-.18,.18)];[m.blade(HAY,(R.uniform(-.8,.9),R.uniform(-.75,.5),0),.18,.02,.1,R.uniform(0,6)) for _ in range(26)];kitty(m,(-.3,.05,.84),.55,'d98a43','fff3dd')
+def _(m):m.cyl(HAY,(-.25,.1,.36),.5,.95,rot=(0,pi/2,.2),n=22);[ring(m,'b5863a',(-.25+x*cos(.2),.1+x*sin(.2),.36),.505,.02,(0,pi/2,.2),22) for x in(-.25,.25)];m.box('edc860',(.5,-.25,.22),(.72,.5,.42),rot=(0,0,-.2),b=.05);[m.box('b5863a',(.5+x,-.25,.22),(.03,.52,.44),rot=(0,0,-.2)) for x in(-.18,.18)];[m.blade(HAY,(R.uniform(-.8,.9),R.uniform(-.75,.5),0),.18,.02,.1,R.uniform(0,6)) for _ in range(26)]
 @fd('scarecrow')
 def _(m):
  m.cyl(OAK,(0,.03,.75),.045,1.5,n=8);m.cyl(OAK,(0,.03,1.05),.035,1.1,rot=(0,pi/2,0),n=8);m.box('c0392f',(0,0,.9),(.42,.24,.5),b=.08);[m.cyl('c0392f',(s_*.33,0,1.05),.1,.4,.08,rot=(0,s_*pi/2,0),n=10) for s_ in(-1,1)];[m.blade(HAY,(s_*.55,0,1.05),.05,.03,s_*.2,R.uniform(-.6,.6)) for s_ in(-1,1) for _ in range(6)];m.box('3f5f8a',(0,0,.55),(.4,.22,.3),b=.05);[m.box(GOLD,(s_*.1,-.13,.86),(.05,.02,.44)) for s_ in(-1,1)]
@@ -364,3 +364,4 @@ assert set(FT)=={t[0] for t in FEAST.TOYS} and set(FW)|set(FG)=={w[0] for w in F
 def _(m):
  m.cyl('b9b3a6',(0,0,.06),.34,.12,.3,n=18);m.cyl('d8d2c4',(0,0,.15),.24,.07,.21,n=18);m.cyl('fffaf0',(0,0,1.42),.042,2.6,.03,n=12);m.ball(GOLD,(0,0,2.76),.075,n=12);ring(m,GOLD,(0,0,.22),.055,.022,n=12);m.rope('e8dcc0',(.05,-.02,.5),(.04,-.02,2.6),.02,.008,6)
  for i in range(9):a=i*2*pi/9;flower(m,(cos(a)*.37,sin(a)*.37,0),['ffffff','ffd84a','f0567a'][i%3])
+exec(open(os.path.join('tools/blender','more.py')).read(),dict(globals()))

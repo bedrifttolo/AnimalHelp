@@ -62,7 +62,7 @@ WISHES={
  'cozy':dict(nb='vil ha det lunt',en='wants something cozy',need=4,gain=20,wait=5400,dog=['blanket','bed','scarf'],cat=['blanket','bed']),
  'cuddle':dict(nb='vil kose',en='wants a cuddle',need=3,gain=12,wait=600,dog=[],cat=[]),
  'play':dict(nb='vil leke',en='wants to play',need=5,gain=14,wait=900,dog=[],cat=[])}
-# Ada's plan: one small thing at a time. stat, amount, nb, en, coins, xp, gems, where to look
+# Daria's plan: one small thing at a time. stat, amount, nb, en, coins, xp, gems, where to look
 # new=1: added later. Shelters from before keep their place in the list, see farm.ts.
 q=lambda stat,n,nb,en,c,x,g=0,go='',new=0:dict(stat=stat,n=n,nb=nb,en=en,coins=c,xp=x,gems=g,go=go,**({'new':int(new)} if new else {}))
 GOALS=[
@@ -103,7 +103,7 @@ q('reap',60,'Høst 60 råvarer','Harvest 60 crops',70,28,0,'f0'),
 q('own:drift',1,'Sett opp drivvedbua','Put up the driftwood rack',50,20,0,'shop:work'),
 q('built:6',1,'Bygg vaskerommet','Build the washroom',90,35,0,'6'),
 q('make:chew',3,'Lag 3 tyggepinner','Make 3 chew sticks',70,28,0,'w_toys'),
-q('built:7',1,'Bygg Adas veterinærstue','Build Ada’s clinic',110,45,2,'7'),
+q('built:7',1,'Bygg Darias veterinærstue','Build Daria’s clinic',110,45,2,'7'),
 q('ticket',10,'Send 10 pakker','Send 10 parcels',110,45,0,'w_orders'),
 q('home',4,'Finn hjem til 4 dyr','Find homes for 4 animals',140,60,1,'pet'),
 q('groom:comb',6,'Børst 6 ganger','Brush 6 times',90,36,0,'pet'),
@@ -262,7 +262,8 @@ b('quick','Rask i svingene','Quick on your paws','Gjør %d hasteoppgaver','Finis
 b('dig','Snusehelten','Super sniffer','Finn noe %d dager','Find something on %d days',7,60,300),
 ]
 # Everyone who may drop by: nb, en, look (skin, hair, clothes)
-GUESTS=[('Solveig','Sally'),('Olav','Oliver'),('Ingrid','Iris'),('Magne','Magnus'),('Aisha','Aisha'),('Leif','Leo'),('Tuva','Tessa'),('Minh','Minh'),('Ragnhild','Rose'),('Jonas','Jonah'),('Selma','Selma'),('Anders','Andy'),('Amina','Amina'),('Samuel','Samuel'),('Arne','Arnold'),('Mei','Mei'),('Kenji','Kenji'),('Sunniva','Summer'),('Priya','Priya'),('Bjørn','Ben')]
+GUESTS=[('Solveig','Sally'),('Olav','Oliver'),('Ingrid','Iris'),('Magne','Magnus'),('Aisha','Aisha'),('Leif','Leo'),('Tuva','Tessa'),('Minh','Minh'),('Ragnhild','Rose'),('Jonas','Jonah'),('Selma','Selma'),('Anders','Andy'),('Amina','Amina'),('Samuel','Samuel'),('Arne','Arnold'),('Mei','Mei'),('Kenji','Kenji'),('Sunniva','Summer'),('Priya','Priya'),('Bjørn','Ben'),
+('Leila','Leila'),('Mateo','Mateo'),('Astrid','Astrid'),('Kwame','Kwame'),('Camila','Camila'),('Tomasz','Tomasz'),('Naomi','Naomi'),('Oskar','Oskar'),('Greta','Greta'),('Omar','Omar'),('Imani','Imani'),('Felix','Felix'),('Freya','Freya'),('Rafael','Rafael'),('Linh','Linh'),('Viktor','Viktor'),('Dalia','Dalia'),('Hugo','Hugo'),('Zofia','Zofia'),('Emre','Emre'),('Vilde','Vilde'),('Kofi','Kofi'),('Ximena','Ximena'),('Stefan','Stefan')]
 BEDS=dict(start=4,most=30)
 FIXED={'orders':[-3,4,0,3,2],'barn':[-15,5,0,3,3]}
 def value(sec):return 1.3*(sec/60)**.62

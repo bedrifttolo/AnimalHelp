@@ -196,9 +196,25 @@ def splash():
 def brush():save('brush',mix(.62,*[(ease(band(noise(.2),1500,5600)*np.hanning(int(.2*R)),.01,.03),i*.29+.01,1-.2*i) for i in range(2)]),.26)
 def hammer():
  t=T(.16);x=sum(a*np.sin(tau*f*t)*np.exp(-t*d) for f,a,d in((620,1,46),(1480,.5,60),(2650,.25,80)))+band(noise(.16),1200,6000)*np.exp(-t*170)*.5;save('hammer',room(mix(.8,(x,0,.9),(x,.30,.7),(x,.52,1.)),.16,.6),.32)
+def saw():
+ def one(l,lo,hi,g):t=T(l);u=t/l;x=band(noise(l),lo,hi)*(.55+.45*np.sign(np.sin(tau*np.cumsum(88+34*np.sin(np.pi*u))/R)));return ease(x*np.sin(np.pi*u)**.7,.01,.03)*g
+ save('saw',room(mix(.5,(one(.19,700,4200,1.),0,1),(one(.17,900,5200,.8),.22,1)),.10,.4),.34)
+def dig():
+ t=T(.26);x=np.sin(tau*np.cumsum(150*np.exp(-t*9)+58)/R)*np.exp(-t*22);y=[(ease(band(noise(rng.uniform(.01,.03)),500,rng.uniform(1800,3600)),.002,.01),.03+rng.exponential(.045),rng.uniform(.15,.6)) for i in range(16)];save('dig',mix(.4,(x,0,.8),*y),.40)
+def pour():
+ d=[]
+ for i in range(22):u=T(.045);d.append((np.sin(tau*np.cumsum(rng.uniform(750,1500)*(1+u*7))/R)*np.exp(-u*70),i*.022+rng.uniform(0,.02),rng.uniform(.12,.34)))
+ save('pour',mix(.62,(ease(band(noise(.56),1200,5200),.06,.16),0,.32),*d),.28)
+def fall():
+ t=T(.5);x=np.sin(tau*np.cumsum(120*np.exp(-t*7)+44)/R)*np.exp(-t*12);y=[(ease(band(noise(.05),900,rng.uniform(3500,7000)),.004,.03),.02+i*.028,rng.uniform(.15,.5)*(1-i*.06)) for i in range(13)];save('fall',room(mix(.7,(x,.02,1.),*y),.14,.6),.46)
 def gift():
  save('gift',room(mix(1.5,*[(ease(band(noise(.05),1800,7500),.004,.03),i*.045+rng.uniform(0,.02),rng.uniform(.10,.3)) for i in range(8)],*[(bell(hz(n),1.1),.36+i*.07,.6) for i,n in enumerate(('G5','C6','E6','G6'))]),.24,1.1),.46)
 # High enough for a small phone speaker, and it dies out by itself.
+# A heart through a stethoscope: two soft beats with skin around them, high enough for a small speaker.
+def thump():
+ def one(f,g):t=T(.16);return ease((np.sin(tau*np.cumsum(f*(1+.9*np.exp(-t*60)))/R)*np.exp(-t*30)+.35*np.sin(tau*2*f*t)*np.exp(-t*42)+band(noise(.16),160,900)*np.exp(-t*90)*.12),.004,.04)*g
+ save('thump',room(mix(.5,(one(112,1.),0,1.),(one(138,.7),.17,1.)),.08,.3),.5)
+def beep():save('beep',room(mix(.5,(ease(bell(hz('E6'),.3),.003,.1),0,.7),(ease(bell(hz('A6'),.4),.003,.15),.13,.8)),.12,.5),.28)
 def nope():save('nope',mix(.55,(ease(bar(hz('E5'),.25),.003,.06),0,.8),(ease(bar(hz('C5'),.4),.003,.12),.10,.8)),.32)
 # ---------------------------------------------------------------- animals
 def bark():
@@ -208,7 +224,7 @@ def yap():
 def whine():save('whine',room(quiet_off(rec('whine',.1,1.45,1.,250,6000)),.12,.5),.34)
 def meow():save('meow1',room(quiet_off(rec('meow',0,2,1.)),.12,.5),.36);save('meow2',room(quiet_off(rec('meow',0,2,1.13)),.12,.5),.32);save('mew1',room(quiet_off(rec('meow',0,2,1.46,200,9000)),.12,.5),.28)
 def purr():save('purr',quiet_off(rec('purr',.7,3.4,1.,40,2600),.05),.42)
-ALL=dict(music=music,music_christmas=carol,shore=shore,frost=frost,indoor=indoor,pop=pop,coin=coin,leaf=leaf,done=done,goal=goal,level=level,whistle=whistle,caw=caw,chop=chop,lap=lap,crunch=crunch,snip=snip,squeak=squeak,splash=splash,brush=brush,hammer=hammer,gift=gift,nope=nope,bark=bark,yap=yap,whine=whine,meow=meow,purr=purr)
+ALL=dict(thump=thump,beep=beep,music=music,music_christmas=carol,shore=shore,frost=frost,indoor=indoor,pop=pop,coin=coin,leaf=leaf,done=done,goal=goal,level=level,whistle=whistle,caw=caw,chop=chop,lap=lap,crunch=crunch,snip=snip,squeak=squeak,splash=splash,brush=brush,hammer=hammer,saw=saw,dig=dig,pour=pour,fall=fall,gift=gift,nope=nope,bark=bark,yap=yap,whine=whine,meow=meow,purr=purr)
 if __name__=='__main__':
  for n in sys.argv[1:] or ALL:rng.seed(sum(map(ord,n)));ALL[n]()
  print('sound:',len(sys.argv[1:] or ALL),'made')

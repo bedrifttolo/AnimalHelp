@@ -48,41 +48,10 @@ func prompt() -> String:
 		return text("Tre av tre! Takk for leken.", "Three out of three! Thanks for playing.")
 	match game:
 		0:
-			return (
-				text("Vinden fører duften fra ", "The scent drifts from ")
-				+ [
-					text("brygga", "the pier"),
-					text("treet", "the tree"),
-					text("benken", "the bench")
-				][target]
-			)
+			return text("Snuselek", "Scent hunt")
 		1:
-			return (
-				text("Ørene vender bort. Vent litt.", "Ears turn away. Give it time.")
-				if phase() == 0
-				else text("Blikket følger fjæren!", "Eyes follow the feather!")
-			)
+			return text("Fjærleken", "The feather game")
 		2:
-			return (
-				text("Se etter et åpent blikk …", "Wait for an alert expression…")
-				if phase() == 0
-				else text("Nå! Ingen blitz.", "Now! No flash.")
-			)
+			return text("Fototime", "Photo time")
 		_:
-			return (
-				text("Trygg rute • ", "Safe path • ")
-				+ [
-					text("lav rampe", "low ramp"),
-					text("tørt gress", "dry grass"),
-					text("flat sti", "flat path")
-				][target]
-			)
-
-
-func names() -> Array:
-	return [
-		[text("Brygge", "Pier"), text("Tre", "Tree"), text("Benk", "Bench")],
-		[text("Vent", "Wait"), text("Rør fjæren", "Move feather")],
-		[text("Ta bilde", "Take photo")],
-		[text("Rampe", "Ramp"), text("Gress", "Grass"), text("Sti", "Trail")]
-	][game]
+			return text("Løypa", "The trail")

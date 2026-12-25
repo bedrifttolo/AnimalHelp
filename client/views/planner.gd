@@ -22,9 +22,27 @@ var grip := Vector2i.ZERO
 var moving := false
 var drag_changed := false
 var active := false
+# The grounds as they were before the thing in the hand was lifted, and how much could be undone by then.
+var origin: Dictionary = {}
+var mark := 0
+# Only one thing is being moved, and the map comes back when it stands. And what was put down last: [kind, x, z, turn].
+var single := false
+var last: Array = []
+var calm := 0.0
+# Soft green squares wherever the thing in the hand may stand.
+var lawn := MultiMeshInstance3D.new()
+var lawn_for := 0
 
 
 func _ready() -> void:
+	add_child(lawn)
+	lawn.multimesh = MultiMesh.new()
+	lawn.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	lawn.multimesh.mesh = PlaneMesh.new()
+	lawn.multimesh.mesh.size = Vector2.ONE
+	lawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	lawn.material_override = ShaderMaterial.new()
+	lawn.material_override.shader = preload("res://shaders/lawn.gdshader")
 	add_child(tray)
 	add_child(ghost)
 	ghost.material_override = Kit.painted(false).duplicate()
@@ -56,6 +74,8 @@ func open(ground: Dictionary, at_level: int, buildings: Dictionary) -> void:
 	redo.clear()
 	held = ""
 	fresh = {}
+	single = false
+	last = []
 	moving = false
 	visible = true
 	active = true
@@ -79,8 +99,45 @@ func step(from: Array, to: Array) -> void:
 
 
 func take(key: String) -> void:
+	if key != held:
+		lift()
 	held = key
 	refresh()
+
+
+# From here on a cross brings everything back to how it was, and a check makes it count as one step.
+func lift() -> void:
+	origin = plan.duplicate(true)
+	mark = undo.size()
+
+
+func changed() -> bool:
+	return held != "" and !origin.is_empty() and plan != origin
+
+
+# The cross: back where it came from. Something that was just taken out goes back to the shed.
+func put_back() -> void:
+	if held != "" and !origin.is_empty():
+		plan = origin
+		undo.resize(mini(mark, undo.size()))
+	held = ""
+	refresh()
+
+
+# The check: it stands here now. True when that is something new.
+func keep() -> bool:
+	if held == "":
+		return false
+	var new := changed()
+	if held.begins_with("d"):
+		last = plan.decor[int(held.substr(1))].duplicate()
+	undo.resize(mini(mark, undo.size()))
+	if new:
+		undo.append(origin)
+		redo.clear()
+	held = ""
+	refresh()
+	return new
 
 
 func move_to(cell: Vector2i) -> void:
@@ -95,7 +152,20 @@ func move_to(cell: Vector2i) -> void:
 		drag_changed = true
 	at[i] = clampi(cell.x, -56, 36)
 	at[i + 1] = clampi(cell.y, -62, 7)
+	calm = 0.0
 	refresh()
+
+
+# While the finger moves only the place itself is looked at. As soon as it rests, the way to every door as well.
+func rested(dt: float) -> bool:
+	if calm >= .12:
+		return false
+	calm += dt
+	if calm < .12 or state.code != "":
+		return false
+	state = Ground.survey(plan, level, true, cleared)
+	colour()
+	return true
 
 
 func here() -> Vector2i:
@@ -111,6 +181,7 @@ func turn() -> void:
 
 
 func add(kind: String, around: Vector2i, turned := 0) -> void:
+	lift()
 	remember()
 	var thing := Ground.nearest(plan, level, kind, around, cleared)
 	thing[3] = turned
@@ -121,6 +192,7 @@ func add(kind: String, around: Vector2i, turned := 0) -> void:
 
 # The same for something that is a present: a free place first, then the player moves it.
 func gift(kind: String, action: String, around: Vector2i) -> void:
+	lift()
 	plan.decor.append(Ground.nearest(plan, level, kind, around, cleared))
 	held = "d%d" % (plan.decor.size() - 1)
 	fresh = {"key": held, "act": action}
@@ -167,15 +239,68 @@ func offer(key: String, action: String, around: Vector2i) -> void:
 
 
 func store() -> void:
-	remember()
+	undo.resize(mini(mark, undo.size()))
+	undo.append(origin)
+	redo.clear()
 	plan.decor.remove_at(int(held.substr(1)))
 	held = ""
 	refresh()
 
 
+# Let go just beside a place where it fits: then it goes there. No further than one tile.
+func nudge() -> void:
+	refresh()
+	if held == "" or state.code == "":
+		return
+	var from := here()
+	for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+		move_to(from + step)
+		if state.code == "":
+			return
+	move_to(from)
+
+
+# Where there is room for something in the same layer.
+func show_lawn() -> void:
+	lawn.visible = held != ""
+	if held == "":
+		lawn_for = 0
+		return
+	var it := Ground.info(plan, held)
+	var key := hash([held, it.layer, level, undo.size(), plan.decor.size()])
+	if key == lawn_for:
+		return
+	lawn_for = key
+	var used := {}
+	if cleared is Dictionary:
+		for w: Dictionary in Ground.wild(cleared, level):
+			used[w.cell] = true
+	for other: String in Ground.keys(plan):
+		var o := Ground.info(plan, other)
+		if other == held or o.layer != it.layer:
+			continue
+		var b := Ground.box(o)
+		for x in range(b.position.x, b.end.x):
+			for z in range(b.position.y, b.end.y):
+				used[Vector2i(x, z)] = true
+	var open := Ground.areas(level)
+	var cells: Array[Vector2i] = []
+	for z in Ground.Data.MAP.size():
+		var line: String = Ground.Data.MAP[z]
+		for x in line.length():
+			var area := "abcdefghij".find(line[x])
+			var cell := Vector2i(x + int(Ground.Data.ORIGIN[0]), z + int(Ground.Data.ORIGIN[1]))
+			if area >= 0 and area < open and !used.has(cell):
+				cells.append(cell)
+	lawn.multimesh.instance_count = cells.size()
+	for i in cells.size():
+		lawn.multimesh.set_instance_transform(i, Transform3D(Basis(), Vector3(cells[i].x + .5, .04, cells[i].y + .5)))
+
+
 func refresh() -> void:
 	# Check footprints while dragging. Check the whole route to every door on release.
 	state = Ground.survey(plan, level, !moving, cleared)
+	show_lawn()
 	ghost.visible = held != ""
 	tray.visible = held != ""
 	if held == "":
@@ -200,7 +325,12 @@ func refresh() -> void:
 	tray.position = at + Vector3(0, .05, 0)
 	tray.scale = Vector3(b.size.x + .5, 1, b.size.y + .5)
 	tray.material_override.set_shader_parameter("cells", Vector2(b.size))
-	var fits: bool = !state.bad.has(held)
+	colour()
+
+
+# Green where it can stand and the check works. Red anywhere else, also when it only blocks somebody's door.
+func colour() -> void:
+	var fits: bool = state.code == ""
 	tray.material_override.set_shader_parameter("ok", fits)
 	ghost.material_override.set_shader_parameter("glow", Color(1, .9, .55, .12) if fits else Color(.9, .16, .08, .42))
 

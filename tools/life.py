@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0,'tools')
 import feast as F
 import days as N
+import health as H
 A='any';D='dog';C='cat'
 # Bought ready made: key, nb, en, level, coins, who, stage (0 young,1 grown,3 senior,-1 all), kind, fill, look (shape, colour, emblem)
 BOUGHT=[
@@ -73,6 +74,9 @@ WEAR=[('scarfred','Rødt skjerf','Red scarf','neck',2,40,0,1,''),('bandana','Pri
 ('partyhat','Festhatt','Party hat','head',4,110,0,0,''),('crown','Kongekrone','Royal crown','head',10,0,25,0,''),('angelwings','Skyvinger','Cloud wings','body',14,0,35,0,''),
 ('starcape','Stjernekappe','Starry cape','body',18,0,45,1,''),('diamondcollar','Glitterhalsbånd','Sparkle collar','neck',8,0,15,0,''),('aviator','Flygerjakke','Aviator jacket','body',26,0,55,1,'')]
 WEAR+=F.WEAR
+import more as MORE
+TOYS+=[(k,nb,en,dict(dog=D,cat=C,any=A)[who],lv,0 if g else MORE.cost(lv,q),g,how) for k,lv,nb,en,pl,who,how,q,g in MORE.TOYS]
+WEAR+=[(k,nb,en,slot,lv,0 if g else MORE.cost(lv,q),g,warm,'') for k,lv,nb,en,pl,slot,q,g,warm,c in MORE.WEAR]
 # Hair: free choices at the groomer. key, nb, en, level, coins, coat tone shift
 STYLES=[('natural','Naturlig','Natural',1,0),('neat','Pen og kort','Neat and short',4,30),('teddy','Bamseklipp','Teddy cut',7,60),('fluffy','Luftig føn','Fluffy blow-dry',10,90),
 ('lion','Løveklipp','Lion cut',14,140),('curls','Krøller','Curls',18,180),('mohawk','Hanekam','Mohawk',22,240),('braids','Fletter','Braids',26,300),('topknot','Toppknute','Topknot',30,360)]
@@ -99,7 +103,7 @@ EVENTS=[
 ('power','Strømmen gikk','Power cut','Bytt to sikringer så varmelampene virker igjen.','Change two fuses so the heat lamps work again.',8,'wa','tap:2',60,22,'plank'),
 ('bees','Bisverm','Bee swarm','En sverm har satt seg i epletreet. Birøkteren trenger lavendel.','A swarm has settled in the apple tree. The beekeeper needs lavender.',19,'su','good:lavender:3',160,50,'honey'),
 ('sheep','Sauer på avveie','Lost sheep','Tre sauer har gått seg bort hit. Vis dem hjem.','Three sheep wandered in. Show them home.',9,'sua','tap:3',70,24,'wool'),
-('vetday','Åpen klinikk','Open clinic','Ada tar imot dyr fra hele bygda. Hun trenger såpe.','Ada is seeing animals from the whole village. She needs soap.',10,'wsua','good:soap:3',220,60,''),
+('vetday','Åpen klinikk','Open clinic','Daria tar imot dyr fra hele bygda. Hun trenger såpe.','Daria is seeing animals from the whole village. She needs soap.',10,'wsua','good:soap:3',220,60,''),
 ('film','Filmteam','Film crew','De vil spille inn en scene på brygga og betaler for det.','They want to film a scene on the pier and will pay for it.',14,'wsua','tap:5',260,60,''),
 ('sick','Slapp i dag','Under the weather','En av vennene vil helst ligge. Litt te og ro hjelper.','One of our friends would rather lie down. Some tea and quiet will help.',14,'wsua','good:tea:1',90,40,''),
 ('carol','Julesangere','Carol singers','De synger for dyrene og håper på noe varmt.','They sing for the animals and hope for something warm.',6,'christmas','tap:3',90,30,''),
@@ -134,6 +138,7 @@ ROOM=[[1,3],[5,5],[8,7],[10,10],[14,12],[20,16],[30,20],[39,24],[48,28],[64,32],
 # Dog and cat houses somebody can really live in: who, and how many. Those that stand there from the start are counted already.
 HOMES=dict(doghouse=['dog',1],doghouse2=['dog',1],doghouse3=['dog',1],doghouse4=['dog',1],doghouse5=['dog',1],kennels=['dog',3],puppypen=['dog',2],cloverden=['dog',2],dogcastle=['dog',3],xmaskennel=['dog',1],spookhouse=['dog',1],
  cathouse=['cat',1],catio=['cat',2],catgarden=['cat',2],catcastle=['cat',3],gingerhouse=['cat',1],treehouse=['any',2],bunnyhouse=['any',1],petkennel=['any',1])
+HOMES.update(MORE.HOMES)
 # Animals turn up on the pier when they turn up. A trip fetches one: the journey is paid for, never the animal, and it costs the same for every breed.
 ARRIVALS=dict(most=3,soon=3600,late=14400,first=4,trip=dict(level=5,time=2700,base=40,each=12))
 HOUSE=[(1,0,0,'Bryggehuset','Pier house'),(4,600,900,'Det lyse mottaket','Bright reception'),(9,2600,7200,'Hjemmekoselig dyresenter','Cozy shelter'),(16,9000,21600,'Stort dyresenter','Large shelter'),
@@ -150,7 +155,7 @@ def data():
   toys={t[0]:dict(nb=t[1],en=t[2],who=t[3],level=t[4],price=t[5],gems=t[6],how=t[7],feast=t[8] if len(t)>8 else '') for t in TOYS+F.TOYS},
   wear={w[0]:dict(nb=w[1],en=w[2],slot=w[3],level=w[4],price=w[5],gems=w[6],warm=w[7],theme=w[8],feast=w[8] if w[8] in F.FEASTS else '') for w in WEAR},
   styles={h[0]:dict(nb=h[1],en=h[2],level=h[3],price=h[4]) for h in STYLES},
-  events=[dict(id=e[0],nb=e[1],en=e[2],line_nb=e[3],line_en=e[4],level=e[5],when=e[6],how=e[7],coins=e[8],xp=e[9],bonus='' if e[10]=='berrymix' else e[10],**({'picks':list(e[11:])} if len(e)>11 else {})) for e in EVENTS+N.EVENTS],**N.data(),
+  events=[dict(id=e[0],nb=e[1],en=e[2],line_nb=e[3],line_en=e[4],level=e[5],when=e[6],how=e[7],coins=e[8],xp=e[9],bonus='' if e[10]=='berrymix' else e[10],**({'picks':list(e[11:])} if len(e)>11 else {})) for e in EVENTS+N.EVENTS],**N.data(),**H.data(),
   workers=[dict(nb=w[0],en=w[1],level=w[2],price=w[3],gems=w[4],job=w[5],most=w[6],wage=w[7],line_nb=w[8],line_en=w[9]) for w in WORKERS],
   room=ROOM,homes=HOMES,arrivals=ARRIVALS,
   house=[dict(level=h[0],cost=h[1],time=h[2],nb=h[3],en=h[4]) for h in HOUSE],
@@ -161,7 +166,7 @@ def data():
   lunar=[(datetime.date(y,*q)-datetime.date(1970,1,1)).days for y,q in F.LUNAR.items()],
   top=120)
 def verify(goods):
- d=data()
+ d=data();H.verify()
  assert len({e['id'] for e in d['events']})==len(d['events'])
  for k in d['meals']:assert k in goods,('meal without good',k)
  for e in d['events']:

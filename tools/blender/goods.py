@@ -254,7 +254,7 @@ def dish(m,c,fill,bits=None,r=.42):
 def cloth(m,c,c2,n=4):
  for i in range(n):m.box(c if i%2==0 else c2,(0,0,.08+i*.13),(.8-.03*i,.58-.02*i,.14),b=.06)
 def ring(m,c,p,r,t,rot=(0,0,0),n=20):
- k=8;v=[((r+t*cos(j*2*pi/k))*cos(i*2*pi/n),(r+t*cos(j*2*pi/k))*sin(i*2*pi/n),t*sin(j*2*pi/k)) for i in range(n) for j in range(k)]
+ k=12 if m.fine and t>.02 else 8;n=max(n,28) if m.fine and r>.15 else n;v=[((r+t*cos(j*2*pi/k))*cos(i*2*pi/n),(r+t*cos(j*2*pi/k))*sin(i*2*pi/n),t*sin(j*2*pi/k)) for i in range(n) for j in range(k)]
  m.add(v,[(i*k+j,((i+1)%n)*k+j,((i+1)%n)*k+(j+1)%k,i*k+(j+1)%k) for i in range(n) for j in range(k)],c,p,rot,True,convex=False)
 def mark(m,kind,p,k=1,c=None):
  """A plain raised shape on a front, without the enamel plate."""

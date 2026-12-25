@@ -19,6 +19,7 @@ function begin(id: string): Data {
     history: [],
     caseNo: 0,
     breedFrom: 0,
+    wideFrom: 0,
     paid: 0,
     tour: 0,
   };
@@ -87,6 +88,8 @@ function family(i: number) {
 function draw(s: Data, now: number, random: () => number) {
   const home = family(0);
   if (!eligible(s, home)) throw Error("SAFETY");
+  // The fourth visit always ends with an offer. Saves from before had animals that came back and were stuck here.
+  if (s.round >= 4 && !s.offered) s.round = 3;
   while (s.round < 4 && now >= s.next && !s.offered) {
     s.round++;
     s.next += 1200 - effect(s, "visit");
@@ -114,13 +117,26 @@ function credit(s: Data, key: string, delta: number, now: number) {
     at: now,
   });
   s.coins += delta;
+  earned(s, key, delta);
   // The newest entries are enough to explain a balance; older ones would only slow the save down.
   if (s.ledger.length > 240) s.ledger.splice(0, s.ledger.length - 200);
+}
+// Everything the shelter has brought in since it opened, for the list everybody can see. Money that only comes back, and
+// goods that were bought to be sold again, are not earned.
+function earned(s: Data, key: string, delta: number) {
+  const what = key.split(":")[0];
+  if (delta > 0 ? what === "refund" || what === "wageback" : what !== "grocer" && what !== "family") return;
+  s.gained = Math.max(0, (s.gained || 0) + delta);
 }
 function award(s: Data, xp: number) {
   const before = level(s.xp);
   s.xp += xp;
-  for (let i = before + 1; i <= level(s.xp); i++) if (i % 5 === 0) s.gems += 1;
+  const after = level(s.xp);
+  for (let i = before + 1; i <= after; i++) {
+    if (i % 5 === 0) s.gems += 1;
+    const gift = groundData.gifts[i];
+    if (gift && s.items) s.items[gift] = (s.items[gift] || 0) + 1;
+  }
 }
 function observe(s: Data, key: string, now: number) {
   const card =
@@ -136,13 +152,18 @@ function observe(s: Data, key: string, now: number) {
 }
 function settle(s: Data, now: number) {
   const f = family(s.home);
-  if (!eligible(s, f) || !s.offered) throw Error("SAFETY");
+  if (s.mine || !eligible(s, f) || !s.offered) throw Error("SAFETY");
   const q = quality(s.needs),
     score = fit(f.ratings),
     kind = kindOf(s.caseNo, s.home),
     // A memory book is a quiet ending. No coins, XP, diamonds, reputation or badges.
     quiet = kind === "memory",
-    money = quiet ? 0 : payout(q, score) * s.count;
+    chosen = s.suitors ? s.suitors[s.home] : null,
+    money = quiet
+      ? 0
+      : chosen
+        ? Math.round(payout(q, fit(family(0).ratings)) * s.count * rateOf(s, chosen))
+        : payout(q, score) * s.count;
   if (!quiet) {
     credit(s, "home:" + s.animal, money, now);
     award(s, 55);
@@ -155,7 +176,7 @@ function settle(s: Data, now: number) {
     s.day = day;
     s.dailyGems = 0;
   }
-  const placed = s.album.filter((r: Data) => r.kind !== "memory").length + 1;
+  const placed = s.album.filter((r: Data) => r.kind !== "memory" && r.kind !== "mine").length + 1;
   if (!quiet && effect(s, "mastery")) {
     s.mastery = (s.mastery || 0) + 1;
     s.marks = Math.floor(s.mastery / 10);
@@ -172,7 +193,7 @@ function settle(s: Data, now: number) {
   s.album.push({
     name: s.life ? s.life.name : "",
     ...(s.born
-      ? { born: { b: s.born.b, mix: s.born.mix, coat: s.born.coat } }
+      ? { born: { b: s.born.b, mix: s.born.mix, coat: s.born.coat, tint: s.born.tint || 0 } }
       : {}),
     animal: s.animal,
     index: s.caseNo,
@@ -193,6 +214,14 @@ function settle(s: Data, now: number) {
     later: now + 604800,
     read: false,
   });
+  if (chosen) {
+    const c: Data = {};
+    for (const k of caseFields) if (s[k] !== undefined) c[k] = s[k];
+    delete c.suitors;
+    c.home = 0;
+    moved(s, chosen, s.album[s.album.length - 1], c, now);
+    homeHeart(s, chosen, s.suitors, [c], payout(q, fit(family(0).ratings)) * s.count, now);
+  }
 }
 // Each helper builds one thing at a time, all at once if there are enough of them.
 function construction(s: Data, a: string, now: number) {
@@ -242,7 +271,7 @@ function construction(s: Data, a: string, now: number) {
         .filter((j: Data) => want === undefined || j.id === Number(want))
         .sort((x: Data, y: Data) => x.end - y.end)[0];
     if (!job) throw Error("JOB");
-    pay(s, price(job.end - now), id);
+    if (!gratis(s, id)) pay(s, price(job.end - now), id);
     if (job.id) s.built[job.id] = job.tier;
     else {
       s.house = job.tier;
@@ -291,11 +320,11 @@ function rest(s: Data): number {
 function sooner(left: number): number {
   return Math.min(1800, Math.ceil(left / 5));
 }
-// Whoever has welcomed ten animals knows how it is done. After that Ada and the crew can do the check-in: the same
+// Whoever has welcomed ten animals knows how it is done. After that Daria and the crew can do the check-in: the same
 // papers, examination, vaccine, bath, meal and bed. Only the player learns from doing it, so it gives no experience.
 const crewFrom = 10;
 function welcome(s: Data, now: number) {
-  if (s.album.length + (s.residents || []).length < crewFrom)
+  if (s.album.length + (s.residents || []).filter((c: Data) => !c.mine).length < crewFrom)
     throw Error("LOCKED");
   intake(s, now);
   // The health card first, so that the vaccine is written down.
@@ -308,13 +337,17 @@ function welcome(s: Data, now: number) {
   park(s);
 }
 function change(s: Data, a: string, now: number) {
+  if (/^mine:[0-9]+$/.test(a) && s.farm) {
+    adoptHere(s, Number(a.slice(5)), now);
+    return;
+  }
   if (a.indexOf("gem:") === 0) {
     const most = Number(a.split(":")[1]);
     if (!(most >= 1) || s.swap !== undefined) throw Error("PRICE");
-    // Only shopping. Care packages, seeds and food stay in coins.
+    // Everything that is bought once, and haircuts. Care packages, seeds, food and wages stay in coins.
     const inner = a.split(":").slice(2).join(":");
     if (
-      !/^(build|house|station|newbed|get|map|buytoy|buywear|robe|hire|newbowl|clear|trip):/.test(
+      !/^(build|house|star|style|station|newbed|get|map|buytoy|buywear|robe|hire|newbowl|clear|trip|clip):/.test(
         inner,
       )
     )
@@ -340,9 +373,15 @@ function change(s: Data, a: string, now: number) {
   if ((s.step === 15 || s.caseNo > 0) && s.ground && tourAction(s, a, now))
     return;
   if (s.step === 15 && a.indexOf("ground:") === 0) {
-    saveGround(s, a.slice(7));
+    saveGround(s, a.slice(7), now);
     return;
   }
+  if ((s.step === 15 || s.caseNo > 0) && s.farm && homeAction(s, a, now))
+    return;
+  if ((s.step === 15 || s.caseNo > 0) && s.ground && siteAction(s, a, now))
+    return;
+  if ((s.step === 15 || s.caseNo > 0) && s.farm && heartAction(s, a, now))
+    return;
   if (s.step === 15 && a.indexOf("clear:") === 0) {
     clearWild(s, a, now);
     return;
@@ -392,6 +431,8 @@ function change(s: Data, a: string, now: number) {
     letter.read = true;
     if (s.farm) count(s, "letters");
     if (letter.kind !== "memory") s.rep += 1 + effect(s, "mail");
+    // A letter from somebody who lives well warms the heart.
+    if (letter.match >= 75) hearts(s, 1, "letter", now, letter.index);
     return;
   }
   if (s.step === 15 && /^(build|finish|cancel):/.test(a)) {
@@ -403,6 +444,25 @@ function change(s: Data, a: string, now: number) {
     return;
   }
   if (s.step === 15 && tripAction(s, a, now)) return;
+  if (s.step === 15 && /^den:[0-9]+:(-1|[0-9]+)$/.test(a)) {
+    const [, id, index] = a.split(":").map(Number);
+    const c = (s.residents || []).filter((r: Data) => r.caseNo === id && !r.partner)[0];
+    if (!c) throw Error("ACTION");
+    if (index === -1) {
+      delete c.den;
+      return;
+    }
+    const t = s.ground.decor[index];
+    const h = t && has(lifeData.homes, t[0]) && lifeData.homes[t[0]];
+    if (!h || !suits(c, h[0]) || siteAt(s, t[1], t[2])) throw Error("ITEM");
+    let used = heads(id);
+    for (const other of s.residents)
+      if (other !== c && other.den && other.den[1] === t[1] && other.den[2] === t[2])
+        used += heads(other.caseNo);
+    if (used > h[1]) throw Error("FULL");
+    c.den = t.slice(0, 3);
+    return;
+  }
   if (s.step === 15 && a === "welcome") {
     welcome(s, now);
     return;
@@ -442,7 +502,7 @@ function change(s: Data, a: string, now: number) {
       n[0] = 84;
       improve(s, 0, 0);
       if (s.life) {
-        // The first vaccine is given on the first visit to Ada.
+        // The first vaccine is given on the first visit to Daria.
         if (!s.life.shots) {
           s.life.shots = 1;
           // It counts for the goal too. The next one is days away, and by then many have found a home.
@@ -451,12 +511,18 @@ function change(s: Data, a: string, now: number) {
         s.life.vaxAt = now + 3 * 86400;
       }
       award(s, 10);
-      break;
+      // A bath in the care room still counts if the intake was put on hold.
+      if (!s.life || !s.life.washed || s.life.coat < 60) break;
+      s.step++;
+      // fall through
     case 5:
       improve(s, 2, 30);
       improve(s, 3, 0);
       n[3] = Math.min(100, n[3] + 4);
-      if (s.life) s.life.coat = Math.max(s.life.coat, 85);
+      if (s.life) {
+        s.life.coat = Math.max(s.life.coat, 95);
+        s.life.washed = now;
+      }
       award(s, 10);
       break;
     case 6:
@@ -475,7 +541,8 @@ function change(s: Data, a: string, now: number) {
       s.until = now + rest(s);
       break;
     case 9:
-      if (now < s.until) throw Error("WAIT");
+      // The very first play corner can be finished at once, to show how it is done.
+      if (now < s.until && s.caseNo) throw Error("WAIT");
       s.built[1] = 1;
       break;
     case 10:
@@ -489,9 +556,20 @@ function change(s: Data, a: string, now: number) {
       }
       draw(s, now, Math.random);
       if (!s.offered) return;
-      break;
+      // Choose the visitors before they walk in. Also fill in old saves waiting at the door.
+      // fall through
     case 11:
-      s.asked = true;
+      if (s.step === 11) s.asked = true;
+      if (
+        s.farm && !s.suitors &&
+        kindOf(s.caseNo, 0) !== "reunion" &&
+        kindOf(s.caseNo, 0) !== "comfort"
+      ) {
+        s.suitors = offersFor(s, [s], "case", s.caseNo);
+        // Both visitors have names, routines and reasons, including the first pair.
+        if (!s.caseNo || s.suitors.length < 2)
+          s.suitors = storyHomes(s);
+      }
       break;
     case 12:
       if (s.caseNo % 10 === 3 && a === "right") throw Error("OWNER");
@@ -499,10 +577,15 @@ function change(s: Data, a: string, now: number) {
       break;
     case 13:
       settle(s, now);
+      // Back to the owner, or lasting care for somebody who needs it. Nothing to choose between, but good all the same.
+      if (!s.suitors && s.heart && s.caseNo && s.album[s.album.length - 1].kind !== "memory") {
+        s.heart.homes++;
+        hearts(s, 6, s.album[s.album.length - 1].kind === "reunion" ? "owner" : "care", now, s.caseNo);
+      }
       transfer(s);
       break;
     case 14:
-      if (s.caseNo === 0) {
+      if (s.caseNo === 0 && s.album[0].kind !== "mine") {
         s.album[0].read = true;
         s.rep++;
       }
@@ -529,6 +612,7 @@ function rpc(ctx: Data, logger: any, nk: any, body: string) {
   // Minutes from UTC on the player's phone, so nights are nights. Nothing is paid by it.
   if (typeof req.tz === "number" && Math.abs(req.tz) <= 840)
     s.tz = Math.round(req.tz);
+  s.app = knows(req);
   refresh(s, now);
   purse(s, now);
   let code = "OK";
@@ -543,7 +627,7 @@ function rpc(ctx: Data, logger: any, nk: any, body: string) {
       } catch (e) {
         return JSON.stringify({
           code: String(e),
-          state: record ? record.value : null,
+          state: record ? shownTo(req, record.value) : null,
           server_time: now,
         });
       }
@@ -571,14 +655,18 @@ function rpc(ctx: Data, logger: any, nk: any, body: string) {
       return JSON.stringify({
         code: code,
         server_time: now,
-        state: nk.storageRead([key])[0].value,
+        state: shownTo(req, nk.storageRead([key])[0].value),
       });
     }
   }
-  return JSON.stringify({ code: code, state: s, server_time: now });
+  if (write && code === "OK") boardNote(ctx, nk, logger, userId, s, false);
+  return JSON.stringify({ code: code, state: shownTo(req, s), server_time: now });
 }
 function InitModule(ctx: Data, logger: any, nk: any, initializer: any) {
-  if (["local", "sandbox"].indexOf(ctx.env.MODE) < 0) throw Error("Only local development or private sandbox testing is configured");
+  if (["local", "sandbox"].indexOf(ctx.env.MODE) < 0)
+    throw Error(
+      "Only local development or private sandbox testing is configured",
+    );
   initializer.registerRpc("legal", acceptLegal);
   initializer.registerRpc("harbor", rpc);
   initializer.registerRpc("volunteer", volunteer);
@@ -590,4 +678,14 @@ function InitModule(ctx: Data, logger: any, nk: any, initializer: any) {
   initializer.registerPurchaseNotificationGoogle(shopNews);
   initializer.registerBeforeAuthenticateGoogle(oursOnly);
   initializer.registerBeforeLinkGoogle(oursOnly);
+  initializer.registerBeforeAuthenticateEmail(knownOnly);
+  initializer.registerBeforeLinkEmail(notUsed);
+  initializer.registerBeforeUpdateAccount(notUsed);
+  // The game asks its own server program, which knows who has said yes. The doors that come with the server do not.
+  // They have to stand here: the server reads this function to find them.
+  initializer.registerBeforeListLeaderboardRecords(notUsed);
+  initializer.registerBeforeListLeaderboardRecordsAroundOwner(notUsed);
+  initializer.registerBeforeWriteLeaderboardRecord(notUsed);
+  initializer.registerBeforeDeleteLeaderboardRecord(notUsed);
+  openBoards(nk);
 }

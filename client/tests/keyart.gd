@@ -1,5 +1,5 @@
 extends SceneTree
-# The picture behind the logo: Ada, two children and some animals on the pier, with a grown shelter behind them.
+# The picture behind the logo: Daria, two children and some animals on the pier, with a grown shelter behind them.
 # Made from the game's own models. "summer" or "winter" as argument.
 const Person = preload("res://views/person.gd")
 const Animal = preload("res://views/animal.gd")
@@ -13,8 +13,15 @@ func _initialize() -> void:
 
 
 func start() -> void:
+	seed(16)
 	var season := "winter" if OS.get_cmdline_user_args().has("winter") else "summer"
 	root.size = Vector2i(1920, 1080)
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("profile="):
+			var ok := ConfigFile.new()
+			for k in ["terms", "privacy"]:
+				ok.set_value("legal", k, preload("res://views/legal.gd").VERSION)
+			ok.save("user://" + a.get_slice("=", 1) + ".legal")
 	game = load("res://scenes/Harbor.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
@@ -41,12 +48,19 @@ func start() -> void:
 	var plan: Dictionary = Ground.start(40)
 	for t: Array in [["lilactree", 3, 1], ["bubblegum", -3, 0], ["mintmaple", -9, 2]]:
 		plan.decor.append(Ground.nearest(plan, 40, t[0], Vector2i(t[1], t[2])))
+	# Open ground in front, where everybody stands.
+	plan.decor = plan.decor.filter(func(d): return int(d[2]) < 4 or int(d[2]) > 10 or absi(int(d[1])) > 9)
 	game.zoom = 16.0
 	game.focus = Vector3(0, .2, 4)
 	game.set_view()
 	v.generate(built, plan, "", [], 0, 40)
 	game.set_light(true)
-	for who: Array in [["ada", -.55, 6.1, .12, "stand"], ["k00", .55, 6.55, -.15, "kneel"], ["k01", -1.95, 6.0, .35, "stand"], ["p03", 1.95, 5.7, -.30, "stand"], ["p02", -2.9, 5.2, .45, "stand"], ["p13", 3.2, 5.1, -.45, "stand"], ["p12", 1.0, 4.4, -.1, "stand"]]:
+	# Smoke has no sky behind it in this picture.
+	for puff: Node in v.find_children("*", "GPUParticles3D", true, false):
+		puff.visible = false
+	# The opening picture has only the place. The people and the animals on it are alive, see views/crew.gd.
+	var empty := !OS.get_cmdline_user_args().has("full")
+	for who: Array in [] if empty else [["ada", -.55, 6.1, .12, "stand"], ["k00", .55, 6.35, -.15, "stand"], ["k01", -1.95, 6.0, .35, "stand"], ["p03", 1.95, 5.7, -.30, "stand"], ["p02", -2.9, 5.2, .45, "stand"], ["p13", 3.2, 5.1, -.45, "stand"], ["p12", 1.0, 4.4, -.1, "stand"]]:
 		var body: Node3D = Person.new()
 		root.add_child(body)
 		body.setup(who[0])
@@ -54,13 +68,15 @@ func start() -> void:
 		body.rotation.y = who[3]
 		body.pose = who[4]
 		body.blink = 99
+		# Everyone is in the middle of an open smile.
+		body.clock = fposmod(1.1 - float(absi(hash(body.who)) % 63) * .1, TAU) / .42
 		if who[0] in ["ada", "p13"]:
 			body.wave = 99.0
 		if who[0] == "k01":
 			body.cheer = 99.0
 		body.on_layer(v.LAYER)
 	var i := 0
-	for a: Array in [[0, -.12, 7.25, .05, "sit"], [1, -1.05, 7.25, .22, "sit"], [6, 1.45, 7.0, -.30, "stand"], [13, -2.35, 6.9, .5, "stand"], [22, 2.55, 6.7, -.5, "sit"], [9, .95, 7.3, -.25, "sit"], [31, -3.4, 6.3, .6, "sit"], [18, 3.5, 6.2, -.6, "stand"]]:
+	for a: Array in [] if empty else [[0, -.12, 7.25, .05, "sit"], [1, -1.05, 7.25, .22, "sit"], [6, 1.45, 7.0, -.30, "stand"], [13, -2.35, 6.9, .5, "stand"], [22, 2.55, 6.7, -.5, "sit"], [9, .95, 7.3, -.25, "sit"], [31, -3.4, 6.3, .6, "sit"], [18, 3.5, 6.2, -.6, "stand"]]:
 		var pet: Node3D = Animal.new()
 		root.add_child(pet)
 		Appearance.apply(pet, int(a[0]), preload("res://domain/stories.gd").CASES[int(a[0]) % 40][2])
@@ -68,6 +84,8 @@ func start() -> void:
 		pet.position = Vector3(a[1], 0, a[2] - .62)
 		pet.rotation.y = a[3]
 		pet.pose = a[4]
+		# Between two blinks.
+		pet.clock = .9 + i * (5.6 if pet.feline else 3.9)
 		i += 1
 	await create_timer(1.6).timeout
 	var c := Camera3D.new()
@@ -85,6 +103,6 @@ func start() -> void:
 	for f in 12:
 		await process_frame
 	RenderingServer.force_draw()
-	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../.local/keyart-%s.png" % season))
+	root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../.local/keyart-%s%s.png" % [season, "" if empty else "-full"]))
 	print("PASS keyart ", season)
 	quit()
